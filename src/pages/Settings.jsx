@@ -3,12 +3,13 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../utils/api';
 import { apiOrigin } from '../utils/apiBase';
-import { Plus, Trash2, Store, CheckCircle, XCircle, Loader, User, Phone, Mail, ShieldCheck, KeyRound, ShoppingBag, Plug } from 'lucide-react';
+import { Plus, Trash2, Store, CheckCircle, XCircle, Loader, User, Phone, Mail, ShieldCheck, KeyRound, ShoppingBag, Plug, Globe } from 'lucide-react';
 import { verificarSesion } from '../utils/auth';
 import PersonasPermisos from '../components/PersonasPermisos';
 import PerfilModal from '../components/PerfilModal';
 import PrivacidadDatosCard from '../components/PrivacidadDatosCard';
 import ShopifyIntegration from './ShopifyIntegration';
+import CanalesIntegracionHub from '../components/integraciones/CanalesIntegracionHub';
 
 const Settings = () => {
     const [tiendas, setTiendas] = useState([]);
@@ -24,7 +25,12 @@ const Settings = () => {
     const [perfilModalAbierto, setPerfilModalAbierto] = useState(false);
     const [searchParams, setSearchParams] = useSearchParams();
     const [activeTab, setActiveTab] = useState(() => (searchParams.get('tab') === 'integracion' ? 'integracion' : 'general'));
-    const [integracionTab, setIntegracionTab] = useState(() => (searchParams.get('proveedor') === 'shopify' ? 'shopify' : 'meta'));
+    const [integracionTab, setIntegracionTab] = useState(() => {
+        const prov = searchParams.get('proveedor');
+        if (prov === 'shopify') return 'shopify';
+        if (prov === 'canales') return 'canales';
+        return 'meta';
+    });
     const puedeGestionar = usuario && (usuario.rol !== 'colaborador' || usuario.accesos?.configuracion === 'gestionar');
 
     useEffect(() => {
@@ -176,7 +182,7 @@ const Settings = () => {
                     }}
                 >
                     <Plug size={16} />
-                    Integración (Shopify y Meta)
+                    Integraciones
                 </button>
             </div>
 
@@ -267,10 +273,26 @@ const Settings = () => {
                         <ShoppingBag size={15} />
                         Shopify
                     </button>
+                    <button
+                        type="button"
+                        onClick={() => setIntegracionTab('canales')}
+                        style={{
+                            display: 'inline-flex', alignItems: 'center', gap: '0.45rem',
+                            padding: '0.5rem 0.95rem', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600, cursor: 'pointer',
+                            border: integracionTab === 'canales' ? '1px solid var(--color-primary)' : '1px solid color-mix(in srgb, var(--color-fg) 12%, transparent)',
+                            background: integracionTab === 'canales' ? 'color-mix(in srgb, var(--color-primary) 14%, transparent)' : 'transparent',
+                            color: integracionTab === 'canales' ? 'var(--color-primary-text)' : 'var(--color-fg-muted)',
+                        }}
+                    >
+                        <Globe size={15} />
+                        Canales de venta y API
+                    </button>
                 </div>
 
                 {integracionTab === 'shopify' ? (
                     <ShopifyIntegration embeddedInSettings />
+                ) : integracionTab === 'canales' ? (
+                    <CanalesIntegracionHub puedeGestionar={Boolean(puedeGestionar)} />
                 ) : (
             <div className="card">
                 {/* Cabecera de la sección */}

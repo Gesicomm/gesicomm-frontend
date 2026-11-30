@@ -6,6 +6,7 @@ import { limpiarTextoFooter } from '../landing-simple/paginasFooter';
 import { PORTAFOLIO_EJEMPLO } from '../servicios/serviciosEjemplos';
 import { ServicioDetalleVista } from '../servicios/ServicioDetalle';
 import DocumentosProveedor from './DocumentosProveedor';
+import CatalogoProveedorConexion from './CatalogoProveedorConexion';
 import './proveedorPanel.css';
 import '../servicios/buscarServicios.css';
 
@@ -112,6 +113,7 @@ export default function ProveedorPanel({ demo = false }) {
           {estado.postulacion.estado === 'aceptada' && <p>Tu postulación fue aceptada. Completá tu servicio y publicalo para que aparezca en Buscar proveedores.</p>}
           {estado.postulacion.estado === 'rechazada' && <p>Esta postulación fue rechazada. Las nuevas incorporaciones de proveedores de mercadería se coordinan manualmente con el equipo Gesicom.</p>}
         </section>
+        {espacioActivo && !form && <CatalogoProveedorConexion />}
         {espacioActivo && (form ? editorServicio : <>
           <section className="provider-panel__list-heading" aria-labelledby="provider-services-title"><div><span className="provider-panel__eyebrow">Tu perfil público</span><h2 id="provider-services-title">Tus servicios</h2><p>Completá y publicá una propuesta para que aparezca en el directorio.</p></div>{!demo && <button type="button" className="provider-panel__primary" onClick={crear} disabled={ocupado}><Plus size={18} /> Agregar otro servicio</button>}</section>
           {servicios.length ? <div className="provider-panel__cards">{servicios.map(item => <article className="provider-panel__service" key={item.id}><span>{item.estado === 'publicado' ? 'Publicado' : 'Borrador'}</span><h3>{item.titulo && item.titulo !== 'Nuevo servicio' ? item.titulo : 'Tu servicio todavía no tiene título'}</h3><p>{item.resumen || 'Agregá una descripción para presentar tu propuesta.'}</p><div><button type="button" onClick={() => editar(item)}>{item.estado === 'publicado' ? 'Editar servicio' : 'Completar servicio'} <ArrowRight size={16} /></button>{item.estado === 'publicado' && <Link to={`/mi-tienda/buscar-servicios/${item.id}`}>Ver publicación</Link>}</div></article>)}</div> : <section className="provider-panel__card provider-panel__empty"><h3>Tu servicio todavía no está publicado</h3><p>Empezá completando una propuesta. Podés agregar una descripción, fotos, videos y los detalles de lo que ofrecés.</p>{!demo && <button type="button" className="provider-panel__primary" onClick={crear} disabled={ocupado}><Plus size={18} /> Crear mi servicio</button>}</section>}
