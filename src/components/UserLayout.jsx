@@ -5,7 +5,7 @@ import {
   Store, LogOut, Grid, ShoppingCart, Megaphone, Settings, User,
   GraduationCap, Lock, Sparkles, X, Menu, LayoutDashboard,
   Receipt, Truck, PanelLeftClose, Bot, BadgeDollarSign, MapPin, PackageCheck,
-  PackageSearch, Circle, ChevronDown, ChevronRight, Check, Plus, TrendingUp, Ship, BadgeCheck, Users, Search
+  PackageSearch, Circle, ChevronDown, ChevronRight, Check, Plus, TrendingUp, Ship, BadgeCheck, Users, Search, Plug
 } from 'lucide-react';
 import { verificarSesion, cerrarSesion } from '../utils/auth';
 import { MARCA_PERSONAL_URL } from '../lib/marcaPersonal';
@@ -601,6 +601,11 @@ const UserLayout = ({ children }) => {
             <ChevronRight size={13} className="text-fg-subtle group-hover:text-fg transition-colors flex-shrink-0" />
           </button>
           <ul className="sidebar-list">
+            {renderLink({
+              path: '/configuracion?tab=integracion&proveedor=canales',
+              label: 'Integraciones',
+              icon: <Plug size={14} />,
+            })}
             {renderLink({ 
               path: '/configuracion',
               label: 'Configuración', 
