@@ -28,6 +28,7 @@ import { canalesIntegracionService } from '../../services/canalesIntegracionServ
 import { apiOrigin } from '../../utils/apiBase';
 import InstruccionesCatalogo from './InstruccionesCatalogo';
 import InstruccionesIAPedidos from './InstruccionesIAPedidos';
+import ImportarCatalogoRga from './ImportarCatalogoRga';
 import './canalesIntegracion.css';
 
 const SCOPES_DISPONIBLES = [
@@ -141,8 +142,8 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
 
   const endpointBase = useMemo(() => `${apiOrigin()}/api/v1`, []);
 
-  async function cargarCanales() {
-    setCargando(true);
+  async function cargarCanales({ enSegundoPlano = false } = {}) {
+    if (!enSegundoPlano) setCargando(true);
     setError(null);
     try {
       const data = await canalesIntegracionService.listar({});
@@ -152,7 +153,7 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
     } catch (err) {
       setError(err.message || 'No se pudieron cargar los canales de integración.');
     } finally {
-      setCargando(false);
+      if (!enSegundoPlano) setCargando(false);
     }
   }
 
@@ -626,6 +627,12 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
               </button>
             )}
           </div>
+
+          {puedeGestionar && tiendaActiva && <ImportarCatalogoRga
+            key={tiendaActiva.id}
+            tienda={tiendaActiva}
+            alTerminar={() => cargarCanales({ enSegundoPlano: true })}
+          />}
 
           {mostrarCrear && (
             <form className="card" onSubmit={handleCrearCanal}>

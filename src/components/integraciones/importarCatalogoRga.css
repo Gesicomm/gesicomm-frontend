@@ -1,0 +1,46 @@
+.rga-importar {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.rga-importar p {
+  margin: .35rem 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.rga-importar__fila,
+.rga-importar__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem 1rem;
+}
+.rga-importar__fila > div { flex: 1 1 21rem; }
+.rga-importar__formulario {
+  display: grid;
+  gap: .85rem;
+  min-width: 0;
+}
+.rga-importar__muestra {
+  display: grid;
+  gap: .65rem;
+  padding: .85rem;
+  margin: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+.rga-importar__muestra li {
+  display: grid;
+  gap: .2rem;
+  overflow-wrap: anywhere;
+}
+.rga-importar__muestra span { font-size: 14px; }
+.rga-importar__confirmacion {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  font-size: 16px;
+}
+.rga-importar__confirmacion input { flex: 0 0 auto; margin-top: .35rem; }
+.rga-importar .oms-field input { font-size: 16px; }

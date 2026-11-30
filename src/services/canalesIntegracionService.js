@@ -3,6 +3,8 @@ import { api } from '../utils/api';
 const BASE = '/api/integraciones/canales';
 
 export const canalesIntegracionService = {
+  previsualizarRga: (credenciales) => api.post(`${BASE}/catalogo/rga/previsualizar`, credenciales),
+  importarPaginaRga: (payload) => api.post(`${BASE}/catalogo/rga/importar`, payload),
   listar: (filtros = {}) => api.post(`${BASE}/list`, filtros),
   crear: (payload) => api.post(BASE, payload),
   actualizar: (id, payload) => api.put(`${BASE}/${id}`, payload),
