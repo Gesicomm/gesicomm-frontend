@@ -30,6 +30,7 @@ const DynamicLayout = lazy(() => import('./components/DynamicLayout'));
 const Login = lazy(() => import('./pages/Login'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const Settings = lazy(() => import('./pages/Settings'));
+const Integraciones = lazy(() => import('./pages/Integraciones'));
 const ShopifyIntegration = lazy(() => import('./pages/ShopifyIntegration'));
 const Ads = lazy(() => import('./pages/Ads'));
 const ProductList = lazy(() => import('./pages/productos/ProductList'));
@@ -625,6 +626,9 @@ function App() {
         } />
         <Route path="/partner-certificado" element={
           <PanelComercio soloUsuario><PartnerCertificado /></PanelComercio>
+        } />
+        <Route path="/integraciones" element={
+          <PanelComercio soloUsuario><Integraciones /></PanelComercio>
         } />
         <Route path="/configuracion" element={
           <PanelComercio soloUsuario><Settings /></PanelComercio>

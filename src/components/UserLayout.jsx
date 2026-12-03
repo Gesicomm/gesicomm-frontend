@@ -602,7 +602,7 @@ const UserLayout = ({ children }) => {
           </button>
           <ul className="sidebar-list">
             {renderLink({
-              path: '/configuracion?tab=integracion&proveedor=canales',
+              path: '/integraciones',
               label: 'Integraciones',
               icon: <Plug size={14} />,
             })}

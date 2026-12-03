@@ -36,6 +36,7 @@ const POR_RUTA = {
   '/tutor-edicion': () => import('../pages/TutorEdicion'),
   '/partner-certificado': () => import('../pages/partner/PartnerCertificado'),
   '/academia': () => import('../pages/educacion/EducacionView'),
+  '/integraciones': () => import('../pages/Integraciones'),
   '/configuracion': () => import('../pages/Settings'),
   '/inventario': () => import('../pages/inventario/InventarioPage'),
   '/products': () => import('../pages/productos/ProductList'),

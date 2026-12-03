@@ -170,3 +170,34 @@
   .module-card:hover, .module-card:focus-within, .module-card:active { transform: none; }
   .module-card:hover .module-card__icon, .module-card:focus-within .module-card__icon, .module-card:hover .module-card__arrow, .module-card:focus-within .module-card__arrow { transform: none; }
 }
+
+/* Cada espacio tiene su propia paleta Hexicon, la misma que usa dentro de su panel:
+   físicos = noche + ámbar, digitales = lavanda e índigo + hielo,
+   servicios = marfil cálido y carbón + coral. */
+.module-card--digital {
+  --color-primary: var(--gc-ice);
+  --color-primary-hover: #a2eeff;
+  --color-primary-text: #3b2fa0;
+  --color-surface: #f3f2ff;
+  --color-border: #cfcaf0;
+}
+.module-card--servicios {
+  --color-primary: #ff6a7d;
+  --color-primary-hover: #ff8fa0;
+  --color-primary-text: var(--gc-red-dark);
+  --color-surface: #f9f6f3;
+  --color-border: #e6dcd3;
+}
+:root[data-theme='dark'] .module-card--digital { --color-surface: #1a1732; --color-border: #463e60; --color-primary-text: var(--gc-ice); }
+:root[data-theme='dark'] .module-card--servicios { --color-surface: #241d1f; --color-border: #4a3d3a; --color-primary-text: #ff8fa0; }
+.module-card--available.module-card--digital .module-card__action,
+.module-card--available.module-card--servicios .module-card__action { color: var(--gc-night); }
+
+/* La franja de color de cada espacio se ve siempre, no solo al pasar el cursor. */
+.module-card--available::after { transform: scaleX(1); }
+.module-card--fisico { --color-surface: #fffaf2; --color-border: #f0dcc0; }
+:root[data-theme='dark'] .module-card--fisico { --color-surface: #1a1732; --color-border: #463e60; }
+.module-card--available .module-card__icon {
+  background: color-mix(in srgb, var(--color-primary) 28%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-primary) 60%, var(--color-border));
+}
