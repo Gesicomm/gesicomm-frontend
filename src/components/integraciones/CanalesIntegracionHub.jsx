@@ -113,6 +113,10 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
 
   // Pedidos y eventos
   const [pedidosCanal, setPedidosCanal] = useState([]);
+  const [pedidosPagina, setPedidosPagina] = useState(1);
+  const [pedidosPorPagina, setPedidosPorPagina] = useState(25);
+  const [pedidosPaginacion, setPedidosPaginacion] = useState({ total: 0, total_pages: 1 });
+  const [cargandoPedidos, setCargandoPedidos] = useState(false);
   const [eventosCanal, setEventosCanal] = useState([]);
   const [filtroEventoEstado, setFiltroEventoEstado] = useState('');
   const [probandoRecepcion, setProbandoRecepcion] = useState(false);
@@ -141,6 +145,11 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
   );
 
   const endpointBase = useMemo(() => `${apiOrigin()}/api/v1`, []);
+  // URLs absolutas: apiOrigin() puede venir vacío cuando la API está en el mismo dominio.
+  const endpointPedidos = useMemo(() => new URL(`${endpointBase}/orders`, window.location.origin).href, [endpointBase]);
+  const webhookUrlActivo = canalActivo?.webhook_token
+    ? new URL(`${apiOrigin()}/api/webhooks/custom/${canalActivo.webhook_token}`, window.location.origin).href
+    : null;
 
   async function cargarCanales({ enSegundoPlano = false } = {}) {
     if (!enSegundoPlano) setCargando(true);
@@ -180,11 +189,10 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
     if (!canalActivoId) return;
     if (seccion === 'credenciales') cargarCredenciales(canalActivoId);
     if (seccion === 'productos') cargarProductos(canalActivoId, filtroProdEstado, filtroProdQ);
-    if (seccion === 'pedidos') cargarPedidos(canalActivoId);
+    if (seccion === 'pedidos') cargarPedidos(canalActivoId, pedidosPagina, pedidosPorPagina);
     if (seccion === 'webhooks') cargarWebhooks(canalActivoId, filtroEntregaEstado);
     if (seccion === 'eventos') cargarEventos(canalActivoId, filtroEventoEstado);
-  }, [canalActivoId, seccion, filtroProdEstado, filtroEventoEstado, filtroEntregaEstado]);
-
+  }, [canalActivoId, seccion, filtroProdEstado, filtroEventoEstado, filtroEntregaEstado, pedidosPagina, pedidosPorPagina]);
   async function cargarCredenciales(id) {
     try {
       const data = await canalesIntegracionService.listarCredenciales(id);
@@ -206,12 +214,20 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
     }
   }
 
-  async function cargarPedidos(id) {
+  // Paginado en el servidor: trae solo la página pedida y el total real.
+  async function cargarPedidos(id, page = 1, limit = 25) {
+    setCargandoPedidos(true);
     try {
-      const data = await canalesIntegracionService.listarPedidos(id, { limit: 30 });
+      const data = await canalesIntegracionService.listarPedidos(id, { page, limit });
       setPedidosCanal(data.items || []);
+      setPedidosPaginacion({
+        total: data.pagination?.total || 0,
+        total_pages: Math.max(1, data.pagination?.total_pages || 1),
+      });
     } catch (err) {
       setError(err.message);
+    } finally {
+      setCargandoPedidos(false);
     }
   }
 
@@ -386,7 +402,7 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
         setCanalActivoId(data.canal.id);
         setSeccion('credenciales');
       }
-      setAviso('Conexión creada correctamente. Ahora generá una API Key para empezar.');
+      setAviso('Conexión creada. Copiá las instrucciones para IA de arriba: ya incluyen la URL de esta conexión y te guían para configurar tu web por webhook o por API.');
     } catch (err) {
       setError(err.message || 'No se pudo crear el canal.');
     } finally {
@@ -612,7 +628,7 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
             <div>
               <h2 className="oms-hub-title">Canales de venta y conexiones externas</h2>
               <p className="oms-hub-desc">
-                Conectá tu web propia, WooCommerce o automatizaciones para centralizar pedidos, clientes, inventario y logística en Gesicom.
+                Conectá tu web propia o la tienda online que ya usás para que cada pedido nuevo caiga en Gesicom y lo gestiones desde acá.
                 {tiendaActiva ? ` Unidad comercial activa: ${tiendaActiva.nombre}.` : ''}
               </p>
             </div>
@@ -627,6 +643,12 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
               </button>
             )}
           </div>
+
+          <InstruccionesIAPedidos
+            destacado
+            endpoint={endpointPedidos}
+            ejemplo={ejemploJson}
+          />
 
           {puedeGestionar && tiendaActiva && <ImportarCatalogoRga
             key={tiendaActiva.id}
@@ -645,7 +667,7 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
                   <input
                     id="oms-nuevo-nombre"
                     type="text"
-                    placeholder="Ej: Mi Web Propia, WooCommerce Paraguay"
+                    placeholder="Ej: Mi web propia, Tienda online"
                     value={formNuevo.nombre}
                     onChange={(e) => setFormNuevo((p) => ({ ...p, nombre: e.target.value }))}
                     required
@@ -705,7 +727,7 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
                 Todavía no conectaste canales externos
               </h3>
               <p className="oms-hub-desc" style={{ margin: '0 auto 1.25rem' }}>
-                Creá tu primera conexión de API personalizada, WooCommerce o Webhook para recibir pedidos automáticamente en Gestión Comercial y Logística.
+                Creá tu primera conexión para recibir automáticamente en Gestión Comercial los pedidos de tu web o tienda online.
               </p>
               {puedeGestionar && (
                 <button type="button" className="oms-btn oms-btn-primary" onClick={() => setMostrarCrear(true)}>
@@ -759,6 +781,7 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
                       onClick={() => {
                         setCanalActivoId(c.id);
                         setSeccion('general');
+                        setPedidosPagina(1);
                         setApiKeyRecienCreada(null);
                         setResultadoPrueba(null);
                       }}
@@ -791,6 +814,14 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
               {canalActivo.activo ? 'Conexión activa' : 'Conexión pausada'}
             </span>
           </div>
+
+          <InstruccionesIAPedidos
+            destacado
+            endpoint={endpointPedidos}
+            webhookUrl={webhookUrlActivo}
+            ejemplo={ejemploJson}
+            nombreConexion={canalActivo.nombre}
+          />
 
           <div className="oms-tabs" role="tablist">
             {SECCIONES_DETALLE.map(({ id, label, Icon }) => (
@@ -1219,7 +1250,7 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
                   </thead>
                   <tbody>
                     {pedidosCanal.length === 0 ? (
-                      <tr><td colSpan={7}>Todavía no ingresaron pedidos por este canal.</td></tr>
+                      <tr><td colSpan={7}>{cargandoPedidos ? 'Cargando pedidos…' : 'Todavía no ingresaron pedidos por este canal.'}</td></tr>
                     ) : pedidosCanal.map((p) => (
                       <tr key={p.id}>
                         <td><code>{p.external_order_number || p.external_order_id}</code></td>
@@ -1240,6 +1271,40 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
                   </tbody>
                 </table>
               </div>
+              {pedidosPaginacion.total > 0 && (
+                <div className="oms-paginacion" aria-label="Paginación de pedidos sincronizados">
+                  <p className="oms-help" role="status">
+                    Mostrando {((pedidosPagina - 1) * pedidosPorPagina) + 1}–{Math.min(pedidosPagina * pedidosPorPagina, pedidosPaginacion.total)} de {pedidosPaginacion.total.toLocaleString('es-PY')} pedidos
+                  </p>
+                  <div className="oms-paginacion__controles">
+                    <label htmlFor="pedidos-por-pagina" className="oms-help">Por página</label>
+                    <select
+                      id="pedidos-por-pagina"
+                      value={pedidosPorPagina}
+                      onChange={(e) => { setPedidosPorPagina(Number(e.target.value)); setPedidosPagina(1); }}
+                    >
+                      {[25, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                    <button
+                      type="button"
+                      className="oms-btn"
+                      disabled={cargandoPedidos || pedidosPagina <= 1}
+                      onClick={() => setPedidosPagina((p) => Math.max(1, p - 1))}
+                    >
+                      Anterior
+                    </button>
+                    <span className="oms-help">Página {pedidosPagina} de {pedidosPaginacion.total_pages}</span>
+                    <button
+                      type="button"
+                      className="oms-btn"
+                      disabled={cargandoPedidos || pedidosPagina >= pedidosPaginacion.total_pages}
+                      onClick={() => setPedidosPagina((p) => Math.min(pedidosPaginacion.total_pages, p + 1))}
+                    >
+                      Siguiente
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -1638,10 +1703,6 @@ export default function CanalesIntegracionHub({ puedeGestionar = true }) {
           {seccion === 'docs' && (
             <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <h3 className="oms-canal-card-title">Documentación y prueba de conexión</h3>
-              <InstruccionesIAPedidos
-                endpoint={new URL(`${endpointBase}/orders`, window.location.origin).href}
-                ejemplo={ejemploJson}
-              />
               <section className="catalogo-conexion" aria-label="Recepción de productos">
                 <h4 className="oms-canal-card-title">Recepción de productos</h4>
                 <p>Usá una API Key de este canal con permiso para sincronizar el catálogo.</p>

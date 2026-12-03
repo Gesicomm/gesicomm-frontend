@@ -334,3 +334,58 @@
   line-height: 1.5;
   resize: vertical;
 }
+
+/* Instrucciones para IA en lugar visible (lista de conexiones y detalle) */
+.oms-ai-instrucciones--destacado {
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
+}
+
+.oms-ai-instrucciones__titulo {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0;
+}
+
+.oms-ai-instrucciones__titulo svg {
+  flex-shrink: 0;
+  color: var(--color-primary-text);
+}
+
+@media (max-width: 640px) {
+  .oms-ai-instrucciones__encabezado .oms-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.oms-paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  margin-top: 1rem;
+}
+
+.oms-paginacion p {
+  margin: 0;
+}
+
+.oms-paginacion__controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.oms-paginacion__controles select {
+  min-height: 40px;
+  padding: .4rem .6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-canvas);
+  color: var(--color-fg);
+  font-size: 15px;
+}

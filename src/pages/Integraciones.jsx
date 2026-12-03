@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Plus,
   Trash2,
@@ -17,15 +17,29 @@ import { verificarSesion } from '../utils/auth';
 import ShopifyIntegration from './ShopifyIntegration';
 import CanalesIntegracionHub from '../components/integraciones/CanalesIntegracionHub';
 
+const TABS_VALIDAS = ['canales', 'shopify', 'meta'];
+const CLAVE_TAB = 'gc-integraciones-tab';
+
+// La pestaña elegida viaja en el estado de navegación o queda en
+// sessionStorage: nunca en la URL.
+function tabInicial(location) {
+  const desdeEstado = location.state?.proveedor;
+  if (TABS_VALIDAS.includes(desdeEstado)) return desdeEstado;
+  // Meta vuelve del OAuth con ?meta_error / ?meta_success en la URL.
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('meta_error') || qs.get('meta_success')) return 'meta';
+  try {
+    const guardada = sessionStorage.getItem(CLAVE_TAB);
+    if (TABS_VALIDAS.includes(guardada)) return guardada;
+  } catch { /* sin sessionStorage */ }
+  return 'canales';
+}
+
 const Integraciones = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [usuario, setUsuario] = useState(null);
-  const [proveedorTab, setProveedorTab] = useState(() => {
-    const prov = searchParams.get('proveedor');
-    if (prov === 'shopify') return 'shopify';
-    if (prov === 'meta') return 'meta';
-    return 'canales';
-  });
+  const [proveedorTab, setProveedorTab] = useState(() => tabInicial(location));
 
   // Estado para Meta Business
   const [tiendas, setTiendas] = useState([]);
@@ -52,25 +66,29 @@ const Integraciones = () => {
   }, []);
 
   useEffect(() => {
-    const prov = searchParams.get('proveedor');
-    if (prov === 'shopify') setProveedorTab('shopify');
-    else if (prov === 'meta') setProveedorTab('meta');
-    else if (prov === 'canales') setProveedorTab('canales');
-  }, [searchParams]);
+    const prov = location.state?.proveedor;
+    if (TABS_VALIDAS.includes(prov)) setProveedorTab(prov);
+  }, [location.state]);
 
   useEffect(() => {
-    const metaError = searchParams.get('meta_error');
-    const metaSuccess = searchParams.get('meta_success');
+    try { sessionStorage.setItem(CLAVE_TAB, proveedorTab); } catch { /* sin sessionStorage */ }
+  }, [proveedorTab]);
 
+  useEffect(() => {
+    // El aviso de Meta llega por la URL (regreso del OAuth) o reenviado
+    // desde un enlace viejo de /configuracion en el estado de navegación.
+    const qs = new URLSearchParams(location.search);
+    const metaError = qs.get('meta_error') || location.state?.metaError;
+    const metaSuccess = qs.get('meta_success') || location.state?.metaSuccess;
     if (metaError) {
       setProveedorTab('meta');
       setError(metaError);
-      setSearchParams({ proveedor: 'meta' });
-    }
-    if (metaSuccess) {
+    } else if (metaSuccess) {
       setProveedorTab('meta');
       setSuccess('Tienda de Meta conectada exitosamente.');
-      setSearchParams({ proveedor: 'meta' });
+    }
+    if (location.search || location.state) {
+      navigate(location.pathname, { replace: true, state: null });
     }
   }, []);
 
@@ -85,7 +103,6 @@ const Integraciones = () => {
     setProveedorTab(tab);
     setError(null);
     setSuccess(null);
-    setSearchParams(tab === 'canales' ? {} : { proveedor: tab });
   };
 
   const loadPendienteMeta = async () => {
@@ -170,7 +187,8 @@ const Integraciones = () => {
   const hayTiendas = tiendas.length > 0;
 
   return (
-    <div className="settings-container">
+    <div className="settings-container" style={{ minWidth: 0, width: "100%" }}>
+      {/* El contenedor va centrado con margin auto: en la columna flexible eso lo hace tan ancho como su contenido. Con width 100% y min-width 0 una tabla ancha se desplaza en su caja en vez de estirar la página en celular. */}
       <div className="settings-header">
         <div className="gc-tutorial-title-row">
           <h1>Integraciones</h1>

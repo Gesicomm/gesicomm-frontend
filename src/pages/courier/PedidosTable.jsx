@@ -416,6 +416,12 @@ function RahaEstadoCell({ envio, etapa }) {
   );
 }
 
+// Pedidos que entraron solos desde una web: la tienda de Gesicom (LANDING),
+// la web propia del comercio conectada en Integraciones (API o webhook) y
+// Shopify. Sin esto, todo lo que no era LANDING se mostraba como "Manual".
+const ORIGENES_WEB = new Set(["LANDING", "API_PERSONALIZADA", "WEBHOOK", "WOOCOMMERCE", "SHOPIFY"]);
+const esPedidoWeb = (origen) => ORIGENES_WEB.has(String(origen || "").toUpperCase());
+
 // Quién gestiona el envío: RAHA (tercerizado) o la operación propia.
 function ProveedorBadge({ envio }) {
   const raha = Boolean(envio?.raha_logistica?.gestionado);
@@ -767,7 +773,7 @@ function PedidoMobile({ envio, etapa, onAbrirDetalle, onAbrirResumen, onAbrirSeg
   const seg = envio.seguimiento;
   const whatsapp = String(envio.origen || "").toUpperCase().includes("WHATSAPP");
   const leadTipo = envio.lead_tipo_manual || null;
-  const origen = whatsapp ? `Lead ${leadTipo === "campana" ? "Campaña" : leadTipo === "organico" ? "Orgánico" : "sin atribuir"}` : envio.origen === "LANDING" ? "Pedido web" : "Manual";
+  const origen = whatsapp ? `Lead ${leadTipo === "campana" ? "Campaña" : leadTipo === "organico" ? "Orgánico" : "sin atribuir"}` : esPedidoWeb(envio.origen) ? "Pedido web" : "Manual";
   const bloqueado = etapa === "seguimiento_envio" && !puedeEnviarSeguimiento(envio);
   const estadoMensaje = seg ? estadoDelSeguimiento(seg) : null;
   const { fecha } = formatFechaYHora(envio.dispatchedAt || envio.fecha, envio.hora, envio.createdAt);
@@ -1904,7 +1910,7 @@ export function PedidosTable({
                     : leadTipoActual === "organico"
                     ? { label: "Lead Orgánico", tono: "whatsapp", title: "Lead Orgánico WhatsApp — clic para corregir a Campaña" }
                     : { label: "Lead sin atribuir", tono: "whatsapp", title: "Sin origen confirmado — clic para marcar como Campaña" }
-                  : String(e.origen || "").toUpperCase() === "LANDING"
+                  : esPedidoWeb(e.origen)
                   ? { label: "Pedido Web", tono: "web" }
                   : { label: "Manual", tono: "manual" };
 
