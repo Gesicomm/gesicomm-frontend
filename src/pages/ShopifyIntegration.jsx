@@ -23,6 +23,10 @@ import {
 import useSesion from '../hooks/useSesion';
 import shopifyService from '../services/shopifyService';
 
+// Video que explica paso a paso cómo sacar los tokens de Shopify.
+const VIDEO_TOKENS_SHOPIFY = 'https://www.youtube-nocookie.com/embed/w-hkNjXt3Ew?rel=0';
+const VIDEO_TOKENS_SHOPIFY_URL = 'https://www.youtube.com/watch?v=w-hkNjXt3Ew';
+
 const cardStyle = {
   background: 'var(--color-surface, var(--color-bg))',
   border: '1px solid color-mix(in srgb, var(--color-fg) 10%, transparent)',
@@ -687,6 +691,25 @@ export default function ShopifyIntegration({ embeddedInSettings = false } = {}) 
 
         {mostrarGuia && (
           <div style={{ padding: '0 1.5rem 1.5rem', borderTop: '1px solid color-mix(in srgb, var(--color-fg) 8%, transparent)', paddingTop: '1.25rem', fontSize: '15px', color: 'var(--color-fg-muted)', lineHeight: 1.6 }}>
+            <div style={{ marginBottom: '1.5rem' }}>
+              <p style={{ margin: '0 0 0.6rem', fontSize: '16px', fontWeight: 600, color: 'var(--color-fg)' }}>
+                Mirá el video: cómo sacar los tokens de Shopify
+              </p>
+              <div style={{ position: 'relative', width: '100%', maxWidth: '720px', aspectRatio: '16 / 9', borderRadius: '12px', overflow: 'hidden', background: '#000', border: '1px solid color-mix(in srgb, var(--color-fg) 10%, transparent)' }}>
+                <iframe
+                  src={VIDEO_TOKENS_SHOPIFY}
+                  title="Cómo sacar los tokens de Shopify para conectar con Gesicom"
+                  loading="lazy"
+                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
+                />
+              </div>
+              <p style={{ margin: '0.5rem 0 0', fontSize: '14px', color: 'var(--color-fg-subtle)' }}>
+                ¿No se reproduce? <a href={VIDEO_TOKENS_SHOPIFY_URL} target="_blank" rel="noopener noreferrer" style={{ color: '#10b981', fontWeight: 600 }}>Abrilo en YouTube</a>. Abajo tenés los mismos pasos por escrito.
+              </p>
+            </div>
             <ol style={{ margin: 0, paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <li>
                 Entrá a tu panel de Shopify (<strong style={{ color: 'var(--color-fg)' }}>admin.shopify.com</strong>) y hacé clic en{' '}
@@ -708,7 +731,7 @@ export default function ShopifyIntegration({ embeddedInSettings = false } = {}) 
                   <span>• <strong style={{ color: 'var(--color-fg)' }}>Nombre de la app:</strong> <code style={{ color: 'var(--color-fg)' }}>Gesicom</code></span>
                   <span>
                     • <strong style={{ color: 'var(--color-fg)' }}>URL de la app:</strong>{' '}
-                    <code style={{ color: 'var(--color-fg)' }}>https://www.gesicomm.com/configuracion?tab=integracion&amp;proveedor=shopify</code>{' '}
+                    <code style={{ color: 'var(--color-fg)', overflowWrap: 'anywhere' }}>https://www.gesicomm.com/configuracion?tab=integracion&amp;proveedor=shopify</code>{' '}
                     <button
                       type="button"
                       onClick={handleCopiarAppUrl}
