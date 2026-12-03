@@ -4,7 +4,7 @@ import { ShoppingCart, Megaphone, MonitorSmartphone, ArrowRight, ShieldCheck, Lo
 import useSesion from '../../hooks/useSesion';
 import useRutasPlan from '../../hooks/useRutasPlan';
 import { PantallaErrorConexion, PantallaVerificandoSesion } from '../../components/EstadoSesion';
-import { MARCA_PERSONAL_URL } from '../../lib/marcaPersonal';
+import { MARCA_PERSONAL_URL, guardarEspacioMarca } from '../../lib/marcaPersonal';
 import { planesService } from '../../services/planesService';
 import { huboSesion } from '../../utils/sesion';
 import './SeleccionModulo.css';
@@ -24,7 +24,7 @@ export default function SeleccionModulo() {
   const usuario = sesion.usuario;
   if (sesion.estado === 'verificando' || acceso.estado === 'cargando') return <PantallaVerificandoSesion onReintentar={acceso.reintentar} />;
   if (sesion.estado === 'error' || acceso.estado === 'error') return <PantallaErrorConexion onReintentar={acceso.reintentar} />;
-  const seleccionar = ruta => {
+  const seleccionar = (ruta, id) => {
     if (!acceso.rutas[ruta]) {
       navigate('/planes', { state: { rutaRequerida: ruta } });
       return;
@@ -38,7 +38,10 @@ export default function SeleccionModulo() {
         import('../dashboard/precargaDashboard').then(m => m.precargarDashboard()).catch(() => {});
       }
       navigate('/mi-dashboard');
-    } else window.location.assign(MARCA_PERSONAL_URL);
+    } else {
+      guardarEspacioMarca(id);
+      window.location.assign(MARCA_PERSONAL_URL);
+    }
   };
   return <main className="gc-panel module-picker min-h-screen bg-canvas text-fg">
     <div className="module-picker__content">
@@ -60,7 +63,7 @@ export default function SeleccionModulo() {
         {id:'servicios',ruta:'personal',nombre:'Servicios',beta:true,Icon:Megaphone,texto:'Para ofrecer servicios o desarrollar tu marca personal. Prepará contenido, organizá tu agenda y acompañá a tus clientes.'}].map(({id,ruta,nombre,beta,Icon,texto}) => {
         const permitido = acceso.rutas[ruta];
         const accion = permitido ? `Entrar a ${nombre}` : `Ver planes para ${nombre}`;
-        return <section className={`module-card ${permitido ? 'module-card--available' : 'module-card--locked'}`} key={id}>
+        return <section className={`module-card module-card--${id} ${permitido ? 'module-card--available' : 'module-card--locked'}`} key={id}>
           <span className="module-card__icon"><Icon size={28} aria-hidden="true" /></span>
           <span className="module-card__status">{permitido ? 'Acceso incluido' : 'Otro espacio'}</span>
           <h2 className="module-card__title">{nombre}{beta && <span className="module-card__beta">Beta</span>}</h2>
@@ -70,7 +73,7 @@ export default function SeleccionModulo() {
           <span className="module-card__action" aria-hidden="true">
             {!permitido && <LockKeyhole size={17} />}{accion}<ArrowRight size={19} className="module-card__arrow" />
           </span>
-          <button type="button" className="module-card__hit" onClick={() => seleccionar(ruta)} aria-label={accion} aria-describedby={`module-description-${id}`} />
+          <button type="button" className="module-card__hit" onClick={() => seleccionar(ruta, id)} aria-label={accion} aria-describedby={`module-description-${id}`} />
         </section>;
       })}
     </div>
