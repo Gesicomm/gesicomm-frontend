@@ -51,9 +51,8 @@ const CouriersCatalogPage = lazy(() => import('./pages/tienda/CouriersCatalogPag
 const InventarioPage = lazy(() => import('./pages/inventario/InventarioPage'));
 const NuevoIngresoPage = lazy(() => import('./pages/inventario/NuevoIngresoPage'));
 const IngresoDetalle = lazy(() => import('./pages/inventario/IngresoDetalle'));
-const Planes = lazy(() => import('./pages/planes/Planes'));
-const CheckoutPlan = lazy(() => import('./pages/planes/CheckoutPlan'));
-const PublicCheckoutPlan = lazy(() => import('./pages/planes/PublicCheckoutPlan'));
+// La venta es solo por Hotmart: las rutas del checkout propio redirigen ahí.
+const ContratarEnHotmart = lazy(() => import('./pages/planes/ContratarEnHotmart'));
 const ResultadoPago = lazy(() => import('./pages/planes/ResultadoPago'));
 const ActivacionPendiente = lazy(() => import('./pages/planes/ActivacionPendiente'));
 const ParametrosAdmin = lazy(() => import('./pages/admin/Parametros'));
@@ -546,18 +545,13 @@ function App() {
         <Route path="/inventario/:id" element={
           <PanelComercio><IngresoDetalle /></PanelComercio>
         } />
-        {/* Planes: /planes es la pantalla que ve el comercio (catálogo de
-            lib/planesCatalogo.js); /admin/planes es donde el admin edita ese
-            catálogo. Sin backend todavía — ver el aviso del editor. */}
-        {/* Publicas a proposito: el flujo es elegir plan -> pagar -> recien
-            ahi registrarse, asi que quien las usa todavia no tiene cuenta.
-            /planes/resultado/:hash es la URL DE REDIRECCIONAMIENTO que se
-            configura en la pasarela. */}
-        <Route path="/planes" element={<Planes />} />
-        <Route path="/checkout/plan/:codigo" element={
-          <ProtectedRoute><UserLayout><CheckoutPlan /></UserLayout></ProtectedRoute>
-        } />
-        <Route path="/checkout/public/:codigo" element={<PublicCheckoutPlan />} />
+        {/* /planes y las rutas viejas del checkout propio (KunfuPay) redirigen
+            al flujo de Hotmart en gesicomm.com/solicitar-prueba; /planes?preview=admin
+            sigue mostrando la vista previa del catálogo. /planes/resultado/:hash
+            queda para pagos viejos de la pasarela. */}
+        <Route path="/planes" element={<ContratarEnHotmart />} />
+        <Route path="/checkout/plan/:codigo" element={<ContratarEnHotmart />} />
+        <Route path="/checkout/public/:codigo" element={<ContratarEnHotmart />} />
         <Route path="/planes/resultado" element={<ResultadoPago />} />
         <Route path="/planes/resultado/:hash" element={<ResultadoPago />} />
         <Route path="/activar-cuenta" element={<ActivacionPendiente />} />
