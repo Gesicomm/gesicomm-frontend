@@ -107,6 +107,17 @@ describe('MiDashboard: métricas que no se contradicen', () => {
     expect(screen.getByText(/^= Ventas netas/, { selector: '.md-rent-label' })).toBeInTheDocument();
   });
 
+  it('muestra la publicidad de Meta dentro de rentabilidad', async () => {
+    await montar(ventasSinEntregas({ gasto_meta_ads: 60000, meta_ads_fuente: { estado: 'actualizado' } }));
+    const fila = screen.getByText(/^− Meta/, { selector: '.md-rent-label' }).closest('.md-rent-item');
+    expect(within(fila).getByText(/60\.000/)).toBeInTheDocument();
+  });
+
+  it('avisa cuando el importe de Meta está incompleto', async () => {
+    await montar(ventasSinEntregas({ gasto_meta_ads: 0, meta_ads_fuente: { estado: 'no_disponible' } }));
+    expect(screen.getByText(/El gasto de Meta Ads está incompleto/)).toBeInTheDocument();
+  });
+
   it('sin reembolsos no agrega renglones', async () => {
     await montar(ventasSinEntregas({ facturacion_entregada: 100000 }));
     expect(screen.queryByText('Ventas brutas', { selector: '.md-rent-label' })).not.toBeInTheDocument();

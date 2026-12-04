@@ -25,6 +25,7 @@ import { MetodosPagoCrud } from '../courier/MetodosPagoCrud';
 import HorarioPicker from './HorarioPicker';
 import CiudadPublicaSelect from './CiudadPublicaSelect';
 import PlantillaWhatsapp from './PlantillaWhatsapp';
+import { MENSAJE_CHECKOUT_DEFAULT, VARIABLES_CHECKOUT, previewMensajeCheckout } from '../../lib/mensajeCheckout';
 import { getMetodosPago } from '../../services/courierApi';
 import { comboAdminService } from '../../services/comboAdminService';
 import { rahaService } from '../../services/rahaService';
@@ -65,6 +66,8 @@ const FORM_INICIAL = {
   mensaje_contacto: 'Hola, me interesa {producto}',
   // Vacío = el lienzo manda "Hola, quiero hacer una consulta."
   mensaje_consulta_general: '',
+  mensaje_checkout: '',
+  confirmacion_checkout_whatsapp_activa: true,
   // Vacío = NuevoPedidoModal usa MENSAJE_CONFIRMACION_DEFAULT al ofrecer el popup.
   mensaje_confirmacion_pedido: '',
   confirmacion_whatsapp_activa: true,
@@ -238,6 +241,7 @@ export default function ConfigurarTienda() {
   const textareaRef = useRef(null);
   const textareaGeneralRef = useRef(null);
   const textareaConfirmacionRef = useRef(null);
+  const textareaCheckoutRef = useRef(null);
 
   // El logo va por su propio endpoint (multipart) y se guarda al instante,
   // independiente de "Guardar cambios".
@@ -308,6 +312,8 @@ export default function ConfigurarTienda() {
           telefono: data.telefono || '',
           mensaje_contacto: data.mensaje_contacto || FORM_INICIAL.mensaje_contacto,
           mensaje_consulta_general: data.mensaje_consulta_general || '',
+          mensaje_checkout: data.mensaje_checkout || '',
+          confirmacion_checkout_whatsapp_activa: data.confirmacion_checkout_whatsapp_activa !== false,
           mensaje_confirmacion_pedido: data.mensaje_confirmacion_pedido || '',
           confirmacion_whatsapp_activa: data.confirmacion_whatsapp_activa !== false,
           nombre_contacto: data.nombre_contacto || '',
@@ -630,6 +636,10 @@ export default function ConfigurarTienda() {
   const previewMensajeConfirmacion = useMemo(() =>
     generarPreviewMensajeConfirmacion(form.mensaje_confirmacion_pedido),
   [form.mensaje_confirmacion_pedido]);
+
+  const previewCheckout = useMemo(() =>
+    previewMensajeCheckout(form.mensaje_checkout, { url: urlPublica, tienda: form.nombre || tienda?.nombre || 'Tu Tienda' }),
+  [form.mensaje_checkout, urlPublica, form.nombre, tienda?.nombre]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -1550,6 +1560,34 @@ export default function ConfigurarTienda() {
                         urlPublica={urlPublica}
                         preview={previewMensajeGeneral}
                         ayudaVacio={`Si lo dejás vacío se envía “${MENSAJE_GENERAL_PLACEHOLDER}”`}
+                      />
+                      <PlantillaWhatsapp
+                        titulo="Confirmación desde el checkout"
+                        uso={form.confirmacion_checkout_whatsapp_activa
+                          ? 'Activo: al confirmar la compra en el checkout, abre WhatsApp en una nueva pestaña con este mensaje listo para enviar.'
+                          : 'Desactivado: al confirmar en el checkout no se abre WhatsApp.'}
+                        activable
+                        activo={form.confirmacion_checkout_whatsapp_activa}
+                        activoGuardado={tienda?.confirmacion_checkout_whatsapp_activa !== false}
+                        onToggleActivo={v => handleChange('confirmacion_checkout_whatsapp_activa', v)}
+                        recomendado={MENSAJE_CHECKOUT_DEFAULT}
+                        guardado={tienda?.mensaje_checkout}
+                        abierto={mensajeAbierto === 'checkout'}
+                        onToggle={() => setMensajeAbierto(prev => prev === 'checkout' ? null : 'checkout')}
+                        textareaRef={textareaCheckoutRef}
+                        valor={form.mensaje_checkout}
+                        onChange={v => handleChange('mensaje_checkout', v)}
+                        placeholder={MENSAJE_CHECKOUT_DEFAULT}
+                        variables={VARIABLES_CHECKOUT}
+                        onInsertar={v => insertarVariable(v, 'mensaje_checkout', textareaCheckoutRef)}
+                        urlPublica={urlPublica}
+                        preview={previewCheckout}
+                        maxLength={2000}
+                        rows={10}
+                        contexto="pedido"
+                        notaEntrega={form.confirmacion_checkout_whatsapp_activa
+                          ? 'Al confirmar el pedido en el checkout, se abre WhatsApp en otra pestaña con este mensaje ya armado, sin sacar al cliente de tu tienda.'
+                          : 'Desactivado: al finalizar el pedido en el checkout no se abrirá WhatsApp automáticamente.'}
                       />
                     </div></section>
                     <section className="tn-message-category" aria-labelledby="tn-outgoing-title"><header><h4 id="tn-outgoing-title">Mensajes que enviás</h4><p>Acompañá al cliente después de su compra.</p></header><div className="tn-message-list">

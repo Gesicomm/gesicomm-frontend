@@ -381,6 +381,8 @@ function ReporteFlujoCajaVisual({ reporte, loading }) {
 
   return (
     <div className="mb-6 space-y-4">
+      {reporte.gastos.meta_ads_fuente?.estado === 'no_disponible' && <p className="text-sm text-fg-muted">El gasto de Meta Ads está incompleto. Actualizá para reintentar la consulta.</p>}
+      {reporte.gastos.meta_ads_fuente?.conversion_estimada && <p className="text-sm text-fg-muted">La conversión del gasto de Meta Ads a guaraníes es estimada con la cotización vigente de ExchangeRate-API.</p>}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
         <KpiReporte label={METRIC_TERMS.ventasNetas} value={reporte.indicadores.ventas} icon={<TrendingUp size={14} />} tone="primary" />
         <KpiReporte label={METRIC_TERMS.utilidadNeta} value={reporte.indicadores.utilidad_neta} icon={<PiggyBank size={14} />} tone={Number(reporte.indicadores.utilidad_neta) >= 0 ? 'success' : 'danger'} />

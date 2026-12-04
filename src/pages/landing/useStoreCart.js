@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { confirmacionCheckout, contactoCheckoutDeData, redirigirAWhatsapp } from '../../lib/mensajeCheckout';
 import { generarEventId, leerCookiesFacebook, trackearEvento } from '../../lib/metaPixel';
 import { trackearEventoGA } from '../../lib/googleAnalytics';
 import { trackearEventoTikTok } from '../../lib/tiktokPixel';
@@ -379,9 +380,13 @@ export function useStoreCart(slug, data, catalogoCompleto) {
 
     // Un pedido nuevo con el mismo carrito es otro checkout.
     checkoutIniciadoRef.current = null;
+    try { localStorage.setItem(`gesicomm-carrito-${slug || 'home'}`, '[]'); } catch { }
     setCarrito(new Map());
+    const wa = confirmacionCheckout(contactoCheckoutDeData(data), itemsCrudos, checkout, datosFormulario, window.location.href);
+    const redirigido = Boolean(wa.whatsapp_url && redirigirAWhatsapp(wa.whatsapp_url));
     return {
-      redirigido: false,
+      ...wa,
+      redirigido,
       pedido_id: checkout.pedido_id,
       numero_pedido: checkout.numero_pedido,
       numero_pedido_tienda: checkout.numero_pedido_tienda,

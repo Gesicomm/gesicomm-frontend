@@ -567,6 +567,7 @@ export const ProductDetailBlock = ({ content, settings }) => {
                               ? 'Te vamos a escribir por WhatsApp para coordinar el pago y la entrega.'
                               : 'La tienda se va a contactar para coordinar el pago y la entrega.'}
                           </p>
+                          <button type="button" className="lp-cart-checkout" onClick={() => { setCompraConfirmada(null); handleCloseModal(); }}>Cerrar</button>
                         </div>
                       ) : (
                         <form className="lp-checkout-inline" onSubmit={enviarCompraDirecta}>

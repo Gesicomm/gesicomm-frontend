@@ -324,6 +324,32 @@ describe('ConfigurarTienda — flujo integral de configuracion', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Cambios sin guardar');
   });
 
+  it('permite editar, insertar placeholders y activar/desactivar Confirmación desde el checkout', async () => {
+    await cargarPantalla();
+    const menu = screen.getByRole('tablist', { name: 'Secciones de configuración', exact: true });
+    fireEvent.click(within(menu).getByRole('tab', { name: 'Contacto', exact: true }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Editar mensaje: Confirmación desde el checkout', exact: true }));
+    const editor = screen.getByRole('textbox', { name: 'Texto del mensaje', exact: true });
+    expect(editor.value).toContain('{referencia}');
+
+    fireEvent.change(editor, { target: { value: 'Pedido {pedido} para {cliente}. ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Referencia' }));
+    expect(editor).toHaveValue('Pedido {pedido} para {cliente}. {referencia}');
+
+    const toggle = screen.getByRole('checkbox', { name: 'Activar o desactivar Confirmación desde el checkout', exact: true });
+    expect(toggle).toBeChecked();
+    fireEvent.click(toggle);
+    expect(toggle).not.toBeChecked();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios', exact: true }));
+    await waitFor(() => expect(tiendaService.actualizar).toHaveBeenCalled());
+    expect(tiendaService.actualizar.mock.calls[0][0]).toMatchObject({
+      mensaje_checkout: 'Pedido {pedido} para {cliente}. {referencia}',
+      confirmacion_checkout_whatsapp_activa: false,
+    });
+  });
+
   it('actualiza el check al activar un pago sin recargar', async () => {
     await cargarPantalla();
     const menu = screen.getByRole('tablist', { name: 'Secciones de configuración', exact: true });

@@ -47,30 +47,34 @@ describe('Integraciones: elegir portafolios de Meta', () => {
     api.post.mockResolvedValue({ conectados: 1 });
   });
 
-  it('muestra todos los portafolios y conecta solo los marcados', async () => {
+  it('permite elegir solo un portafolio y empieza sin selección', async () => {
     renderizar();
-    expect(await screen.findByText('Elegí qué portafolios conectar')).toBeTruthy();
-    expect(screen.getAllByRole('checkbox')).toHaveLength(2);
+    expect(await screen.findByText('Elegí el portafolio de tu tienda')).toBeTruthy();
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
 
+    const conectar = screen.getByRole('button', { name: 'Conectar portafolio' });
+    expect(conectar).toBeDisabled();
     fireEvent.click(screen.getByLabelText(/Callback Dev/));
-    fireEvent.click(screen.getByRole('button', { name: /Conectar 1 portafolio/ }));
+    fireEvent.click(screen.getByLabelText(/Tienda Asunción/));
+    expect(screen.getByLabelText(/Callback Dev/)).not.toBeChecked();
+    fireEvent.click(conectar);
 
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/meta/pendiente/confirmar', { business_ids: ['20'] }));
     expect(await screen.findByText('Tienda conectada exitosamente.')).toBeTruthy();
-    expect(screen.queryByText('Elegí qué portafolios conectar')).toBeNull();
+    expect(screen.queryByText('Elegí el portafolio de tu tienda')).toBeNull();
   });
 
   it('sin nada pendiente no muestra el selector', async () => {
     api.get.mockImplementation(async (ruta) => (ruta === '/api/meta/stores' ? { tiendas: [] } : { pendiente: false }));
     renderizar();
     expect(await screen.findByText('No tenés ninguna tienda de Meta conectada todavía.')).toBeTruthy();
-    expect(screen.queryByText('Elegí qué portafolios conectar')).toBeNull();
+    expect(screen.queryByText('Elegí el portafolio de tu tienda')).toBeNull();
   });
 
   it('solo lectura no permite conectar', async () => {
     verificarSesion.mockResolvedValue({ id: 2, rol: 'colaborador', tiendaId: 7, accesos: { configuracion: 'ver' } });
     renderizar();
-    expect(await screen.findByRole('button', { name: /^Conectar 2 portafolios$/ })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: 'Conectar portafolio' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Conectar tienda' })).toBeDisabled();
   });
 

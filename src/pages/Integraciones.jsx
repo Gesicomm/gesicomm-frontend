@@ -27,7 +27,7 @@ function tabInicial(location) {
   if (TABS_VALIDAS.includes(desdeEstado)) return desdeEstado;
   // Meta vuelve del OAuth con ?meta_error / ?meta_success en la URL.
   const qs = new URLSearchParams(location.search);
-  if (qs.get('meta_error') || qs.get('meta_success')) return 'meta';
+  if (qs.get('meta_error') || qs.get('meta_success') || qs.has('meta_pending')) return 'meta';
   try {
     const guardada = sessionStorage.getItem(CLAVE_TAB);
     if (TABS_VALIDAS.includes(guardada)) return guardada;
@@ -48,7 +48,7 @@ const Integraciones = () => {
   const [success, setSuccess] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [portafolios, setPortafolios] = useState(null);
-  const [elegidos, setElegidos] = useState([]);
+  const [elegido, setElegido] = useState('');
   const [guardandoSeleccion, setGuardandoSeleccion] = useState(false);
 
   const puedeGestionar =
@@ -110,7 +110,7 @@ const Integraciones = () => {
       const data = await api.get('/api/meta/pendiente');
       if (data.pendiente) {
         setPortafolios(data.portafolios || []);
-        setElegidos((data.portafolios || []).filter((p) => !p.conectado).map((p) => p.id));
+        setElegido(data.portafolios?.length === 1 ? data.portafolios[0].id : '');
       }
     } catch (err) {
       setError(err.message);
@@ -129,21 +129,13 @@ const Integraciones = () => {
     }
   };
 
-  const toggleElegido = (id) => {
-    setElegidos((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  };
-
   const confirmarPortafolios = async () => {
     setGuardandoSeleccion(true);
     setError(null);
     try {
-      const data = await api.post('/api/meta/pendiente/confirmar', { business_ids: elegidos });
+      await api.post('/api/meta/pendiente/confirmar', { business_ids: [elegido] });
       setPortafolios(null);
-      setSuccess(
-        data.conectados === 1
-          ? 'Tienda conectada exitosamente.'
-          : `${data.conectados} tiendas conectadas exitosamente.`
-      );
+      setSuccess('Tienda conectada exitosamente.');
       loadTiendasMeta();
     } catch (err) {
       setError(err.message);
@@ -364,7 +356,7 @@ const Integraciones = () => {
                   type="button"
                   className="meta-connect-btn"
                   disabled={!puedeGestionar}
-                  onClick={() => handleConnectMeta('connect')}
+                  onClick={() => handleConnectMeta('renew')}
                   style={{ fontSize: '14px', padding: '0.5rem 1.1rem' }}
                 >
                   Renovar permisos de Meta
@@ -391,18 +383,19 @@ const Integraciones = () => {
 
           {portafolios && (
             <div className="meta-seleccion" role="region" aria-labelledby="meta-seleccion-titulo">
-              <h4 id="meta-seleccion-titulo">Elegí qué portafolios conectar</h4>
+              <h4 id="meta-seleccion-titulo">Elegí el portafolio de tu tienda</h4>
               <p>
-                Autorizaste {portafolios.length} portafolios en Meta. Marcá los que querés ver en Ads &amp; Campañas;
-                cada uno queda como una tienda.
+                El portafolio que elijas se va a usar en Publicidad.
               </p>
               <div className="meta-seleccion-lista">
                 {portafolios.map((p) => (
                   <label key={p.id} className="meta-seleccion-item">
                     <input
-                      type="checkbox"
-                      checked={elegidos.includes(p.id)}
-                      onChange={() => toggleElegido(p.id)}
+                      type="radio"
+                      name="meta-portafolio"
+                      checked={elegido === p.id}
+                      disabled={!puedeGestionar || guardandoSeleccion}
+                      onChange={() => setElegido(p.id)}
                     />
                     <span>
                       <strong>{p.nombre}</strong>
@@ -427,10 +420,10 @@ const Integraciones = () => {
                   type="button"
                   className="meta-connect-btn"
                   onClick={confirmarPortafolios}
-                  disabled={!puedeGestionar || guardandoSeleccion || elegidos.length === 0}
+                  disabled={!puedeGestionar || guardandoSeleccion || !elegido}
                 >
                   {guardandoSeleccion ? <Loader size={16} className="spin" /> : <CheckCircle size={16} />}
-                  Conectar {elegidos.length === 1 ? '1 portafolio' : `${elegidos.length} portafolios`}
+                  Conectar portafolio
                 </button>
               </div>
             </div>

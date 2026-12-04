@@ -955,7 +955,7 @@
   position: relative;
   background: var(--tn-wa-bubble-bg);
   border-radius: 0 12px 12px 12px;
-  padding: 0.65rem 0.85rem 1.1rem;
+  padding: 0.65rem 0.85rem 1.85rem;
   color: #ffffff;
   font-size: var(--ui-text-help, 0.875rem);
   line-height: 1.55;

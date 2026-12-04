@@ -88,6 +88,7 @@ describe('CartDrawer upsell', () => {
       direccion: 'Calle 123',
     });
     expect(await screen.findByText(/Pedido recibido/i)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Enviar confirmación por WhatsApp/i })).not.toBeInTheDocument();
   });
 });
 
@@ -160,5 +161,37 @@ describe('CartDrawer oferta por cantidad', () => {
     // El producto normal sigue con su stepper; el del paquete no aparece.
     expect(screen.getAllByLabelText('Sumar uno')).toHaveLength(1);
     expect(screen.getAllByLabelText('Restar uno')).toHaveLength(1);
+  });
+});
+
+describe('CartDrawer confirmación por WhatsApp', () => {
+  it('no muestra vista intermedia ni botón manual de WhatsApp cuando redirige directo', async () => {
+    const confirmar = vi.fn().mockResolvedValue({
+      pedido_id: 1,
+      numero_pedido: 3,
+      numero_pedido_tienda: 1,
+      tienda_id: 9,
+      tienda_nombre: 'Alibaguay',
+      redirigido: true,
+      whatsapp_mensaje: '¡Hola, quiero confirmar mi pedido!\nPedido: ALI-1001\nReferencia: Portón verde',
+      whatsapp_url: 'https://wa.me/595981111222?text=Hola',
+    });
+    render(<DrawerConEstado onConfirmarPedido={confirmar} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Finalizar compra/i }));
+    fireEvent.change(screen.getByPlaceholderText('Nombre y Apellido'), { target: { value: 'Ana Cliente' } });
+    fireEvent.change(screen.getByPlaceholderText('9XX XXXXXX'), { target: { value: '981123456' } });
+    fireEvent.change(screen.getByPlaceholderText('Ciudad'), { target: { value: 'Asunción' } });
+    fireEvent.change(screen.getByPlaceholderText('Nombre de la calle y número de casa'), { target: { value: 'Calle 123' } });
+    fireEvent.click(screen.getByLabelText(/Acepto que mis datos/i));
+
+    fireEvent.click(screen.getByRole('button', { name: /Completar compra/i }));
+    expect(await screen.findByText(/Esperá, tenemos una oferta para vos/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /No gracias/i }));
+
+    expect(await screen.findByText(/Pedido recibido/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Confirmá tu pedido por WhatsApp/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Referencia: Portón verde/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Enviar confirmación por WhatsApp/i })).not.toBeInTheDocument();
   });
 });

@@ -4056,6 +4056,10 @@ button.order-alert-chip:focus-visible {
   color: var(--color-info);
   background: color-mix(in srgb, var(--color-info) 14%, transparent);
 }
+.pt-proveedor--movil-express {
+  color: var(--color-warning, #b45309);
+  background: color-mix(in srgb, var(--color-warning, #f59e0b) 16%, transparent);
+}
 .pt-th {
   text-align: left;
   padding: 0.65rem 0.48rem;

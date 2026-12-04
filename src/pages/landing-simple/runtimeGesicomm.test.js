@@ -2902,6 +2902,7 @@ describe('runtime — checkout propio, departamento y ciudad', () => {
     document.querySelector('[name="nombre_cliente"]').value = 'Ana Gómez';
     document.querySelector('[name="telefono"]').value = '0981123456';
     document.querySelector('[name="direccion"]').value = 'Calle Falsa 123';
+    document.querySelector('[name="referencia"]').value = 'Portón verde';
     const selDepto = document.querySelector('[data-gesicomm-geografia="departamento"]');
     const selCiudad = document.querySelector('[data-gesicomm-geografia="ciudad"]');
     selDepto.value = 'Alto Paraná';
@@ -2910,7 +2911,7 @@ describe('runtime — checkout propio, departamento y ciudad', () => {
     document.querySelector('form[data-gesicomm-checkout-form]')
       .dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
     const confirmado = mensajes.find(m => m.tipo === 'gesicomm:confirmar-checkout');
-    expect(confirmado.campos).toMatchObject({ departamento: 'Alto Paraná', ciudad: 'Ciudad del Este' });
+    expect(confirmado.campos).toMatchObject({ departamento: 'Alto Paraná', ciudad: 'Ciudad del Este', referencia: 'Portón verde' });
     dom.window.close();
   });
 
@@ -3131,6 +3132,24 @@ describe('checkout propio — pedido confirmado', () => {
     });
     expect(document.querySelector('[data-gesicomm-checkout-vacio]').style.display).toBe('');
     expect(document.querySelector('[data-gesicomm-checkout-confirmado]').style.display).toBe('none');
+    expect(document.querySelector('[data-gesicomm-checkout-whatsapp]')).toBeNull();
+    dom.window.close();
+  });
+
+  it('al confirmar no pinta ninguna vista intermedia ni botón manual de WhatsApp', () => {
+    const { document, dom } = montar(PLANTILLA_CHECKOUT, {
+      vista: 'checkout', tienda: { nombre: 'Mi Tienda' }, productos: [], producto: null, recomendados: [],
+      carrito: { cantidad: 0, subtotal: 0, total: 0, items: [] },
+      checkout_estado: {
+        estado: 'confirmado',
+        mensaje: 'Pedido 1234 confirmado.',
+        whatsapp_mensaje: '¡Hola, quiero confirmar mi pedido!',
+        whatsapp_url: 'https://wa.me/595981111222?text=Hola',
+      },
+    });
+    expect(document.querySelector('[data-gesicomm-checkout-confirmado]').style.display).toBe('');
+    expect(document.querySelector('[data-gesicomm-checkout-whatsapp]')).toBeNull();
+    expect(document.querySelector('[data-gesicomm-checkout-wa-link]')).toBeNull();
     dom.window.close();
   });
 });

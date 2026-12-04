@@ -1475,11 +1475,9 @@ export default function MiDashboard() {
   // "este producto me cuesta 3.000.000 de fijos" y no es eso.
   const filtrandoProducto = productoId !== 'TODOS';
 
-  // "META" de la planilla = plata gastada en ads. Sale del gasto cargado por
-  // campaña en Ads & Campañas, que es donde el usuario efectivamente lo carga. Se
-  // separa del resto para que la tarjeta lea igual que la planilla
-  // (Facturación − Ads − Producto − Envíos − Fijos − Variables).
+  // El gasto publicitario aparece separado en el desglose de rentabilidad.
   const gastoMetaAds = Number(kpis.gasto_meta_ads || 0);
+  const fuenteMetaAds = kpis.meta_ads_fuente;
 
   // Fijos y Variables van en dos renglones, no uno: antes "Costos Fijos"
   // sumaba TODO el CostoGasto que no fuera Meta (fijo, variable y hasta lo
@@ -1922,12 +1920,14 @@ export default function MiDashboard() {
             </span>
             <span className={`md-rent-valor ${claseValor(utilidadBruta)}`}>{gs(utilidadBruta)}</span>
           </div>
-          {gastoMetaAds > 0 && (
+          {(gastoMetaAds > 0 || (fuenteMetaAds && fuenteMetaAds.estado !== 'sin_conexion')) && (
             <div className="md-rent-item">
-              <span className="md-rent-label">− Meta <small>(ads)</small> <Ayuda texto="Lo que gastaste en Meta Ads en este período. Sale del gasto que cargaste en cada campaña de Publicidad. Si un rango cargado abarca más días que el período que estás viendo, se toma solo la parte proporcional. La publicidad que cargues a mano en Control financiero no entra acá: va en Costos Fijos o Variables, según cómo la hayas clasificado." /></span>
+              <span className="md-rent-label">− Meta <small>(ads)</small> <Ayuda texto="Gasto de Meta Ads del período y de la tienda seleccionada. Se conserva el importe ya registrado para la misma campaña y día. Las campañas vinculadas también se reflejan al filtrar por producto." /></span>
               <span className="md-rent-valor">{gs(gastoMetaAds)}</span>
             </div>
           )}
+          {fuenteMetaAds?.estado === 'no_disponible' && <p className="text-sm text-fg-muted">El gasto de Meta Ads está incompleto. Actualizá para reintentar la consulta.</p>}
+          {fuenteMetaAds?.conversion_estimada && <p className="text-sm text-fg-muted">La conversión del gasto de Meta Ads a guaraníes es estimada con la cotización vigente de ExchangeRate-API.</p>}
           <div className="md-rent-item">
             <span className="md-rent-label">− {METRIC_TERMS.costosFijos} <Ayuda texto="Los gastos que pagás vendas o no: alquiler, sueldos, servicios. Se cargan en Finanzas → Control financiero con clasificación 'Fijo'. Un Gasto sin clasificar cuenta como fijo, igual que en Control financiero." /></span>
             <span className="md-rent-valor">{gs(costosFijos)}</span>

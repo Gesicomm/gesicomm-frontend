@@ -22,12 +22,13 @@ const Settings = () => {
         const tab = searchParams.get('tab');
         const metaError = searchParams.get('meta_error');
         const metaSuccess = searchParams.get('meta_success');
-        if (tab === 'integracion' || metaError || metaSuccess) {
+        const metaPendiente = searchParams.has('meta_pending');
+        if (tab === 'integracion' || metaError || metaSuccess || metaPendiente) {
             const prov = searchParams.get('proveedor');
             navigate('/integraciones', {
                 replace: true,
                 state: {
-                    proveedor: metaError || metaSuccess ? 'meta' : (prov === 'canales' ? 'canales' : prov),
+                    proveedor: metaError || metaSuccess || metaPendiente ? 'meta' : (prov === 'canales' ? 'canales' : prov),
                     metaError: metaError || null,
                     metaSuccess: Boolean(metaSuccess),
                 },

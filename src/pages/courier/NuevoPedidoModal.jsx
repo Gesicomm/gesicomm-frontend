@@ -240,6 +240,11 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
   // Sobre un pedido ya Entregado, el método real lo define MarcarEntregadoModal
   // (otro flujo, ya resuelto) — este selector es solo para ANTES de entregar,
   // cuando el confirmador recién se entera de que el cliente ya pagó.
+  // Una vez confirmado el pedido con un courier asignado, no se permite
+  // cambiarlo (evita inconsistencias logísticas y dobles despachos). En
+  // Gestión Logística solo se habilita elegir courier si al confirmar quedó
+  // sin asignar.
+  const courierBloqueado = modoCompletar && !vaAConfirmar && Boolean(envio?.courier_id);
   const puedeElegirMetodoAnticipado = !(modoCompletar && envio.estado === "Entregado");
 
   const [form, setForm] = useState(() => buildFormFromEnvio(null));
@@ -2036,7 +2041,7 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
                     className="form-input"
                     value={pedidoRaha ? "__RAHA__" : form.courier_id}
                     onChange={e => handleCourierChange(e.target.value)}
-                    disabled={pedidoRaha || Boolean(form.origen_preferido_id && couriersDepositoLoading === String(form.origen_preferido_id))}
+                    disabled={pedidoRaha || courierBloqueado || Boolean(form.origen_preferido_id && couriersDepositoLoading === String(form.origen_preferido_id))}
                   >
                     {pedidoRaha ? (
                       <option value="__RAHA__">RAHA</option>
@@ -2063,6 +2068,8 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
                   <span className="np-hint">
                     {pedidoRaha
                       ? "Asignado a RAHA. El pedido se crea en RAHA y no usa couriers locales."
+                      : courierBloqueado
+                      ? `Courier fijado al confirmar (${courierAsignado?.nombre || 'asignado'}). No se puede cambiar en pedidos ya confirmados.`
                       : form.origen_preferido_id && couriersDepositoLoading === String(form.origen_preferido_id)
                       ? "Estamos buscando los couriers vinculados a ese depósito."
                       : form.origen_preferido_id && courierIdsPermitidos && couriersParaOrigen.length === 0
