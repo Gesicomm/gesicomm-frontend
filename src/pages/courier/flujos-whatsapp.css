@@ -1295,3 +1295,51 @@
 .gw-plantilla svg { flex: 0 0 auto; margin-top: 2px; }
 .gw-plantilla[data-tono="ok"] { color: var(--color-success); }
 .gw-plantilla[data-tono="mal"] { color: var(--color-danger); }
+
+/* Conexión del número de WhatsApp (coexistencia o API) */
+.gw-num { display: flex; flex-direction: column; gap: 0.65rem; }
+.gw-num-conectado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; }
+.gw-num-datos { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; flex: 1 1 280px; }
+.gw-num-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.gw-num-opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.75rem; }
+.gw-num-opcion {
+  display: flex; flex-direction: column; gap: 0.65rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+.gw-num-opcion-icono {
+  width: 2rem; height: 2rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+.gw-num-opcion-texto { flex: 1 1 auto; }
+.gw-num-opcion-texto h4 { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.35; }
+.gw-num-opcion-texto p { margin: 0.3rem 0 0; font-size: var(--ui-text-help, 0.875rem); line-height: 1.5; color: var(--color-fg-muted); }
+.gw-num-pin { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 0.65rem; font-size: var(--ui-text-help, 0.875rem); font-weight: 600; }
+.gw-num-pin input {
+  width: 9.5rem; min-height: 44px; padding: 0 0.75rem;
+  border: 1px solid var(--color-border); border-radius: 8px;
+  background: var(--color-bg, var(--color-surface)); color: var(--color-fg);
+  font-size: 1rem; letter-spacing: 0.3em;
+}
+.gw-num-pin input:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.gw-num-btn {
+  align-self: flex-start;
+  min-height: 44px; padding: 0 1rem;
+  border: 1px solid var(--color-border); border-radius: 8px;
+  background: var(--color-surface); color: var(--color-fg);
+  font-size: 0.9375rem; font-weight: 600; cursor: pointer;
+}
+.gw-num-btn:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); }
+.gw-num-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.gw-num-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.gw-num-btn-principal { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-fg); }
+.gw-num-btn-principal:hover:not(:disabled) { color: var(--color-primary-fg); filter: brightness(1.07); }
+.gw-num-btn-quieto { color: var(--color-fg-muted); }
+@media (max-width: 640px) {
+  .gw-num-btn { align-self: stretch; }
+}

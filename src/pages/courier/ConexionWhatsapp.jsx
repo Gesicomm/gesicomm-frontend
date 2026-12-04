@@ -1,0 +1,189 @@
+import { useCallback, useEffect, useState } from "react";
+import { AlertCircle, CheckCircle2, Loader2, Smartphone, Server } from "lucide-react";
+import { abrirEmbeddedSignup } from "../../lib/whatsappEmbeddedSignup";
+
+const mensajeDe = (e, porDefecto) => e?.response?.data?.error || e?.message || porDefecto;
+
+/**
+ * El número de WhatsApp Business por el que salen los flujos. Se conecta acá,
+ * en Flujos de mensajes, con la ventana de Meta:
+ *  - coexistencia: el número sigue en la app del teléfono;
+ *  - número nuevo: queda solo para la API.
+ */
+export function ConexionWhatsapp({ servicio, onCambio }) {
+  const [estado, setEstado] = useState(null);
+  const [cargando, setCargando] = useState(true);
+  const [ocupado, setOcupado] = useState("");
+  const [pin, setPin] = useState("");
+  const [error, setError] = useState("");
+  const [aviso, setAviso] = useState("");
+  const [historialPendiente, setHistorialPendiente] = useState(false);
+
+  const cargar = useCallback(async () => {
+    try {
+      setEstado(await servicio.getWhatsapp());
+    } catch (e) {
+      setError(mensajeDe(e, "No se pudo consultar el número de WhatsApp."));
+    } finally {
+      setCargando(false);
+    }
+  }, [servicio]);
+
+  useEffect(() => { cargar(); }, [cargar]);
+
+  const conectar = async (modo) => {
+    setError("");
+    setAviso("");
+    if (modo === "api" && !/^\d{6}$/.test(pin)) {
+      setError("Escribí un PIN de 6 números para activar el número nuevo.");
+      return;
+    }
+    setOcupado(modo);
+    try {
+      const cfg = await servicio.prepararWhatsapp(modo);
+      if (!cfg.listo) throw new Error(cfg.aviso || "La conexión con WhatsApp todavía no está lista en Gesicom.");
+      const meta = await abrirEmbeddedSignup(cfg, modo);
+      const r = await servicio.conectarWhatsapp({ modo, ...meta, ...(modo === "api" ? { pin } : {}) });
+      const avisos = [];
+      if (r.recepcion && r.recepcion.activa === false) avisos.push(r.recepcion.aviso);
+      if (r.historial?.estado === "error") {
+        avisos.push(r.historial.aviso);
+        setHistorialPendiente(true);
+      }
+      setAviso(avisos.filter(Boolean).join(" "));
+      setPin("");
+      await cargar();
+      onCambio?.();
+    } catch (e) {
+      setError(mensajeDe(e, "No se pudo conectar el número."));
+    } finally {
+      setOcupado("");
+    }
+  };
+
+  const desconectar = async () => {
+    if (!window.confirm("¿Desconectar este número? Los mensajes de los flujos dejan de salir solos hasta que conectes otro.")) return;
+    setError("");
+    setAviso("");
+    setOcupado("desconectar");
+    try {
+      await servicio.desconectarWhatsapp();
+      await cargar();
+      onCambio?.();
+    } catch (e) {
+      setError(mensajeDe(e, "No se pudo desconectar el número."));
+    } finally {
+      setOcupado("");
+    }
+  };
+
+  const reintentarHistorial = async () => {
+    setError("");
+    setOcupado("historial");
+    try {
+      const r = await servicio.pedirHistorialWhatsapp();
+      if (r.estado === "error") throw new Error(r.aviso);
+      setHistorialPendiente(false);
+      setAviso("Listo: Meta va a enviar el historial de tus chats en los próximos minutos.");
+    } catch (e) {
+      setError(mensajeDe(e, "No se pudo pedir el historial."));
+    } finally {
+      setOcupado("");
+    }
+  };
+
+  if (cargando) {
+    return <div className="gw-num" aria-busy="true"><Loader2 size={18} className="animate-spin" /></div>;
+  }
+
+  const conexion = estado?.conexion;
+  const puedeCambiar = estado?.puede_cambiar !== false;
+  const coexistencia = conexion?.coexistencia;
+
+  return (
+    <div className="gw-num" aria-label="Número de WhatsApp">
+      {conexion ? (
+        <div className="gw-num-conectado">
+          <div className="gw-num-datos">
+            <span className="gw-auto-ok">
+              <CheckCircle2 size={15} />
+              Sale desde {[conexion.nombre, conexion.numero].filter(Boolean).join(" · ") || "tu número conectado"}
+            </span>
+            <span className="gw-auto-help">
+              {coexistencia
+                ? "Coexistencia: el número sigue funcionando en la app WhatsApp Business de tu teléfono."
+                : "Número conectado por la API de WhatsApp."}
+            </span>
+            {coexistencia && coexistencia.activa === false && (
+              <span className="gw-auto-warn">
+                <AlertCircle size={15} />
+                Meta cortó la coexistencia ({coexistencia.motivo || "sin detalle"}). Abrí la app WhatsApp Business en el teléfono y volvé a conectar el número.
+              </span>
+            )}
+          </div>
+          {puedeCambiar && (
+            <div className="gw-num-acciones">
+              {historialPendiente && (
+                <button type="button" className="gw-num-btn" onClick={reintentarHistorial} disabled={!!ocupado}>
+                  {ocupado === "historial" ? "Pidiendo…" : "Reintentar historial"}
+                </button>
+              )}
+              <button type="button" className="gw-num-btn gw-num-btn-quieto" onClick={desconectar} disabled={!!ocupado}>
+                {ocupado === "desconectar" ? "Desconectando…" : "Desconectar"}
+              </button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
+          <p className="gw-auto-warn">
+            <AlertCircle size={15} />
+            Conectá tu número de WhatsApp Business para que los mensajes salgan solos.
+          </p>
+          {estado?.disponible === false ? (
+            <p className="gw-auto-help">La conexión con WhatsApp todavía no está configurada en Gesicom.</p>
+          ) : !puedeCambiar ? (
+            <p className="gw-auto-help">Solo la persona dueña de la cuenta puede conectar el número.</p>
+          ) : (
+            <div className="gw-num-opciones">
+              <div className="gw-num-opcion">
+                <span className="gw-num-opcion-icono"><Smartphone size={18} /></span>
+                <div className="gw-num-opcion-texto">
+                  <h4>Mi número ya está en la app WhatsApp Business</h4>
+                  <p>Lo seguís usando en el teléfono como siempre y además los flujos salen solos. Se trae el historial de tus chats.</p>
+                </div>
+                <button type="button" className="gw-num-btn gw-num-btn-principal" onClick={() => conectar("coexistencia")} disabled={!!ocupado}>
+                  {ocupado === "coexistencia" ? "Conectando…" : "Conectar mi número"}
+                </button>
+              </div>
+
+              <div className="gw-num-opcion">
+                <span className="gw-num-opcion-icono"><Server size={18} /></span>
+                <div className="gw-num-opcion-texto">
+                  <h4>Número nuevo solo para la API</h4>
+                  <p>El número deja de usarse en la app del teléfono. Elegí un PIN de 6 números para activarlo; si el número ya tenía verificación en dos pasos, usá ese PIN.</p>
+                  <label className="gw-num-pin">
+                    <span>PIN de 6 números</span>
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      value={pin}
+                      onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      disabled={!!ocupado}
+                    />
+                  </label>
+                </div>
+                <button type="button" className="gw-num-btn" onClick={() => conectar("api")} disabled={!!ocupado}>
+                  {ocupado === "api" ? "Conectando…" : "Conectar número nuevo"}
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+      {aviso && <p className="gw-auto-warn" role="status"><AlertCircle size={15} /> {aviso}</p>}
+      {error && <p className="gw-auto-error" role="alert"><AlertCircle size={15} /> {error}</p>}
+    </div>
+  );
+}

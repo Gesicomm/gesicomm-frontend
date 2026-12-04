@@ -86,6 +86,16 @@ const servicioFalso = {
   updateFlujo: async (id, payload) => { console.log('[dev] updateFlujo', id, payload); return payload; },
   deleteFlujo: async (id) => { console.log('[dev] deleteFlujo', id); return null; },
   // Envío automático (datos de ejemplo, sin backend).
+  // Número de WhatsApp (sin Meta: preparar responde "no listo" para ver el error).
+  getWhatsapp: async () => clonar(WHATSAPP),
+  prepararWhatsapp: async (modo) => ({ listo: false, aviso: `Banco de prueba: acá se abriría la ventana de Meta (${modo}).` }),
+  conectarWhatsapp: async () => ({}),
+  pedirHistorialWhatsapp: async () => ({ estado: 'solicitado' }),
+  desconectarWhatsapp: async () => {
+    WHATSAPP.conexion = null;
+    CONFIG.whatsapp = { conectado: false };
+    return { desconectada: 'whatsapp' };
+  },
   getConfiguracion: async () => clonar(CONFIG),
   updateConfiguracion: async (payload) => {
     Object.assign(CONFIG, payload, payload.envio_automatico_whatsapp ? { envio_automatico_desde: new Date().toISOString() } : {});
@@ -105,6 +115,11 @@ const servicioFalso = {
 const CONFIG = {
   usuario_id: 1, tiempos_rapidos_horas: [1, 2, 4, 8, 24], envio_automatico_whatsapp: false, envio_automatico_desde: null,
   whatsapp: { conectado: true, nombre: 'Tienda de ejemplo', numero: '+595 981 123456' }, envio_automatico_disponible: true,
+};
+
+const WHATSAPP = {
+  disponible: true, puede_cambiar: true,
+  conexion: { nombre: 'Tienda de ejemplo', numero: '+595 981 123456', conectada_en: '2026-12-04T12:00:00Z', coexistencia: { activa: true, motivo: null } },
 };
 
 export default function DevFlujos() {

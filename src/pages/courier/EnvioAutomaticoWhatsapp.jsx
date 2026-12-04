@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
+import { ConexionWhatsapp } from "./ConexionWhatsapp";
 
 const fechaHora = (valor) => (valor
   ? new Date(valor).toLocaleString("es-PY", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
@@ -27,6 +28,11 @@ export function EnvioAutomaticoWhatsapp({ servicio, onCambio }) {
     return () => { activo = false; };
   }, [servicio, onCambio, disponible]);
 
+  // Al conectar o desconectar el número cambia si el envío puede salir.
+  const recargar = useCallback(() => {
+    servicio.getConfiguracion().then((c) => { setConfig(c); onCambio?.(c); }).catch(() => {});
+  }, [servicio, onCambio]);
+
   const cambiar = async (prender) => {
     setGuardando(true);
     setError("");
@@ -53,6 +59,8 @@ export function EnvioAutomaticoWhatsapp({ servicio, onCambio }) {
 
   const prendido = !!config?.envio_automatico_whatsapp;
   const whatsapp = config?.whatsapp || {};
+  // Bancos de prueba viejos sin los métodos de conexión: solo el estado.
+  const conConexion = typeof servicio?.getWhatsapp === "function";
 
   return (
     <section className="gw-auto" data-on={prendido} aria-label="Envío automático por WhatsApp">
@@ -80,8 +88,10 @@ export function EnvioAutomaticoWhatsapp({ servicio, onCambio }) {
         </label>
       </div>
 
+      {conConexion && <ConexionWhatsapp servicio={servicio} onCambio={recargar} />}
+
       <div className="gw-auto-estado">
-        {whatsapp.conectado ? (
+        {conConexion ? null : whatsapp.conectado ? (
           <span className="gw-auto-ok">
             <CheckCircle2 size={15} />
             Sale desde {[whatsapp.nombre, whatsapp.numero].filter(Boolean).join(" · ") || "tu número conectado"}
@@ -89,7 +99,7 @@ export function EnvioAutomaticoWhatsapp({ servicio, onCambio }) {
         ) : (
           <span className="gw-auto-warn">
             <AlertCircle size={15} />
-            Tu número de WhatsApp Business no está conectado. Conectalo en Marca Personal → Conexiones.
+            Tu número de WhatsApp Business no está conectado.
           </span>
         )}
         {prendido && config?.envio_automatico_desde && (

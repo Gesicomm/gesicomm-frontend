@@ -129,6 +129,28 @@ export const seguimientoService = {
     return data;
   },
 
+  // Número de WhatsApp por el que salen los flujos (coexistencia o API)
+  getWhatsapp: async () => {
+    const { data } = await api.get('/seguimiento/whatsapp');
+    return data;
+  },
+  prepararWhatsapp: async (modo) => {
+    const { data } = await api.post('/seguimiento/whatsapp/preparar', { modo });
+    return data;
+  },
+  conectarWhatsapp: async (payload) => {
+    const { data } = await api.post('/seguimiento/whatsapp/conectar', payload);
+    return data;
+  },
+  pedirHistorialWhatsapp: async () => {
+    const { data } = await api.post('/seguimiento/whatsapp/historial');
+    return data;
+  },
+  desconectarWhatsapp: async () => {
+    const { data } = await api.delete('/seguimiento/whatsapp');
+    return data;
+  },
+
   // Configuración
   getConfiguracion: async () => {
     const { data } = await api.get('/seguimiento/configuracion');
