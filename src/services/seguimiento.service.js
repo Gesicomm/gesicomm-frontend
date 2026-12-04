@@ -123,6 +123,12 @@ export const seguimientoService = {
     await api.patch(`/envios/${envioId}/seguimiento/recordatorio/${recordatorioId}/cancelar`);
   },
 
+  // Plantillas de WhatsApp de las fases de un flujo (envío automático)
+  getPlantillasWhatsappFlujo: async (flujoId) => {
+    const { data } = await api.get(`/seguimiento/flujos/${flujoId}/whatsapp`);
+    return data;
+  },
+
   // Configuración
   getConfiguracion: async () => {
     const { data } = await api.get('/seguimiento/configuracion');

@@ -11,6 +11,7 @@ import {
 } from "./variablesWhatsapp";
 import { CUSTOM_FLOW_TYPE, FLOW_TYPES } from "./orderLifecycle";
 import { STATUS, STATUS_ORDER } from "../../lib/courier";
+import { EnvioAutomaticoWhatsapp, EstadoPlantillaFase } from "./EnvioAutomaticoWhatsapp";
 import "./flujos-whatsapp.css";
 
 /**
@@ -521,6 +522,12 @@ export function FlujosWhatsapp({ onModoEdicion, servicio = seguimientoService })
   const [jsonIA, setJsonIA] = useState("");
   const [errorIA, setErrorIA] = useState("");
   const [avisoIA, setAvisoIA] = useState("");
+  // Envío automático: si está prendido, cada fase muestra si su plantilla de
+  // WhatsApp ya puede salir fuera de las 24 h. `mensajesGuardados` sirve para
+  // avisar que una fase editada vuelve a revisión al guardar.
+  const [configAuto, setConfigAuto] = useState(null);
+  const [plantillasFases, setPlantillasFases] = useState({});
+  const [mensajesGuardados, setMensajesGuardados] = useState({});
 
   // Para hacer scroll y dar foco a la fase recién agregada.
   const refsFase = useRef({});
@@ -577,6 +584,13 @@ export function FlujosWhatsapp({ onModoEdicion, servicio = seguimientoService })
     try {
       const completo = await servicio.getFlujo(flujo.id);
       setEditando({ ...completo, fases: conKeys(completo.fases) });
+      setMensajesGuardados(Object.fromEntries((completo.fases || []).map((f) => [f.id, f.mensaje])));
+      setPlantillasFases({});
+      if (configAuto?.envio_automatico_whatsapp && typeof servicio.getPlantillasWhatsappFlujo === "function") {
+        servicio.getPlantillasWhatsappFlujo(flujo.id)
+          .then((r) => setPlantillasFases(Object.fromEntries((r?.fases || []).map((f) => [f.fase_id, f]))))
+          .catch(() => setPlantillasFases({}));
+      }
     } catch (e) {
       console.error(e);
       setError("No se pudo abrir el flujo");
@@ -766,6 +780,7 @@ export function FlujosWhatsapp({ onModoEdicion, servicio = seguimientoService })
               </p>
             </div>
           </header>
+          <EnvioAutomaticoWhatsapp servicio={servicio} onCambio={setConfigAuto} />
           <ListaFlujos flujos={flujos} onEditar={abrirExistente} onEliminar={eliminar} onNuevo={abrirNuevo} />
         </>
       ) : (
@@ -912,6 +927,10 @@ export function FlujosWhatsapp({ onModoEdicion, servicio = seguimientoService })
                                 onCampo={cambiarFase}
                                 onDuplicar={duplicarFase}
                                 onQuitar={quitarFase}
+                                plantillaWhatsapp={configAuto?.envio_automatico_whatsapp ? {
+                                  estado: fase.id ? plantillasFases[fase.id] : null,
+                                  editada: !fase.id || mensajesGuardados[fase.id] !== fase.mensaje,
+                                } : null}
                               />
                             </div>
                           )}
@@ -1198,7 +1217,7 @@ function ConnectorWait({ esperaMinutos, onChangeEspera, texto = "esperar", sufij
 
 const FaseCard = React.forwardRef(function FaseCard({
   fase, idx, total, fases, etiquetas, variables, tipoFlujo, activa, arrastrando,
-  dragHandleProps, onSeleccionar, onCampo, onDuplicar, onQuitar,
+  dragHandleProps, onSeleccionar, onCampo, onDuplicar, onQuitar, plantillaWhatsapp = null,
 }, ref) {
   const { valor, unidad } = desarmarEspera(fase.espera_sugerida_minutos);
 
@@ -1255,6 +1274,7 @@ const FaseCard = React.forwardRef(function FaseCard({
         variables={variables}
         onChange={(texto) => onCampo(idx, "mensaje", texto)}
       />
+      {plantillaWhatsapp && <EstadoPlantillaFase estado={plantillaWhatsapp.estado} editada={plantillaWhatsapp.editada} />}
 
       <div className="gw-cfg">
         {idx < total - 1 && (

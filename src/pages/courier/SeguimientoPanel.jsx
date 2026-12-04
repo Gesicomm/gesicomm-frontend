@@ -572,7 +572,11 @@ function FaseFila({ fase, envioId, servicio, sugerida = false, vistaAbierta = fa
           <div style={{ fontSize: "0.75rem", color: faltaMarcar ? "var(--color-warning)" : "var(--color-fg-muted)", marginTop: "2px" }}>
             {bloqueadaPorEstado && <span>Espera que logística marque {fase.estado_requerido || fase.estado_activador || "Preparado"}. </span>}
             {completada
-              ? `Enviado ${formatMomento(fase.ultimo_envio_en)}`
+              ? `${fase.enviada_automaticamente ? "Enviado automáticamente" : "Enviado"} ${formatMomento(fase.ultimo_envio_en)}`
+              : fase.ultimo_estado === "ENVIANDO"
+                ? "Enviándose por WhatsApp…"
+              : faltaMarcar && fase.ultimo_estado === "FALLIDO"
+                ? `No salió automáticamente ${formatMomento(fase.ultimo_envio_en)} · mandalo desde acá y marcalo como enviado`
               : faltaMarcar
                 ? `Abriste WhatsApp ${formatMomento(fase.ultimo_envio_en)} · falta marcarlo como enviado`
                 : fase.espera_sugerida_minutos > 0

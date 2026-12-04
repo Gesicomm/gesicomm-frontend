@@ -85,6 +85,26 @@ const servicioFalso = {
   createFlujo: async (payload) => { console.log('[dev] createFlujo', payload); return payload; },
   updateFlujo: async (id, payload) => { console.log('[dev] updateFlujo', id, payload); return payload; },
   deleteFlujo: async (id) => { console.log('[dev] deleteFlujo', id); return null; },
+  // Envío automático (datos de ejemplo, sin backend).
+  getConfiguracion: async () => clonar(CONFIG),
+  updateConfiguracion: async (payload) => {
+    Object.assign(CONFIG, payload, payload.envio_automatico_whatsapp ? { envio_automatico_desde: new Date().toISOString() } : {});
+    return clonar(CONFIG);
+  },
+  getPlantillasWhatsappFlujo: async (flujoId) => {
+    const flujo = FLUJOS.find((f) => f.id === Number(flujoId));
+    const estados = [
+      { estado: 'APPROVED', motivo: null },
+      { estado: 'PENDING', motivo: null },
+      { estado: 'NO_VALIDA', motivo: 'WhatsApp no acepta plantillas que terminan con un dato variable: agregá un texto o un punto al final.' },
+    ];
+    return { flujo_id: flujo?.id, fases: (flujo?.fases || []).map((f, i) => ({ fase_id: f.id, ...estados[i % estados.length] })) };
+  },
+};
+
+const CONFIG = {
+  usuario_id: 1, tiempos_rapidos_horas: [1, 2, 4, 8, 24], envio_automatico_whatsapp: false, envio_automatico_desde: null,
+  whatsapp: { conectado: true, nombre: 'Tienda de ejemplo', numero: '+595 981 123456' }, envio_automatico_disponible: true,
 };
 
 export default function DevFlujos() {
