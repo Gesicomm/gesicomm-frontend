@@ -3383,8 +3383,8 @@ export default function ProductForm() {
             <ImageIcon size={14} /> Fotos del producto
           </div>
 
-          <p className="field-hint imagen-flujo-pasos">
-            1. Subí tus fotos &nbsp;→&nbsp; 2. Elegí cómo querés mostrarlas &nbsp;→&nbsp; 3. Ajustá el encuadre si hace falta &nbsp;→&nbsp; 4. Aplicá los cambios
+          <p className="imagen-flujo-pasos">
+            Agregá fotos y elegí cuál querés mostrar como principal.
           </p>
 
           <div className="imagenes-grid">
@@ -3416,10 +3416,10 @@ export default function ProductForm() {
               }
               <input
                 type="file"
+                aria-label="Agregar fotos"
                 multiple
                 accept="image/jpeg,image/png,image/webp"
                 onChange={handleImageUpload}
-                hidden
                 disabled={subiendoImg}
               />
             </label>
