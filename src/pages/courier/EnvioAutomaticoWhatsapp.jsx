@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChevronDown, Hand, Loader2, Zap } from "lucide-react";
 import { ConexionWhatsapp } from "./ConexionWhatsapp";
 
 const fechaHora = (valor) => (valor
@@ -7,9 +7,11 @@ const fechaHora = (valor) => (valor
   : "");
 
 /**
- * Interruptor del envío automático de los flujos por el WhatsApp conectado.
- * El backend decide todo (qué toca, cuándo, texto o plantilla): acá solo se
- * prende o apaga y se muestra si el número está listo.
+ * Cómo salen los mensajes de los flujos, en dos pasos:
+ *  1. el número de WhatsApp por el que salen;
+ *  2. el modo: manual (la persona los manda desde el Tablero) o automático
+ *     (salen solos por el número conectado, con la espera de cada fase).
+ * Cada cuenta elige su modo. El backend decide qué toca y cuándo.
  */
 export function EnvioAutomaticoWhatsapp({ servicio, onCambio }) {
   const [config, setConfig] = useState(null);
@@ -24,20 +26,21 @@ export function EnvioAutomaticoWhatsapp({ servicio, onCambio }) {
     let activo = true;
     servicio.getConfiguracion()
       .then((c) => { if (activo) { setConfig(c); onCambio?.(c); } })
-      .catch(() => { if (activo) setError("No se pudo cargar la configuración del envío automático."); });
+      .catch(() => { if (activo) setError("No se pudo cargar cómo se envían los mensajes."); });
     return () => { activo = false; };
   }, [servicio, onCambio, disponible]);
 
-  // Al conectar o desconectar el número cambia si el envío puede salir.
+  // Al conectar o desconectar el número cambia si el modo automático se puede usar.
   const recargar = useCallback(() => {
     servicio.getConfiguracion().then((c) => { setConfig(c); onCambio?.(c); }).catch(() => {});
   }, [servicio, onCambio]);
 
-  const cambiar = async (prender) => {
+  const elegir = async (automatico) => {
+    if (automatico === !!config?.envio_automatico_whatsapp) return;
     setGuardando(true);
     setError("");
     try {
-      const c = await servicio.updateConfiguracion({ envio_automatico_whatsapp: prender });
+      const c = await servicio.updateConfiguracion({ envio_automatico_whatsapp: automatico });
       setConfig(c);
       onCambio?.(c);
     } catch (e) {
@@ -57,68 +60,88 @@ export function EnvioAutomaticoWhatsapp({ servicio, onCambio }) {
     );
   }
 
-  const prendido = !!config?.envio_automatico_whatsapp;
-  const whatsapp = config?.whatsapp || {};
-  // Bancos de prueba viejos sin los métodos de conexión: solo el estado.
+  const automatico = !!config?.envio_automatico_whatsapp;
+  const conectado = !!config?.whatsapp?.conectado;
   const conConexion = typeof servicio?.getWhatsapp === "function";
+  const frenado = config?.envio_automatico_disponible === false;
 
   return (
-    <section className="gw-auto" data-on={prendido} aria-label="Envío automático por WhatsApp">
-      <div className="gw-auto-head">
-        <span className="gw-auto-icon"><Send size={18} /></span>
-        <div className="gw-auto-titles">
-          <h3>Envío automático por WhatsApp</h3>
-          <p>
-            {prendido
-              ? "Los mensajes salen solos: el primero cuando el pedido entra a la etapa y los siguientes con la espera de cada fase."
-              : "Prendelo y los mensajes de cada flujo salen solos, sin que nadie tenga que estar mandándolos."}
-          </p>
-        </div>
-        <label className="gw-switch">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={prendido}
-            disabled={guardando || !config}
-            onChange={(e) => cambiar(e.target.checked)}
-            aria-label="Envío automático por WhatsApp"
-          />
-          <span className="gw-switch-track" aria-hidden="true"><span className="gw-switch-thumb" /></span>
-          <span className="gw-switch-text">{guardando ? "Guardando…" : prendido ? "Prendido" : "Apagado"}</span>
-        </label>
+    <section className="gw-auto" data-on={automatico} aria-labelledby="gw-auto-titulo">
+      <div className="gw-auto-titles">
+        <h3 id="gw-auto-titulo">Cómo se envían los mensajes</h3>
+        <p>Elegí si los mensajes de los flujos los mandás vos o salen solos por tu número de WhatsApp.</p>
       </div>
 
-      {conConexion && <ConexionWhatsapp servicio={servicio} onCambio={recargar} />}
-
-      <div className="gw-auto-estado">
-        {conConexion ? null : whatsapp.conectado ? (
-          <span className="gw-auto-ok">
-            <CheckCircle2 size={15} />
-            Sale desde {[whatsapp.nombre, whatsapp.numero].filter(Boolean).join(" · ") || "tu número conectado"}
-          </span>
+      <div className="gw-auto-paso">
+        <h4 className="gw-auto-paso-titulo"><span className="gw-auto-num">1</span> Tu número de WhatsApp</h4>
+        {conConexion ? (
+          <ConexionWhatsapp servicio={servicio} onCambio={recargar} />
         ) : (
-          <span className="gw-auto-warn">
-            <AlertCircle size={15} />
-            Tu número de WhatsApp Business no está conectado.
-          </span>
-        )}
-        {prendido && config?.envio_automatico_desde && (
-          <span className="gw-auto-help">Toma los pedidos que llegaron desde el {fechaHora(config.envio_automatico_desde)}.</span>
+          <p className={conectado ? "gw-auto-ok" : "gw-auto-warn"}>
+            {conectado
+              ? `Conectado: ${[config.whatsapp.nombre, config.whatsapp.numero].filter(Boolean).join(" · ")}`
+              : "Tu número de WhatsApp Business no está conectado."}
+          </p>
         )}
       </div>
 
-      <ul className="gw-auto-reglas">
-        <li>Si el cliente escribió en las últimas 24 horas, el mensaje sale tal cual lo escribiste.</li>
-        <li>Pasadas las 24 horas, WhatsApp solo acepta plantillas aprobadas: Gesicom manda cada fase a revisión de Meta y muestra su estado al editar el flujo.</li>
-        <li>Si el cliente responde, los mensajes automáticos de ese pedido se pausan y te avisamos para que sigas la conversación.</li>
-      </ul>
+      <div className="gw-auto-paso">
+        <h4 className="gw-auto-paso-titulo" id="gw-auto-modo"><span className="gw-auto-num">2</span> Modo de envío</h4>
+        <div className="gw-modos" role="radiogroup" aria-labelledby="gw-auto-modo">
+          <label className="gw-modo" data-activo={!automatico}>
+            <input
+              type="radio"
+              name="gw-modo-envio"
+              checked={!automatico}
+              disabled={guardando || !config}
+              onChange={() => elegir(false)}
+            />
+            <span className="gw-modo-icono"><Hand size={18} /></span>
+            <span className="gw-modo-texto">
+              <strong>Manual</strong>
+              <span>Vos los mandás desde el Tablero: con un toque se abre WhatsApp con el mensaje listo.</span>
+            </span>
+          </label>
+          <label className="gw-modo" data-activo={automatico} data-bloqueado={!conectado && !automatico}>
+            <input
+              type="radio"
+              name="gw-modo-envio"
+              checked={automatico}
+              disabled={guardando || !config || (!conectado && !automatico)}
+              onChange={() => elegir(true)}
+            />
+            <span className="gw-modo-icono"><Zap size={18} /></span>
+            <span className="gw-modo-texto">
+              <strong>Automático</strong>
+              <span>
+                {conectado || automatico
+                  ? "Salen solos por tu número: el primero cuando el pedido entra a la etapa y los siguientes con la espera de cada fase."
+                  : "Conectá tu número en el paso 1 para poder elegirlo."}
+              </span>
+            </span>
+          </label>
+        </div>
+        {guardando && <p className="gw-auto-help" role="status">Guardando…</p>}
+        {automatico && config?.envio_automatico_desde && (
+          <p className="gw-auto-help">Se envían solos los pedidos que llegaron desde el {fechaHora(config.envio_automatico_desde)}</p>
+        )}
+        {automatico && !conectado && (
+          <p className="gw-auto-warn"><AlertCircle size={15} /> El modo automático está elegido pero no hay número conectado: no sale ningún mensaje.</p>
+        )}
+        {frenado && (
+          <p className="gw-auto-warn" role="note"><AlertCircle size={15} /> El envío automático está frenado en este servidor: no sale ningún mensaje solo.</p>
+        )}
+      </div>
 
-      {config && config.envio_automatico_disponible === false && (
-        <p className="gw-auto-warn" role="note">
-          <AlertCircle size={15} />
-          En este entorno el envío está desactivado: la opción se guarda pero no sale ningún mensaje.
-        </p>
-      )}
+      <details className="gw-auto-ayuda">
+        <summary><ChevronDown size={16} aria-hidden="true" /> ¿Cómo funciona el envío automático?</summary>
+        <ul className="gw-auto-reglas">
+          <li>Si el cliente te escribió en las últimas 24 horas, el mensaje sale tal cual lo escribiste.</li>
+          <li>Pasadas las 24 horas, WhatsApp solo acepta plantillas aprobadas. Gesicom manda cada fase a revisión de Meta y te muestra su estado al editar el flujo.</li>
+          <li>Si el cliente responde, los mensajes automáticos de ese pedido se pausan y te avisamos para que sigas vos la conversación.</li>
+        </ul>
+      </details>
+
       {error && <p className="gw-auto-error" role="alert"><AlertCircle size={15} /> {error}</p>}
     </section>
   );

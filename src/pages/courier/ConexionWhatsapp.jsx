@@ -198,7 +198,7 @@ export function ConexionWhatsapp({ servicio, onCambio }) {
         <>
           <p className="gw-auto-warn">
             <AlertCircle size={15} />
-            Conectá tu número de WhatsApp Business para que los mensajes salgan solos.
+            Todavía no conectaste un número. Elegí cómo conectarlo:
           </p>
           {estado?.disponible === false ? (
             <p className="gw-auto-help">La conexión con WhatsApp todavía no está configurada en Gesicom.</p>
