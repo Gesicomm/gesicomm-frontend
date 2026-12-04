@@ -48,3 +48,17 @@ test("con número conectado muestra desde dónde sale y deja desconectarlo", asy
   fireEvent.click(screen.getByRole("button", { name: "Desconectar" }));
   await waitFor(() => expect(s.desconectarWhatsapp).toHaveBeenCalled());
 });
+
+test("con el número de prueba de Meta avisa y ofrece conectar el real", async () => {
+  const s = servicio({ nombre: "Test Number", numero: "+1 555-665-2222", coexistencia: null });
+  render(<ConexionWhatsapp servicio={s} />);
+  expect(await screen.findByText(/número de prueba de Meta/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Conectar mi número" }));
+  await waitFor(() => expect(s.conectarWhatsapp).toHaveBeenCalledWith(expect.objectContaining({ modo: "coexistencia" })));
+});
+
+test("con un número real conectado, «Cambiar número» muestra las opciones", async () => {
+  render(<ConexionWhatsapp servicio={servicio({ nombre: "Tienda", numero: "+595 981 000001", coexistencia: null })} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Cambiar número" }));
+  expect(screen.getByText("Número nuevo solo para la API")).toBeInTheDocument();
+});

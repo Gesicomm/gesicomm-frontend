@@ -18,6 +18,7 @@ export function ConexionWhatsapp({ servicio, onCambio }) {
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
   const [historialPendiente, setHistorialPendiente] = useState(false);
+  const [cambiando, setCambiando] = useState(false);
 
   const cargar = useCallback(async () => {
     try {
@@ -52,6 +53,7 @@ export function ConexionWhatsapp({ servicio, onCambio }) {
       }
       setAviso(avisos.filter(Boolean).join(" "));
       setPin("");
+      setCambiando(false);
       await cargar();
       onCambio?.();
     } catch (e) {
@@ -99,6 +101,47 @@ export function ConexionWhatsapp({ servicio, onCambio }) {
   const conexion = estado?.conexion;
   const puedeCambiar = estado?.puede_cambiar !== false;
   const coexistencia = conexion?.coexistencia;
+  // El número de prueba que Meta da al crear la app: solo escribe a los
+  // destinatarios cargados a mano, no sirve para clientes.
+  const esNumeroDePrueba = !!conexion && (/^test number$/i.test(conexion.nombre || "") || /^\+?1\s*555/.test(conexion.numero || ""));
+  const verOpciones = !conexion || cambiando || esNumeroDePrueba;
+
+  const opciones = (
+    <div className="gw-num-opciones">
+      <div className="gw-num-opcion">
+        <span className="gw-num-opcion-icono"><Smartphone size={18} /></span>
+        <div className="gw-num-opcion-texto">
+          <h4>Mi número ya está en la app WhatsApp Business</h4>
+          <p>Lo seguís usando en el teléfono como siempre y además los flujos salen solos. Se trae el historial de tus chats.</p>
+        </div>
+        <button type="button" className="gw-num-btn gw-num-btn-principal" onClick={() => conectar("coexistencia")} disabled={!!ocupado}>
+          {ocupado === "coexistencia" ? "Conectando…" : "Conectar mi número"}
+        </button>
+      </div>
+
+      <div className="gw-num-opcion">
+        <span className="gw-num-opcion-icono"><Server size={18} /></span>
+        <div className="gw-num-opcion-texto">
+          <h4>Número nuevo solo para la API</h4>
+          <p>El número deja de usarse en la app del teléfono. Elegí un PIN de 6 números para activarlo; si el número ya tenía verificación en dos pasos, usá ese PIN.</p>
+          <label className="gw-num-pin">
+            <span>PIN de 6 números</span>
+            <input
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              value={pin}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              disabled={!!ocupado}
+            />
+          </label>
+        </div>
+        <button type="button" className="gw-num-btn" onClick={() => conectar("api")} disabled={!!ocupado}>
+          {ocupado === "api" ? "Conectando…" : "Conectar número nuevo"}
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <div className="gw-num" aria-label="Número de WhatsApp">
@@ -120,12 +163,23 @@ export function ConexionWhatsapp({ servicio, onCambio }) {
                 Meta cortó la coexistencia ({coexistencia.motivo || "sin detalle"}). Abrí la app WhatsApp Business en el teléfono y volvé a conectar el número.
               </span>
             )}
+            {esNumeroDePrueba && (
+              <span className="gw-auto-warn">
+                <AlertCircle size={15} />
+                Es el número de prueba de Meta: solo escribe a los destinatarios cargados a mano en Meta. Conectá tu número real abajo; reemplaza a este.
+              </span>
+            )}
           </div>
           {puedeCambiar && (
             <div className="gw-num-acciones">
               {historialPendiente && (
                 <button type="button" className="gw-num-btn" onClick={reintentarHistorial} disabled={!!ocupado}>
                   {ocupado === "historial" ? "Pidiendo…" : "Reintentar historial"}
+                </button>
+              )}
+              {!esNumeroDePrueba && (
+                <button type="button" className="gw-num-btn" onClick={() => setCambiando((v) => !v)} disabled={!!ocupado} aria-expanded={cambiando}>
+                  {cambiando ? "Cancelar" : "Cambiar número"}
                 </button>
               )}
               <button type="button" className="gw-num-btn gw-num-btn-quieto" onClick={desconectar} disabled={!!ocupado}>
@@ -145,43 +199,11 @@ export function ConexionWhatsapp({ servicio, onCambio }) {
           ) : !puedeCambiar ? (
             <p className="gw-auto-help">Solo la persona dueña de la cuenta puede conectar el número.</p>
           ) : (
-            <div className="gw-num-opciones">
-              <div className="gw-num-opcion">
-                <span className="gw-num-opcion-icono"><Smartphone size={18} /></span>
-                <div className="gw-num-opcion-texto">
-                  <h4>Mi número ya está en la app WhatsApp Business</h4>
-                  <p>Lo seguís usando en el teléfono como siempre y además los flujos salen solos. Se trae el historial de tus chats.</p>
-                </div>
-                <button type="button" className="gw-num-btn gw-num-btn-principal" onClick={() => conectar("coexistencia")} disabled={!!ocupado}>
-                  {ocupado === "coexistencia" ? "Conectando…" : "Conectar mi número"}
-                </button>
-              </div>
-
-              <div className="gw-num-opcion">
-                <span className="gw-num-opcion-icono"><Server size={18} /></span>
-                <div className="gw-num-opcion-texto">
-                  <h4>Número nuevo solo para la API</h4>
-                  <p>El número deja de usarse en la app del teléfono. Elegí un PIN de 6 números para activarlo; si el número ya tenía verificación en dos pasos, usá ese PIN.</p>
-                  <label className="gw-num-pin">
-                    <span>PIN de 6 números</span>
-                    <input
-                      type="password"
-                      inputMode="numeric"
-                      autoComplete="off"
-                      value={pin}
-                      onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                      disabled={!!ocupado}
-                    />
-                  </label>
-                </div>
-                <button type="button" className="gw-num-btn" onClick={() => conectar("api")} disabled={!!ocupado}>
-                  {ocupado === "api" ? "Conectando…" : "Conectar número nuevo"}
-                </button>
-              </div>
-            </div>
+            opciones
           )}
         </>
       )}
+      {conexion && verOpciones && puedeCambiar && estado?.disponible !== false && opciones}
       {aviso && <p className="gw-auto-warn" role="status"><AlertCircle size={15} /> {aviso}</p>}
       {error && <p className="gw-auto-error" role="alert"><AlertCircle size={15} /> {error}</p>}
     </div>
