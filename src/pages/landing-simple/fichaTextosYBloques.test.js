@@ -215,6 +215,7 @@ describe('checkout propio: el pedido ya existe y el carrito quedó vacío', () =
     const listo = conEstado({ estado: 'confirmado', mensaje: 'Pedido 3 confirmado.' });
     expect(texto(listo.document, 'estado_titulo')).toBe('¡Gracias por tu compra!');
     expect(mostrado(listo.document, '[data-gesicomm-checkout-vacio]')).toBe(false);
+    expect(listo.document.querySelector('[data-gesicomm-checkout-whatsapp]')).toBeNull();
     listo.dom.window.close();
   }, 20000);
 });

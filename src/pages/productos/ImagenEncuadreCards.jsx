@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Star, X, Pencil, Sparkles } from 'lucide-react';
+import { Star, X, Pencil, Sparkles, Trash2 } from 'lucide-react';
 import { getMediaUrl } from '../../services/api';
 import { estiloVisualMedio } from '../landing-simple/templates/mediaGaleria';
 import { useArrastreEncuadre } from './useArrastreEncuadre';
@@ -26,26 +26,30 @@ export function ImagenCardCompacta({ img, esNueva = false, onEditarEncuadre, onM
           alt={img.alt_text || 'Imagen del producto'}
           style={estiloImagenGaleria(img)}
         />
-        {img.es_principal && <span className="img-principal-badge">Principal</span>}
-        {esNueva && <span className="img-principal-badge pending">Pendiente</span>}
-        {!esNueva && optimizada && <span className="imagen-card-chip">Optimizada</span>}
       </div>
+      {(img.es_principal || esNueva || optimizada) && (
+        <div className="imagen-card-estados">
+          {img.es_principal && <span className="imagen-card-estado principal">Principal</span>}
+          {esNueva && <span className="imagen-card-estado">Pendiente</span>}
+          {!esNueva && optimizada && <span className="imagen-card-estado optimizada">Optimizada</span>}
+        </div>
+      )}
       <div className="imagen-card-compacta-acciones">
-        {!esNueva && (
-          <button type="button" className="btn-icon" title="Marcar como principal" onClick={onMarcarPrincipal}>
-            <Star size={13} fill={img.es_principal ? 'currentColor' : 'none'} />
-          </button>
-        )}
-        <button type="button" className="btn-chip" onClick={onEditarEncuadre}>
-          <Pencil size={12} /> Editar encuadre
+        <button type="button" className="imagen-card-accion imagen-card-editar" onClick={onEditarEncuadre}>
+          <Pencil size={16} aria-hidden="true" /> Editar encuadre
         </button>
-        {!esNueva && onReprocesar && img.original_url && (
-          <button type="button" className="btn-icon" title="Regenerar desde el original" onClick={onReprocesar}>
-            <Sparkles size={13} />
+        {!esNueva && (
+          <button type="button" className="imagen-card-accion" title="Marcar como principal" aria-label="Marcar como principal" aria-pressed={!!img.es_principal} onClick={onMarcarPrincipal}>
+            <Star size={16} aria-hidden="true" fill={img.es_principal ? 'currentColor' : 'none'} />
           </button>
         )}
-        <button type="button" className="btn-icon danger" title="Eliminar imagen" onClick={onEliminar}>
-          <X size={13} />
+        {!esNueva && onReprocesar && img.original_url && (
+          <button type="button" className="imagen-card-accion" title="Regenerar desde el original" aria-label="Regenerar desde el original" onClick={onReprocesar}>
+            <Sparkles size={16} aria-hidden="true" />
+          </button>
+        )}
+        <button type="button" className="imagen-card-accion imagen-card-eliminar" aria-label="Eliminar imagen" onClick={onEliminar}>
+          <Trash2 size={16} aria-hidden="true" /> Eliminar
         </button>
       </div>
     </div>

@@ -102,4 +102,55 @@ describe('useStoreCart — InitiateCheckout', () => {
       utm_source: 'meta', utm_campaign: '123456', utm_content: '789012',
     }));
   });
+
+  it('genera el mensaje y enlace de WhatsApp del checkout usando contacto_landing y todos los placeholders', async () => {
+    const dataConContacto = {
+      contacto_landing: { whatsapp: '0981 555 666' },
+      contacto: {
+        whatsapp: null,
+        mensaje_checkout: 'Pedido {pedido} | {cliente} | {departamento} | {ciudad} | {direccion} | {referencia}',
+        confirmacion_checkout_whatsapp_activa: true,
+      },
+    };
+    const { result } = renderHook(() => useStoreCart('tienda', dataConContacto, [item]), { wrapper });
+    act(() => result.current.agregarAlCarrito({ item, cantidad: 1, precio: 50000 }));
+
+    let checkout;
+    await act(async () => {
+      checkout = await result.current.confirmarPedido({
+        nombre_cliente: 'Ulises',
+        telefono: '0984551647',
+        departamento: 'Asunción',
+        ciudad: 'Asunción',
+        direccion: 'Tte. Gadea 291',
+        referencia: '1 cuadra antes del túnel',
+      });
+    });
+
+    expect(checkout.whatsapp_mensaje).toBe('Pedido ALI-1001 | Ulises | Asunción | Asunción | Tte. Gadea 291 | 1 cuadra antes del túnel');
+    expect(checkout.whatsapp_url).toBe(`https://wa.me/595981555666?text=${encodeURIComponent(checkout.whatsapp_mensaje)}`);
+    expect(checkout.redirigido).toBe(true);
+    expect(localStorage.getItem('gesicomm-carrito-tienda')).toBe('[]');
+  });
+
+  it('omite el mensaje de WhatsApp del checkout cuando confirmacion_checkout_whatsapp_activa es false', async () => {
+    const dataDesactivado = {
+      contacto: {
+        whatsapp: '595981555666',
+        mensaje_checkout: 'Hola {pedido}',
+        confirmacion_checkout_whatsapp_activa: false,
+      },
+    };
+    const { result } = renderHook(() => useStoreCart('tienda', dataDesactivado, [item]), { wrapper });
+    act(() => result.current.agregarAlCarrito({ item, cantidad: 1, precio: 50000 }));
+
+    let checkout;
+    await act(async () => {
+      checkout = await result.current.confirmarPedido({ nombre_cliente: 'Ulises' });
+    });
+
+    expect(checkout.whatsapp_mensaje).toBeNull();
+    expect(checkout.whatsapp_url).toBeNull();
+    expect(checkout.redirigido).toBe(false);
+  });
 });

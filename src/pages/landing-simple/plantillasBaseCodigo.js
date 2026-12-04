@@ -3040,6 +3040,10 @@ const CHECKOUT_HTML = `<div class="lv-shell" data-gesicomm-base="checkout">
             <span>Direccion</span>
             <input name="direccion" autocomplete="street-address" required>
           </label>
+          <label class="lv-field lv-wide">
+            <span>Referencia de entrega</span>
+            <input name="referencia" maxlength="255" placeholder="Opcional — ej: Casa con portón verde, a 1 cuadra de la plaza">
+          </label>
           <!-- Factura: los datos aparecen (y pasan a ser obligatorios) al tildar. -->
           <label class="lv-consent lv-wide">
             <input type="checkbox" name="quiere_factura">

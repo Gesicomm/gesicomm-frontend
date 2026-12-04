@@ -8,7 +8,8 @@ import { inicializarGA, trackearEventoGA } from '../../lib/googleAnalytics';
 import { inicializarTikTokPixel, trackearEventoTikTok } from '../../lib/tiktokPixel';
 import { calcularEstiloLanding, cargarFuenteGoogle } from '../../lib/landingDiseno';
 import { useDocumentSeo } from '../../hooks/useDocumentSeo';
-import { formatPrecio, armarLinkWhatsapp, armarLinkWhatsappCarrito } from '../../lib/mensajeWhatsapp';
+import { formatPrecio, armarLinkWhatsapp } from '../../lib/mensajeWhatsapp';
+import { confirmacionCheckout, contactoCheckoutDeData, redirigirAWhatsapp } from '../../lib/mensajeCheckout';
 import ProductPagePublica from './ProductPagePublica';
 import FitnessProductPagePublica from '../landing-simple/templates/fitness/FitnessProductPagePublica';
 import TechProductPagePublica from '../landing-simple/templates/tech/TechProductPagePublica';
@@ -456,17 +457,14 @@ export default function FunnelView({ data, slug, productId }) {
     registrarEventoLanding(slug, { ...basePayload, event_name: 'InitiateCheckout', event_id: eventId });
     registrarEventoLanding(slug, { ...basePayload, event_name: 'Contact', event_id: eventId + '-contact' });
 
-    let redirigido = false;
-    if (resultado.redirigir_whatsapp && contacto?.whatsapp) {
-      const link = armarLinkWhatsappCarrito(contacto, items, resultado);
-      if (link) {
-        window.open(link, '_blank', 'noopener');
-        redirigido = true;
-      }
+    if (!itemsOverride) {
+      try { localStorage.setItem(`gesicomm-carrito-${slug || 'home'}`, '[]'); } catch { }
+      setCarrito(new Map());
     }
+    const wa = confirmacionCheckout(contactoCheckoutDeData(data), items, resultado, datosFormulario, window.location.href);
+    const redirigido = Boolean(wa.whatsapp_url && redirigirAWhatsapp(wa.whatsapp_url));
 
-    if (!itemsOverride) setCarrito(new Map());
-    return { ...resultado, redirigido };
+    return { ...resultado, ...wa, redirigido };
   }
 
   /**

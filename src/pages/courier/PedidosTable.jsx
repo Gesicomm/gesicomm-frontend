@@ -422,10 +422,13 @@ function RahaEstadoCell({ envio, etapa }) {
 const ORIGENES_WEB = new Set(["LANDING", "API_PERSONALIZADA", "WEBHOOK", "WOOCOMMERCE", "SHOPIFY"]);
 const esPedidoWeb = (origen) => ORIGENES_WEB.has(String(origen || "").toUpperCase());
 
-// Quién gestiona el envío: RAHA (tercerizado) o la operación propia.
+// Quién gestiona el envío: RAHA (tercerizado), Móvil Express o la operación propia.
 function ProveedorBadge({ envio }) {
   const raha = Boolean(envio?.raha_logistica?.gestionado);
-  return <span className={`pt-proveedor pt-proveedor--${raha ? "raha" : "propio"}`}>{raha ? "RAHA" : "Propio"}</span>;
+  const movilExpress = Boolean(envio?.movil_express);
+  if (raha) return <span className="pt-proveedor pt-proveedor--raha">RAHA</span>;
+  if (movilExpress) return <span className="pt-proveedor pt-proveedor--movil-express">Móvil Express</span>;
+  return <span className="pt-proveedor pt-proveedor--propio">Propio</span>;
 }
 
 function RahaTimeline({ envio }) {

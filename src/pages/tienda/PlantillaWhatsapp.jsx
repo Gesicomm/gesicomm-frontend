@@ -4,7 +4,7 @@ import './mensajesWhatsapp.css';
 
 const DATOS = { '{producto}': 'Producto', '{precio}': 'Precio', '{url}': 'Enlace', '{cliente}': 'Cliente', '{pedido}': 'N.º de pedido', '{total}': 'Total' };
 
-export default function PlantillaWhatsapp({ titulo, uso, textareaRef, valor, onChange, placeholder, variables, onInsertar, urlPublica, preview, recomendado, guardado, abierto, onToggle, salida = false, activable = false, activo = true, activoGuardado = true, onToggleActivo }) {
+export default function PlantillaWhatsapp({ titulo, uso, textareaRef, valor, onChange, placeholder, variables, onInsertar, urlPublica, preview, recomendado, guardado, abierto, onToggle, salida = false, activable = false, activo = true, activoGuardado = true, onToggleActivo, maxLength = 300, rows = 5, contexto, notaEntrega }) {
   const id = useId();
   const [vacioEnEdicion, setVacioEnEdicion] = useState(false);
   const texto = valor || (vacioEnEdicion ? '' : recomendado);
@@ -28,7 +28,7 @@ export default function PlantillaWhatsapp({ titulo, uso, textareaRef, valor, onC
           <span className="tn-message-summary-end"><span className={`tn-message-state ${modificado ? 'unsaved' : !activo ? 'off' : ''}`}>{estadoTexto}</span><ChevronDown size={18} aria-hidden="true" /></span>
         </button>
         {activable && (
-          <label className="tn-message-switch" title={activo ? 'Desactivar envío de confirmación por WhatsApp' : 'Activar envío de confirmación por WhatsApp'}>
+          <label className="tn-message-switch" title={activo ? `Desactivar ${titulo}` : `Activar ${titulo}`}>
             <input
               type="checkbox"
               checked={Boolean(activo)}
@@ -43,11 +43,11 @@ export default function PlantillaWhatsapp({ titulo, uso, textareaRef, valor, onC
         <div className="tn-msg-grid">
           <div className="tn-msg-builder">
             <label htmlFor={`${id}-text`} className="tn-field-label">Texto del mensaje</label>
-            <textarea id={`${id}-text`} ref={textareaRef} className="tn-msg-textarea" value={texto} onChange={e => { setVacioEnEdicion(!e.target.value); onChange(e.target.value); }} placeholder={placeholder} maxLength={300} rows={5} />
-            <div className="tn-message-text-meta"><span>{personalizado ? 'Tu mensaje personalizado' : 'Usando mensaje recomendado'}</span><span>{texto.length}/300</span></div>
+            <textarea id={`${id}-text`} ref={textareaRef} className="tn-msg-textarea" value={texto} onChange={e => { setVacioEnEdicion(!e.target.value); onChange(e.target.value); }} placeholder={placeholder} maxLength={maxLength} rows={rows} />
+            <div className="tn-message-text-meta"><span>{personalizado ? 'Tu mensaje personalizado' : 'Usando mensaje recomendado'}</span><span>{texto.length}/{maxLength}</span></div>
             <span className="tn-message-data-label">Agregar datos al mensaje</span>
-            <div className="tn-msg-vars">{variables.map(v => <button key={v.variable} type="button" className="tn-msg-var-chip" onClick={() => onInsertar(v.variable)} title={`${v.desc} — ej: ${v.ejemplo || urlPublica}`}><Plus size={13} aria-hidden="true" />{DATOS[v.variable] || v.desc}</button>)}</div>
-            <p className="tn-message-help">Los datos entre llaves se reemplazan por los de cada {salida ? 'pedido' : 'consulta'}.</p>
+            <div className="tn-msg-vars">{variables.map(v => <button key={v.variable} type="button" className="tn-msg-var-chip" onClick={() => onInsertar(v.variable)} title={`${v.desc} — ej: ${v.ejemplo || urlPublica}`}><Plus size={13} aria-hidden="true" />{v.etiqueta || DATOS[v.variable] || v.desc}</button>)}</div>
+            <p className="tn-message-help">Los datos entre llaves se reemplazan por los de cada {contexto || (salida ? 'pedido' : 'consulta')}.</p>
             <button type="button" className="tn-message-reset" disabled={!personalizado && !vacioEnEdicion} onClick={() => { setVacioEnEdicion(false); onChange(recomendado); }}><RotateCcw size={14} aria-hidden="true" />Usar mensaje recomendado</button>
           </div>
           <div className="tn-msg-preview-wrap">
@@ -60,11 +60,11 @@ export default function PlantillaWhatsapp({ titulo, uso, textareaRef, valor, onC
           </div>
         </div>
         <p className="tn-message-delivery-note">
-          {salida
+          {notaEntrega || (salida
             ? (activable && !activo
                 ? 'Desactivado: al confirmar un pedido en Gestión Comercial no se abrirá ninguna ventana de WhatsApp Web.'
                 : 'Si está activo, cada vez que confirmes un pedido en Gestión Comercial se abrirá una ventana para revisar este texto y enviarlo por WhatsApp Web.')
-            : 'Este texto se prepara en el WhatsApp del cliente. El cliente decide si lo envía.'}
+            : 'Este texto se prepara en el WhatsApp del cliente. El cliente decide si lo envía.')}
         </p>
         {modificado && <p className="tn-message-dirty" role="status">Cambios sin guardar. Usá “Guardar cambios” para aplicarlos.</p>}
       </div>
