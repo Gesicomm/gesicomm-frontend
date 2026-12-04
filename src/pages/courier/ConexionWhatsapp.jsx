@@ -19,6 +19,8 @@ export function ConexionWhatsapp({ servicio, onCambio }) {
   const [aviso, setAviso] = useState("");
   const [historialPendiente, setHistorialPendiente] = useState(false);
   const [cambiando, setCambiando] = useState(false);
+  // Solo si el número ya tenía verificación en dos pasos Meta exige su PIN.
+  const [pidePin, setPidePin] = useState(false);
 
   const cargar = useCallback(async () => {
     try {
@@ -35,8 +37,8 @@ export function ConexionWhatsapp({ servicio, onCambio }) {
   const conectar = async (modo) => {
     setError("");
     setAviso("");
-    if (modo === "api" && !/^\d{6}$/.test(pin)) {
-      setError("Escribí un PIN de 6 números para activar el número nuevo.");
+    if (modo === "api" && pidePin && !/^\d{6}$/.test(pin)) {
+      setError("Escribí el PIN de 6 números de la verificación en dos pasos.");
       return;
     }
     setOcupado(modo);
@@ -44,7 +46,7 @@ export function ConexionWhatsapp({ servicio, onCambio }) {
       const cfg = await servicio.prepararWhatsapp(modo);
       if (!cfg.listo) throw new Error(cfg.aviso || "La conexión con WhatsApp todavía no está lista en Gesicom.");
       const meta = await abrirEmbeddedSignup(cfg, modo);
-      const r = await servicio.conectarWhatsapp({ modo, ...meta, ...(modo === "api" ? { pin } : {}) });
+      const r = await servicio.conectarWhatsapp({ modo, ...meta, ...(modo === "api" && pidePin ? { pin } : {}) });
       const avisos = [];
       if (r.recepcion && r.recepcion.activa === false) avisos.push(r.recepcion.aviso);
       if (r.historial?.estado === "error") {
@@ -53,10 +55,12 @@ export function ConexionWhatsapp({ servicio, onCambio }) {
       }
       setAviso(avisos.filter(Boolean).join(" "));
       setPin("");
+      setPidePin(false);
       setCambiando(false);
       await cargar();
       onCambio?.();
     } catch (e) {
+      if (e?.response?.data?.codigo === "PIN_REQUERIDO") setPidePin(true);
       setError(mensajeDe(e, "No se pudo conectar el número."));
     } finally {
       setOcupado("");
@@ -111,19 +115,20 @@ export function ConexionWhatsapp({ servicio, onCambio }) {
       <div className="gw-num-opcion">
         <span className="gw-num-opcion-icono"><Smartphone size={18} /></span>
         <div className="gw-num-opcion-texto">
-          <h4>Mi número ya está en la app WhatsApp Business</h4>
+          <h4>Coexistencia: mi número ya está en la app WhatsApp Business</h4>
           <p>Lo seguís usando en el teléfono como siempre y además los flujos salen solos. Se trae el historial de tus chats.</p>
         </div>
         <button type="button" className="gw-num-btn gw-num-btn-principal" onClick={() => conectar("coexistencia")} disabled={!!ocupado}>
-          {ocupado === "coexistencia" ? "Conectando…" : "Conectar mi número"}
+          {ocupado === "coexistencia" ? "Conectando…" : "Conectar coexistencia"}
         </button>
       </div>
 
       <div className="gw-num-opcion">
         <span className="gw-num-opcion-icono"><Server size={18} /></span>
         <div className="gw-num-opcion-texto">
-          <h4>Número nuevo solo para la API</h4>
-          <p>El número deja de usarse en la app del teléfono. Elegí un PIN de 6 números para activarlo; si el número ya tenía verificación en dos pasos, usá ese PIN.</p>
+          <h4>WhatsApp Cloud API: número nuevo</h4>
+          <p>Un número que no está en la app del teléfono (o que dejás de usar ahí). Los mensajes salen solo por Gesicom.</p>
+          {pidePin && (
           <label className="gw-num-pin">
             <span>PIN de 6 números</span>
             <input
@@ -135,9 +140,10 @@ export function ConexionWhatsapp({ servicio, onCambio }) {
               disabled={!!ocupado}
             />
           </label>
+          )}
         </div>
         <button type="button" className="gw-num-btn" onClick={() => conectar("api")} disabled={!!ocupado}>
-          {ocupado === "api" ? "Conectando…" : "Conectar número nuevo"}
+          {ocupado === "api" ? "Conectando…" : "Conectar Cloud API"}
         </button>
       </div>
     </div>

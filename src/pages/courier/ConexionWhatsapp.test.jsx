@@ -15,29 +15,31 @@ const servicio = (conexion = null) => ({
 
 test("sin número muestra las dos formas de conectarlo", async () => {
   render(<ConexionWhatsapp servicio={servicio()} />);
-  expect(await screen.findByText("Mi número ya está en la app WhatsApp Business")).toBeInTheDocument();
-  expect(screen.getByText("Número nuevo solo para la API")).toBeInTheDocument();
+  expect(await screen.findByText(/Coexistencia: mi número ya está/)).toBeInTheDocument();
+  expect(screen.getByText("WhatsApp Cloud API: número nuevo")).toBeInTheDocument();
 });
 
 test("coexistencia: abre Meta y manda el código al backend", async () => {
   const s = servicio();
   const onCambio = vi.fn();
   render(<ConexionWhatsapp servicio={s} onCambio={onCambio} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Conectar mi número" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Conectar coexistencia" }));
   await waitFor(() => expect(s.conectarWhatsapp).toHaveBeenCalledWith({ modo: "coexistencia", code: "c", waba_id: "111", phone_number_id: "5001" }));
   expect(s.prepararWhatsapp).toHaveBeenCalledWith("coexistencia");
   await waitFor(() => expect(onCambio).toHaveBeenCalled());
 });
 
-test("número nuevo: pide el PIN antes de abrir Meta y lo manda", async () => {
+test("Cloud API: conecta sin PIN y lo pide solo si Meta lo exige", async () => {
   const s = servicio();
+  s.conectarWhatsapp
+    .mockRejectedValueOnce({ response: { data: { codigo: "PIN_REQUERIDO", error: "Este número tiene verificación en dos pasos: escribí su PIN de 6 números y volvé a conectar." } } });
   render(<ConexionWhatsapp servicio={s} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Conectar número nuevo" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("PIN de 6 números");
-  expect(s.prepararWhatsapp).not.toHaveBeenCalled();
-  fireEvent.change(screen.getByLabelText("PIN de 6 números"), { target: { value: "12-34 56" } });
-  fireEvent.click(screen.getByRole("button", { name: "Conectar número nuevo" }));
-  await waitFor(() => expect(s.conectarWhatsapp).toHaveBeenCalledWith(expect.objectContaining({ modo: "api", pin: "123456" })));
+  expect(screen.queryByLabelText("PIN de 6 números")).not.toBeInTheDocument();
+  fireEvent.click(await screen.findByRole("button", { name: "Conectar Cloud API" }));
+  await waitFor(() => expect(s.conectarWhatsapp).toHaveBeenCalledWith({ modo: "api", code: "c", waba_id: "111", phone_number_id: "5001" }));
+  fireEvent.change(await screen.findByLabelText("PIN de 6 números"), { target: { value: "12-34 56" } });
+  fireEvent.click(screen.getByRole("button", { name: "Conectar Cloud API" }));
+  await waitFor(() => expect(s.conectarWhatsapp).toHaveBeenLastCalledWith(expect.objectContaining({ modo: "api", pin: "123456" })));
 });
 
 test("con número conectado muestra desde dónde sale y deja desconectarlo", async () => {
@@ -53,12 +55,12 @@ test("con el número de prueba de Meta avisa y ofrece conectar el real", async (
   const s = servicio({ nombre: "Test Number", numero: "+1 555-665-2222", coexistencia: null });
   render(<ConexionWhatsapp servicio={s} />);
   expect(await screen.findByText(/número de prueba de Meta/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Conectar mi número" }));
+  fireEvent.click(screen.getByRole("button", { name: "Conectar coexistencia" }));
   await waitFor(() => expect(s.conectarWhatsapp).toHaveBeenCalledWith(expect.objectContaining({ modo: "coexistencia" })));
 });
 
 test("con un número real conectado, «Cambiar número» muestra las opciones", async () => {
   render(<ConexionWhatsapp servicio={servicio({ nombre: "Tienda", numero: "+595 981 000001", coexistencia: null })} />);
   fireEvent.click(await screen.findByRole("button", { name: "Cambiar número" }));
-  expect(screen.getByText("Número nuevo solo para la API")).toBeInTheDocument();
+  expect(screen.getByText("WhatsApp Cloud API: número nuevo")).toBeInTheDocument();
 });

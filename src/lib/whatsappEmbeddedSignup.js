@@ -79,7 +79,7 @@ export async function abrirEmbeddedSignup(cfg, modo) {
         fin(falla, new Error(`Meta informó un error: ${d.data?.error_message || "sin detalle"}.`));
       } else if (String(d.event).startsWith("FINISH")) {
         fin(falla, new Error(modo === "coexistencia"
-          ? "Meta no hizo la conexión junto con la app del teléfono. Si querés usar un número nuevo, elegí «Número nuevo solo para la API»."
+          ? "Meta no hizo la conexión junto con la app del teléfono. Si querés usar un número nuevo, elegí «WhatsApp Cloud API: número nuevo»."
           : "Meta terminó sin un número listo para enviar. Volvé a intentar y agregá o elegí un número."));
       }
     }
