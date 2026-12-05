@@ -100,3 +100,25 @@ export async function abrirEmbeddedSignup(cfg, modo) {
     });
   });
 }
+
+/**
+ * Inicio de sesión de Facebook para elegir la Página (y su Instagram vinculado)
+ * de Venta por WhatsApp. Resuelve el `code`; el backend lo canjea y guarda el
+ * token: el navegador nunca lo ve.
+ */
+export async function abrirLoginPaginas(cfg) {
+  const FB = await cargarSdk(cfg);
+  return new Promise((listo, falla) => {
+    FB.login((r) => {
+      const code = r?.authResponse?.code || null;
+      if (code) listo({ code });
+      else falla(new Error("No se completó la autorización en Meta."));
+    }, {
+      scope: cfg.scope,
+      response_type: "code",
+      override_default_response_type: true,
+      auth_type: "rerequest",
+      return_scopes: true,
+    });
+  });
+}

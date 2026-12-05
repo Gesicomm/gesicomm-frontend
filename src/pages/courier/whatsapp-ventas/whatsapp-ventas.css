@@ -346,3 +346,48 @@
 @media (prefers-reduced-motion: reduce) {
   .wv-live.is-pending i, .wv-skeleton-row, .wv-popover, .wv-dialog { animation: none; }
 }
+
+/* Panel de WhatsApp (whatsapp-saas) incrustado: ocupa todo el alto disponible. */
+.wv-saas {
+  width: 100%; min-width: 0; min-height: 0; flex: 1;
+  display: grid; grid-template-rows: auto minmax(0, 1fr);
+  background: var(--color-surface); color: var(--color-fg);
+  border: var(--ui-border-width, 1px) solid var(--color-border); border-radius: var(--ui-radius-card, 12px);
+  overflow: hidden; font-size: var(--ui-text-body);
+}
+.wv-saas :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.wv-saas .wv-outline { text-decoration: none; }
+.wv-saas-frame { position: relative; min-height: 0; }
+.wv-saas-frame iframe { display: block; width: 100%; height: 100%; min-height: 520px; border: 0; background: var(--color-canvas); }
+.wv-saas-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .5rem; margin: 0; color: var(--color-fg-muted); font-size: var(--ui-text-body); background: var(--color-canvas); pointer-events: none; }
+@media (max-width: 860px) {
+  /* Celular: pantalla completa, como la bandeja propia. */
+  .wv-saas { position: fixed; inset: 0; z-index: 900; height: 100vh; height: 100dvh; border: 0; border-radius: 0; padding-top: env(safe-area-inset-top, 0px); }
+  .wv-saas .wv-topbar { flex-wrap: nowrap; gap: .5rem; padding: .55rem .75rem; background: var(--color-surface); }
+  .wv-saas .wv-topbar h2 { font-size: 1.15rem; white-space: nowrap; }
+  .wv-saas .wv-topbar .wv-return { font-size: 0; gap: 0; min-width: 44px; min-height: 44px; justify-content: center; }
+  .wv-saas .wv-topbar .wv-return svg { width: 22px; height: 22px; }
+  .wv-saas .wv-topbar .wv-outline { padding: 0 .7rem; min-height: 44px; }
+  .wv-saas .wv-topbar .wv-outline span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .wv-saas-frame iframe { min-height: 0; }
+}
+
+/* Canales (Instagram y Facebook) */
+.wv-canales-titulo { display: flex; align-items: center; gap: .4rem; font-size: var(--ui-text-body, 1rem); }
+.wv-canales-ok { color: var(--color-success, #1f8a4c); flex: none; }
+.wv-canales-sub { display: block; font-size: var(--ui-text-help, .875rem); line-height: 1.5; color: var(--color-fg-muted); font-weight: 400; }
+.wv-canales-nota, .wv-canales-error { display: flex; align-items: flex-start; gap: .4rem; margin: 0; font-size: var(--ui-text-help, .875rem); line-height: 1.5; color: var(--color-fg-muted); }
+.wv-canales-nota svg, .wv-canales-error svg { flex: none; margin-top: .15rem; }
+.wv-canales-error { color: var(--color-danger, #b42318); }
+.wv-canales-paginas { display: grid; gap: .5rem; margin: 0; padding: .75rem; border: 1px solid var(--color-border); border-radius: var(--ui-radius-control, 8px); }
+.wv-canales-paginas legend { padding: 0 .25rem; font-size: var(--ui-text-body, 1rem); font-weight: 600; }
+.wv-canales-paginas .gw-num-btn { display: flex; flex-direction: column; align-items: flex-start; height: auto; padding: .6rem .9rem; text-align: left; }
+.wv-canales-dialogo { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(680px, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 1px solid var(--color-border); border-radius: var(--ui-radius-panel, 14px); background: var(--color-surface); color: var(--color-fg); }
+.wv-canales-dialogo::backdrop { background: rgb(15 23 42 / .45); }
+.wv-canales-dialogo > header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .9rem 1.1rem; border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+.wv-canales-dialogo > header h2 { margin: 0; font-size: var(--ui-text-section, 1.25rem); }
+.wv-canales-cuerpo { display: grid; gap: .75rem; padding: 1.1rem; }
+.wv-canales-cuerpo h3 { display: flex; align-items: center; gap: .4rem; margin: .25rem 0 0; font-size: 1.05rem; }
+@media (max-width: 767px) {
+  .wv-canales-dialogo { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+}

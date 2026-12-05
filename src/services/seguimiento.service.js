@@ -151,6 +151,24 @@ export const seguimientoService = {
     return data;
   },
 
+  // Página de Facebook e Instagram de Venta por WhatsApp (misma conexión que Marca Personal)
+  getCanales: async () => {
+    const { data } = await api.get('/seguimiento/whatsapp/canales');
+    return data;
+  },
+  prepararCanales: async () => {
+    const { data } = await api.post('/seguimiento/whatsapp/canales/preparar');
+    return data;
+  },
+  conectarCanales: async (payload) => {
+    const { data } = await api.post('/seguimiento/whatsapp/canales/conectar', payload);
+    return data;
+  },
+  desconectarCanales: async () => {
+    const { data } = await api.delete('/seguimiento/whatsapp/canales');
+    return data;
+  },
+
   // Configuración
   getConfiguracion: async () => {
     const { data } = await api.get('/seguimiento/configuracion');

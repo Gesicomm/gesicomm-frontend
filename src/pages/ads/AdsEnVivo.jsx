@@ -29,7 +29,7 @@ function MetaHero({ title, children, compact = false }) {
       </div>
       <div className="ads-meta-illustration" aria-hidden="true">
         <div className="ads-meta-orbit" />
-        <img src="/brand/mascot/analizando-transparente.png" alt="" decoding="async" />
+        <img src="/brand/identidad/gesicom-avatar-transparente.png" width="1241" height="1268" alt="" decoding="async" />
       </div>
     </section>
   );

@@ -224,8 +224,8 @@
 /* Panel de Meta Ads */
 .ads-meta-screen { display: grid; gap: 18px; min-width: 0; container-type: inline-size; }
 .ads-meta-hero {
-  --ads-accent: color-mix(in srgb, #368dfc 13%, var(--color-surface));
-  --ads-orbit: color-mix(in srgb, #368dfc 24%, transparent);
+  --ads-accent: color-mix(in srgb, var(--gc-ice) 16%, var(--color-surface));
+  --ads-orbit: color-mix(in srgb, var(--gc-ice) 30%, transparent);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(10rem, 30%);
