@@ -80,8 +80,9 @@ export const getEnviosPaginados = async (filtros = {}) => {
   return data;
 };
 
-export const createEnvio = async (envioData) => {
-  const { data } = await api.post('/envios', envioData);
+/** `idempotencia`: clave opcional (Idempotency-Key) para que un reintento no duplique el pedido. */
+export const createEnvio = async (envioData, { idempotencia } = {}) => {
+  const { data } = await api.post('/envios', envioData, idempotencia ? { headers: { 'Idempotency-Key': idempotencia } } : undefined);
   return data;
 };
 

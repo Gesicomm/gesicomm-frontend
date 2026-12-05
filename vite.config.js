@@ -33,6 +33,8 @@ export default defineConfig({
       '/api': {
         target: process.env.VITE_API_URL || 'http://localhost:3000',
         changeOrigin: false,
+        // Venta por WhatsApp: Socket.IO (/api/socket.io) cuando la API es relativa.
+        ws: true,
       },
       '/uploads': {
         target: process.env.VITE_API_URL ? process.env.VITE_API_URL.replace(/\/api$/, '') : 'http://localhost:3000',

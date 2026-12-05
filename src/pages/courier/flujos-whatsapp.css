@@ -1331,6 +1331,9 @@
 
 /* Conexión del número de WhatsApp (coexistencia o API) */
 .gw-num { display: flex; flex-direction: column; gap: 0.65rem; }
+.gw-num-pendiente { display: grid; gap: .75rem; }
+.gw-num-pendiente p, .gw-num-pendiente ul { margin: 0; }
+.gw-num-pendiente ul { padding-left: 1.25rem; color: var(--color-fg-muted); font-size: var(--ui-text-body); line-height: 1.5; }
 .gw-num-conectado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; }
 .gw-num-datos { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; flex: 1 1 280px; }
 .gw-num-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }

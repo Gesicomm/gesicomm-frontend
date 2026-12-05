@@ -794,7 +794,7 @@ function PedidoMobile({ envio, etapa, onAbrirDetalle, onAbrirResumen, onAbrirSeg
             {onAbrirResumen && <button type="button" onClick={() => onAbrirResumen(envio)}><ClipboardList size={16} /> Resumen del pedido</button>}
             {onAbrirHistorial && <button type="button" onClick={() => onAbrirHistorial(envio)}><History size={16} /> Historial</button>}
             {etapa === "recompra" && onRepetirPedido && <button type="button" onClick={() => onRepetirPedido(envio)}><Plus size={16} /> Nuevo pedido del cliente</button>}
-            {whatsapp && <button type="button" onClick={() => onCambiarOrigen(envio, leadTipo)}>Cambiar a lead {leadTipo === "campana" ? "orgánico" : "campaña"}</button>}
+            {whatsapp && !envio.atribucion_whatsapp && <button type="button" onClick={() => onCambiarOrigen(envio, leadTipo)}>Cambiar a lead {leadTipo === "campana" ? "orgánico" : "campaña"}</button>}
             {esAdmin && <button type="button" className="pm-danger" onClick={() => onEliminar(envio)}>Eliminar pedido</button>}
           </div>
         </details>
@@ -1946,7 +1946,7 @@ export function PedidosTable({
                       )}
                     </td>
                     <td className="pt-td pt-td-tipo" data-label="Tipo">
-                      {esWhatsapp ? (
+                      {esWhatsapp && !e.atribucion_whatsapp ? (
                         <button
                           type="button"
                           className={`pt-tipo-badge pt-tipo-badge--${tipoPedido.tono} pt-tipo-badge--clickable`}

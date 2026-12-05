@@ -10,7 +10,7 @@ const mensajeDe = (e, porDefecto) => e?.response?.data?.error || e?.message || p
  *  - coexistencia: el número sigue en la app del teléfono;
  *  - número nuevo: queda solo para la API.
  */
-export function ConexionWhatsapp({ servicio, onCambio }) {
+export function ConexionWhatsapp({ servicio, onCambio, reconectar = false }) {
   const [estado, setEstado] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [ocupado, setOcupado] = useState("");
@@ -18,11 +18,13 @@ export function ConexionWhatsapp({ servicio, onCambio }) {
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
   const [historialPendiente, setHistorialPendiente] = useState(false);
-  const [cambiando, setCambiando] = useState(false);
+  const [cambiando, setCambiando] = useState(reconectar);
   // Solo si el número ya tenía verificación en dos pasos Meta exige su PIN.
   const [pidePin, setPidePin] = useState(false);
 
   const cargar = useCallback(async () => {
+    setCargando(true);
+    setError('');
     try {
       setEstado(await servicio.getWhatsapp());
     } catch (e) {
@@ -198,10 +200,14 @@ export function ConexionWhatsapp({ servicio, onCambio }) {
         <>
           <p className="gw-auto-warn">
             <AlertCircle size={15} />
-            Todavía no conectaste un número. Elegí cómo conectarlo:
+            {estado?.disponible === false ? 'Para conectar tu número, primero hay que completar la integración de WhatsApp de Gesicom.' : 'Todavía no conectaste un número. Elegí cómo conectarlo:'}
           </p>
           {estado?.disponible === false ? (
-            <p className="gw-auto-help">La conexión con WhatsApp todavía no está configurada en Gesicom.</p>
+            <div className="gw-num-pendiente">
+              <p className="gw-auto-help">La administración de Gesicom debe completar lo siguiente para habilitar la conexión:</p>
+              {estado.configuracion_pendiente?.length > 0 && <ul>{estado.configuracion_pendiente.map(pendiente => <li key={pendiente}>{pendiente}</li>)}</ul>}
+              <button type="button" className="gw-num-btn" onClick={cargar}>Volver a comprobar</button>
+            </div>
           ) : !puedeCambiar ? (
             <p className="gw-auto-help">Solo la persona dueña de la cuenta puede conectar el número.</p>
           ) : (

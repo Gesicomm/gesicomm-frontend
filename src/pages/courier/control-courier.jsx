@@ -1,11 +1,11 @@
 import { TutorialHeaderAction } from '../../components/TutorialDock';
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LayoutGrid, PackageCheck, Plus, Printer, HandCoins, MessageCircle, Settings2 } from "lucide-react";
 import { verificarSesion } from "../../utils/auth";
 import { PedidosTable } from "./PedidosTable";
 import { NuevoPedidoModal } from "./NuevoPedidoModal";
-import { VentaWhatsAppModal } from "./VentaWhatsAppModal";
+import { VentaWhatsApp } from "./whatsapp-ventas/VentaWhatsApp";
 import { SeleccionProductosLead } from "./SeleccionProductosLead";
 import { ImprimirPedidosModal } from "./ImprimirPedidosModal";
 import { ReprogramarModal } from "./ReprogramarModal";
@@ -21,6 +21,7 @@ import { ConfirmacionPedidoWhatsappModal } from "./ConfirmacionPedidoWhatsappMod
 import {
   getCouriers,
   getEnvios,
+  getEnviosPaginados,
   updateEstadoEnvio,
   getDeliveryZonas,
   createEnvio,
@@ -77,7 +78,12 @@ export function ControlCourier({ etapaFija } = {}) {
   const [deliveryZonas, setDeliveryZonas] = useState([]);
   const [envios, setEnvios] = useState([]);
   const [openNuevoPedido, setOpenNuevoPedido] = useState(false);
-  const [openVentaWhatsApp, setOpenVentaWhatsApp] = useState(false);
+  const openVentaWhatsApp = new URLSearchParams(location.search).get('vista') === 'whatsapp';
+  function setOpenVentaWhatsApp(abrir) {
+    const parametros = new URLSearchParams(location.search);
+    if (abrir) parametros.set('vista', 'whatsapp'); else parametros.delete('vista');
+    navigate({ pathname: location.pathname, search: parametros.toString() }, { replace: !abrir });
+  }
   // Pedido de origen cuando se abre "Nuevo pedido" desde Recompra: solo
   // presta sus datos de cliente/entrega, no se completa ni se toca.
   const [clienteParaRepetir, setClienteParaRepetir] = useState(null);
@@ -216,8 +222,13 @@ export function ControlCourier({ etapaFija } = {}) {
     setRefrescarKey(k => k + 1);
   };
 
+  // Una clave por alta de pedido: si la respuesta se pierde y se reintenta,
+  // el backend devuelve el pedido ya creado en vez de duplicarlo.
+  const claveNuevoPedido = useRef(null);
   const handleCreateNuevoPedido = async (payload) => {
-    const res = await createEnvio(payload);
+    claveNuevoPedido.current ||= crypto.randomUUID();
+    const res = await createEnvio(payload, { idempotencia: claveNuevoPedido.current });
+    claveNuevoPedido.current = null;
     setEnvios(prev => [res, ...prev]);
     setOpenNuevoPedido(false);
     setClienteParaRepetir(null);
@@ -225,12 +236,20 @@ export function ControlCourier({ etapaFija } = {}) {
     setRefrescarKey(k => k + 1);
   };
 
-  const handleCreateVentaWhatsApp = async (payload) => {
-    const res = await createEnvio(payload);
-    setEnvios(prev => [res, ...prev]);
-    setOpenVentaWhatsApp(false);
-    cargarDatos();
-    setRefrescarKey(k => k + 1);
+  // Venta por WhatsApp: el pedido se carga con el mismo modal de siempre,
+  // prellenado con el contacto del chat.
+  const crearPedidoDesdeWhatsapp = (cliente) => {
+    setEnvioParaCompletar(null);
+    setClienteParaRepetir(cliente);
+    setOpenNuevoPedido(true);
+  };
+  // Abre un pedido existente del contacto con la misma búsqueda por número
+  // visible que usa la bandeja (respeta tienda activa y permisos).
+  const abrirPedidoDesdeWhatsapp = async (pedido) => {
+    const r = await getEnviosPaginados({ pedido_id: pedido.numero && pedido.numero !== '—' ? pedido.numero : String(pedido.id), page: 1, limit: 20 });
+    const envio = (r?.data || []).find(e => e.id === pedido.id);
+    if (!envio) throw new Error('No se encontró el pedido en la tienda activa.');
+    setEnvioParaCompletar(envio);
   };
 
   const handleModalSubmit = (payload, modoCompletar) => (
@@ -304,7 +323,7 @@ export function ControlCourier({ etapaFija } = {}) {
   };
 
   return (
-    <div className="prod-page courier-page" style={{ minHeight: '100vh', maxWidth: '100%' }}>
+    <div className={`prod-page courier-page${openVentaWhatsApp ? ' courier-page--whatsapp' : ''}`} style={{ minHeight: openVentaWhatsApp ? 0 : '100vh', maxWidth: '100%' }}>
       <div className="courier-header">
         <div className="courier-header-main">
           <div className="prod-header-left">
@@ -377,7 +396,13 @@ export function ControlCourier({ etapaFija } = {}) {
       </div>
 
       <div className="courier-container" style={{ marginTop: '1.25rem' }}>
-        {(tab === "tablero" || !tabsDisponibles.includes(tab)) ? (
+        {openVentaWhatsApp ? (
+          <VentaWhatsApp
+            onVolver={() => { setOpenVentaWhatsApp(false); seleccionarTab('tablero'); cargarDatos(); setRefrescarKey(k => k + 1); }}
+            onCrearPedido={crearPedidoDesdeWhatsapp}
+            onAbrirPedido={abrirPedidoDesdeWhatsapp}
+          />
+        ) : (tab === "tablero" || !tabsDisponibles.includes(tab)) ? (
           // Bandeja operativa: sin dashboard arriba, ocupa casi toda la
           // pantalla — los indicadores generales viven en Dashboard Operativo aparte.
           <PedidosTable
@@ -402,21 +427,13 @@ export function ControlCourier({ etapaFija } = {}) {
         open={openNuevoPedido || !!envioParaCompletar}
         envio={envioParaCompletar}
         clienteBase={clienteParaRepetir}
-        onClose={() => { setOpenNuevoPedido(false); setEnvioParaCompletar(null); setClienteParaRepetir(null); }}
+        onClose={() => { setOpenNuevoPedido(false); setEnvioParaCompletar(null); setClienteParaRepetir(null); claveNuevoPedido.current = null; }}
         onSubmit={handleModalSubmit}
         deliveryZonas={deliveryZonas}
         onPrecioItemActualizado={() => setRefrescarKey((k) => k + 1)}
         onAbrirSeguimiento={permiteSeguimiento ? abrirSeguimiento : undefined}
       />
 
-      {/* Alta rápida de un pedido que llega por WhatsApp: nombre, teléfono y
-          productos nomás. Entra al flujo de seguimiento "Venta por WhatsApp"
-          (ver esOrigenWhatsapp en flujosBase.js) por el origen fijo que manda. */}
-      <VentaWhatsAppModal
-        open={openVentaWhatsApp}
-        onClose={() => setOpenVentaWhatsApp(false)}
-        onSubmit={handleCreateVentaWhatsApp}
-      />
       {leadParaElegirProductos && <SeleccionProductosLead
         key={leadParaElegirProductos.id}
         lead={leadParaElegirProductos}

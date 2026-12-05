@@ -19,6 +19,16 @@ test("sin número muestra las dos formas de conectarlo", async () => {
   expect(screen.getByText("WhatsApp Cloud API: número nuevo")).toBeInTheDocument();
 });
 
+test('si falta la integración del servidor muestra el motivo y permite comprobarla nuevamente', async () => {
+  const s = servicio();
+  s.getWhatsapp.mockResolvedValueOnce({ disponible: false, puede_cambiar: true, conexion: null, configuracion_pendiente: ['Falta el alta integrada de WhatsApp.'] });
+  render(<ConexionWhatsapp servicio={s} />);
+  expect(await screen.findByText('Falta el alta integrada de WhatsApp.')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Conectar coexistencia' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Volver a comprobar' }));
+  await screen.findByRole('button', { name: 'Conectar coexistencia' });
+});
+
 test("coexistencia: abre Meta y manda el código al backend", async () => {
   const s = servicio();
   const onCambio = vi.fn();
