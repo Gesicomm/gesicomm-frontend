@@ -256,6 +256,8 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
   const [avisoTarifaRaha, setAvisoTarifaRaha] = useState('');
   // Móvil Express: cobertura (Asunción y Gran Asunción) y cotización en vivo.
   const [coberturaMex, setCoberturaMex] = useState([]);
+  const [avisoCoberturaMex, setAvisoCoberturaMex] = useState('');
+  const coberturaMexPorDeposito = useRef(new Map());
   const [cotizandoMex, setCotizandoMex] = useState(false);
   const [avisoTarifaMex, setAvisoTarifaMex] = useState('');
   const costoManualVersion = useRef(0);
@@ -479,16 +481,58 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
     [couriers],
   );
 
-  // La cobertura se pide una sola vez por apertura, y solo si el comercio
-  // tiene el proveedor conectado.
+  /**
+   * Las ciudades que Móvil Express puede despachar DESDE EL DEPÓSITO ELEGIDO.
+   *
+   * El tarifario del convenio es por ruta: su origen "Luque 1" no es nuestro
+   * "Luque", y un depósito que no es zona de retiro de ellos no tiene
+   * ninguna ruta. Pidiendo la cobertura sin decir el depósito, el combo se
+   * armaba con el tarifario del depósito por defecto y ofrecía ciudades que
+   * después quedaban sin precio. Se guarda lo ya pedido por depósito para no
+   * repetir la consulta al ir y volver entre depósitos.
+   */
   useEffect(() => {
-    if (!open || !hayCourierMovilExpress || coberturaMex.length) return;
+    if (!open || !hayCourierMovilExpress) return;
+    const depositoId = form.origen_preferido_id ? Number(form.origen_preferido_id) : null;
+    const clave = String(depositoId || '');
+    const guardado = coberturaMexPorDeposito.current.get(clave);
+    if (guardado) {
+      setCoberturaMex(guardado.ciudades);
+      setAvisoCoberturaMex(guardado.aviso);
+      return;
+    }
     let cancelado = false;
-    movilExpressService.cobertura()
-      .then(data => { if (!cancelado) setCoberturaMex(data?.ciudades || []); })
-      .catch(() => { if (!cancelado) setCoberturaMex([]); });
+    movilExpressService.cobertura(depositoId ? { deposito_id: depositoId } : {})
+      .then(data => {
+        if (cancelado) return;
+        // `fuente: 'catalogo'` es el plan B: su tabla no se pudo leer o el
+        // depósito no es zona de retiro. El combo queda completo igual, pero
+        // el motivo se muestra en vez de dejar al comercio adivinando.
+        const valor = {
+          ciudades: data?.ciudades || [],
+          aviso: data?.fuente === 'catalogo' ? (data?.motivo || '') : '',
+        };
+        coberturaMexPorDeposito.current.set(clave, valor);
+        setCoberturaMex(valor.ciudades);
+        setAvisoCoberturaMex(valor.aviso);
+      })
+      .catch(() => { if (!cancelado) { setCoberturaMex([]); setAvisoCoberturaMex(''); } });
     return () => { cancelado = true; };
-  }, [open, hayCourierMovilExpress, coberturaMex.length]);
+  }, [open, hayCourierMovilExpress, form.origen_preferido_id]);
+
+  // Al cerrar se olvida: la tabla de ellos cambia cuando la editan, y el
+  // modal se abre muchas veces en un turno de trabajo.
+  useEffect(() => {
+    if (open) return;
+    coberturaMexPorDeposito.current.clear();
+    setCoberturaMex([]);
+    setAvisoCoberturaMex('');
+  }, [open]);
+
+  // La dirección recién sirve para cotizar cuando es una dirección: con dos
+  // letras tipeadas no hay nada que resolver y sí una consulta gastada.
+  const direccionParaCotizar = form.direccion.trim().length >= 5 ? form.direccion.trim() : '';
+  const linkMapsParaCotizar = form.link_maps?.trim() || '';
 
   /**
    * Costo de envío de Móvil Express, cotizado en vivo.
@@ -498,6 +542,12 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
    * elegido. Sin tarifa o con su API caída el costo queda en cero para carga
    * manual, igual que la regla que ya rige para las tarifas propias: no se
    * estima nada.
+   *
+   * La dirección y el link de maps viajan porque ellos parten algunas
+   * ciudades en zonas con precios distintos ("Luque 1" / "Luque 2",
+   * "Asunción" / "Asunción 2") y esas las resuelven por la ubicación, no por
+   * el nombre. Sin eso, la ciudad entera puede quedar sin precio, y el
+   * costo cotizado puede no ser el que terminan facturando.
    */
   useEffect(() => {
     if (!open || !movilExpressElegido || !form.ciudad) {
@@ -514,6 +564,8 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
     const temporizador = setTimeout(() => {
       movilExpressService.cotizar({
         ciudad: form.ciudad,
+        ...(direccionParaCotizar ? { direccion: direccionParaCotizar } : {}),
+        ...(linkMapsParaCotizar ? { link_maps: linkMapsParaCotizar } : {}),
         ...(form.origen_preferido_id ? { deposito_id: Number(form.origen_preferido_id) } : {}),
       })
         .then(resultado => {
@@ -532,9 +584,12 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
             || 'No pudimos consultar la tarifa de Móvil Express. Revisá el costo del envío antes de confirmar.');
         })
         .finally(() => { if (!cancelado) setCotizandoMex(false); });
-    }, 400);
+      // Escribir la dirección dispara este efecto letra por letra: la espera
+      // es más larga que la de un cambio de combo a propósito. El límite de
+      // 600 consultas por minuto es de toda la conexión, no de este pedido.
+    }, 700);
     return () => { cancelado = true; clearTimeout(temporizador); };
-  }, [open, movilExpressElegido, form.ciudad, form.origen_preferido_id]);
+  }, [open, movilExpressElegido, form.ciudad, form.origen_preferido_id, direccionParaCotizar, linkMapsParaCotizar]);
 
   useEffect(() => {
     if (!open || !pedidoRaha) return;
@@ -1876,6 +1931,16 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
                   }}
                 />
                 {errors.ciudad && <span id="np-ciudad-error" className="field-error">{errors.ciudad}</span>}
+                {/* Cuando la cobertura vuelve del catálogo y no del tarifario,
+                    el combo muestra ciudades que Móvil Express quizás no
+                    cotice desde este depósito. El motivo lo calcula el
+                    backend con los nombres de las zonas de ellos. */}
+                {movilExpressElegido && avisoCoberturaMex && (
+                  <div className="np-inline-notice">
+                    <AlertCircle size={15} />
+                    <span>{avisoCoberturaMex}</span>
+                  </div>
+                )}
                 {form.ciudad && !pedidoRaha && !coberturaDeliveryActual && !form.courier_id && (
                   <div className="np-inline-notice">
                     <AlertCircle size={15} />

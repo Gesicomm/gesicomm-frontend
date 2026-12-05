@@ -544,9 +544,37 @@ describe('NuevoPedidoModal · Móvil Express', () => {
     const { container } = await abrirEnEntrega();
     fireEvent.change(selectDeCourier(container), { target: { value: '77' } });
 
-    await waitFor(() => expect(movilExpressService.cotizar).toHaveBeenCalledWith({ ciudad: 'Luque' }));
+    // La dirección viaja con la cotización: ellos parten Luque en zonas con
+    // precios distintos y las resuelven por la ubicación, no por el nombre.
+    await waitFor(() => expect(movilExpressService.cotizar).toHaveBeenCalledWith({ ciudad: 'Luque', direccion: 'Calle 1' }));
     await waitFor(() => expect(screen.getByText('Costo exacto de Móvil Express para este destino.')).toBeVisible());
     expect(container.querySelector('#np-costo-envio').value).toContain('32.000');
+  });
+
+  it('pide la cobertura del depósito elegido, no la del que viene por defecto', async () => {
+    // Su tarifario es por ruta: desde otro depósito el mismo destino puede
+    // no tener precio. Sin mandar cuál, el combo se armaba con el tarifario
+    // del depósito por defecto.
+    const { container } = await abrirEnEntrega();
+    await waitFor(() => expect(movilExpressService.cobertura).toHaveBeenCalledWith({}));
+    const origen = Array.from(container.querySelectorAll('select'))
+      .find(select => Array.from(select.options).some(option => option.textContent === 'Automático según stock'));
+    fireEvent.change(origen, { target: { value: '10' } });
+
+    await waitFor(() => expect(movilExpressService.cobertura).toHaveBeenCalledWith({ deposito_id: 10 }));
+  });
+
+  it('avisa cuando el depósito no es zona de retiro de ellos', async () => {
+    movilExpressService.cobertura.mockResolvedValue({
+      ciudades: [{ id: 3, nombre: 'Luque', departamento: 'Central' }],
+      fuente: 'catalogo',
+      motivo: 'Movil Express no retira desde Luque. Sus zonas de retiro son: Luque 1, Luque 2.',
+    });
+    const { container } = await abrirEnEntrega();
+    fireEvent.change(selectDeCourier(container), { target: { value: '77' } });
+
+    await waitFor(() => expect(screen.getByText(/no retira desde Luque/)).toBeVisible());
+    expect(screen.getByText(/Luque 1, Luque 2/)).toBeVisible();
   });
 
   it('sin tarifa deja el costo en cero y muestra el motivo real, sin estimar', async () => {

@@ -33,7 +33,11 @@ export const movilExpressService = {
   verificarClave: async () => (await api.post(`${base}/verificar-clave`)).data,
   registrarComercio: async () => (await api.post(`${base}/comercio`)).data,
   registrarWebhook: async () => (await api.post(`${base}/webhook`)).data,
-  cobertura: async () => (await api.get(`${base}/cobertura`)).data,
+  // El tarifario depende del deposito de retiro: su origen "Luque 1" no es
+  // nuestro "Luque". Sin mandar cual, el combo de ciudades se arma con el
+  // tarifario del deposito por defecto y ofrece destinos que despues no
+  // tienen precio desde el que el comercio realmente eligio.
+  cobertura: async (filtros = {}) => (await api.get(`${base}/cobertura`, { params: soloDefinidos(filtros) })).data,
   cotizar: async payload => (await api.post(`${base}/cotizar`, soloDefinidos(payload))).data,
   enviar: async (envioId, opciones = {}) => (await api.post(`${base}/pedidos/${envioId}/enviar`, opciones)).data,
   sincronizar: async envioId => (await api.post(`${base}/pedidos/${envioId}/sincronizar`)).data,
