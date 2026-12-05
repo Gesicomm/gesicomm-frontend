@@ -3,7 +3,7 @@ import { ArrowLeft, ExternalLink, Loader2, MessageCircle, Settings2, X } from 'l
 
 // Panel de WhatsApp (proyecto whatsapp-saas). Toma la sesión de Gesicom sola:
 // la cookie accessToken vale para todo *.gesicomm.com y su servidor la canjea.
-export const WHATSAPP_PANEL_URL = import.meta.env.VITE_WHATSAPP_PANEL_URL || 'https://whatsapp.gesicomm.com/inbox';
+export const WHATSAPP_PANEL_URL = import.meta.env.VITE_WHATSAPP_PANEL_URL || 'https://chatbot.gesicomm.com/inbox';
 
 /**
  * Venta por WhatsApp con el número ya conectado: la bandeja, el agente de IA,

@@ -11,7 +11,7 @@ test('con el número conectado abre el panel de WhatsApp dentro de Gesicom', asy
 
   const marco = await screen.findByTitle('Bandeja de Venta por WhatsApp');
   expect(marco.tagName).toBe('IFRAME');
-  expect(marco.getAttribute('src')).toBe('https://whatsapp.gesicomm.com/inbox');
+  expect(marco.getAttribute('src')).toBe('https://chatbot.gesicomm.com/inbox');
   expect(screen.getByRole('link', { name: /abrir en otra pestaña/i })).toHaveAttribute('target', '_blank');
   expect(screen.queryByText('Panel para conectar el número')).not.toBeInTheDocument();
 
