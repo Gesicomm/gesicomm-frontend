@@ -5,7 +5,7 @@ import { generarEventId, leerCookiesFacebook, trackearEvento } from '../../lib/m
 import { trackearEventoGA } from '../../lib/googleAnalytics';
 import { trackearEventoTikTok } from '../../lib/tiktokPixel';
 import { registrarEventoLanding, recalcularCarritoLanding, crearCheckoutLanding, validarCuponLanding } from '../../services/landingPublicaService';
-import { calcularCrossSells, ofertaCheckoutPublicable, ordenarOfertasCheckout } from './ofertasCheckout';
+import { calcularCrossSells, ofertaAplicaAlCarrito, ofertaCheckoutPublicable, ordenarOfertasCheckout } from './ofertasCheckout';
 
 function claveCarrito(item, varianteId, ofertaId, componenteVarianteId, descuentoBotonPct = 0) {
   return `${item.tipo}:${item.content_id}:${varianteId || 'base'}:${ofertaId || 'individual'}:${componenteVarianteId || 'sinbump'}:${descuentoBotonPct || 'sindescuento'}`;
@@ -43,7 +43,7 @@ export function cargarMetodoPagoGuardado(slug) {
 }
 
 const CLAVE_UTM = 'gesicomm:utm';
-const CAMPOS_UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+const CAMPOS_UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
 
 /**
  * Los UTM llegan solo en la URL de entrada (el link del anuncio). Al pasar a
@@ -100,7 +100,9 @@ export function useStoreCart(slug, data, catalogoCompleto) {
       const productoDict = catalogoCompleto.find(i => i.content_id === itemC.contentId);
       if (!productoDict || !productoDict.ofertas?.length) continue;
       const ofertasAptas = ordenarOfertasCheckout(
-        productoDict.ofertas.filter(o => !ofertaIdsEnCarrito.has(Number(o.id)) && ofertaCheckoutPublicable(o)),
+        productoDict.ofertas.filter(o => !ofertaIdsEnCarrito.has(Number(o.id))
+          && ofertaCheckoutPublicable(o)
+          && ofertaAplicaAlCarrito(o, itemsCarrito, productoDict)),
         idsConfigurados
       );
       for (const o of ofertasAptas) {

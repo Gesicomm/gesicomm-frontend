@@ -17,7 +17,7 @@ import { mapPublicDtoToTemplateData } from '../landing-simple/mapLandingToTempla
 import { resolverTemaPorSlug, hexToRgba } from '../landing-simple/templates/themeUtils';
 import LandingCodigoPublica from '../landing-simple/LandingCodigoPublica';
 import StoreFooterLegal from './StoreFooterLegal';
-import { calcularCrossSells, ofertaCheckoutPublicable, ordenarOfertasCheckout } from './ofertasCheckout';
+import { calcularCrossSells, ofertaCheckoutPublicable, ordenarOfertasCheckout, ofertaAplicaAlCarrito } from './ofertasCheckout';
 import './landingPublica.css';
 
 // Las tiendas "lienzo en blanco" salen por LandingCodigoPublica antes de
@@ -230,7 +230,7 @@ export default function TiendaPaginaView({ data, slug, productId, vistaCodigo = 
       const ofertasAptas = ordenarOfertasCheckout(item.ofertas, idsConfigurados);
       for (const oferta of ofertasAptas) {
         if (ofertaIdsEnCarrito.has(Number(oferta.id))) continue;
-        if (ofertaCheckoutPublicable(oferta)) {
+        if (ofertaCheckoutPublicable(oferta) && ofertaAplicaAlCarrito(oferta, Array.from(carrito.values()), item)) {
           sugerencias.push({ item, oferta });
         }
       }

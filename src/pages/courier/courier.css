@@ -5326,6 +5326,7 @@ td.pt-empty .pt-spinner {
 
 .vw-btn-crear:disabled { opacity: 0.6; cursor: not-allowed; }
 
+
 /* Columna "Tipo" de la tabla de Pedidos — distingue un lead de WhatsApp
    (todavía sin confirmar) de un pedido que ya vino de la web. Mismo Envio de
    siempre por abajo, esto es solo la etiqueta (ver gesicomm_leads_campana_definicion). */

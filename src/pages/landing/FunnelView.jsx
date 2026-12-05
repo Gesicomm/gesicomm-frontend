@@ -27,7 +27,7 @@ import StoreFooterLegal from './StoreFooterLegal';
 import VentaDirectaTemplate from '../funnel/templates/VentaDirectaTemplate';
 import FunnelCheckout from '../funnel/FunnelCheckout';
 import { mapPublicDtoToFunnelData } from '../funnel/mapFunnelToTemplateData';
-import { ofertaCheckoutPublicable, ordenarOfertasCheckout } from './ofertasCheckout';
+import { ofertaAplicaAlCarrito, ofertaCheckoutPublicable, ordenarOfertasCheckout } from './ofertasCheckout';
 import './landingPublica.css';
 
 registerLegacyBlocks();
@@ -202,7 +202,7 @@ export default function FunnelView({ data, slug, productId }) {
       const ofertasAptas = ordenarOfertasCheckout(item.ofertas, idsConfigurados);
       for (const oferta of ofertasAptas) {
         if (ofertaIdsEnCarrito.has(Number(oferta.id))) continue;
-        if (ofertaCheckoutPublicable(oferta)) {
+        if (ofertaCheckoutPublicable(oferta) && ofertaAplicaAlCarrito(oferta, Array.from(carrito.values()), item)) {
           sugerencias.push({ item, oferta });
         }
       }

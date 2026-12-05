@@ -92,14 +92,14 @@ describe('useStoreCart — InitiateCheckout', () => {
     expect(nombresTrackeados()).toEqual([]);
   });
 
-  it('conserva los IDs de campaña y conjunto del enlace hasta el checkout', async () => {
-    window.history.replaceState({}, '', '/?utm_source=meta&utm_campaign=123456&utm_content=789012');
+  it('conserva los IDs de campaña, conjunto y anuncio del enlace hasta el checkout', async () => {
+    window.history.replaceState({}, '', '/?utm_source=meta&utm_campaign=123456&utm_content=789012&utm_term=345678');
     const { result } = renderHook(() => useStoreCart('tienda', {}, [item]), { wrapper });
     act(() => result.current.agregarAlCarrito({ item, cantidad: 1, precio: 50000 }));
     window.history.replaceState({}, '', '/producto');
     await act(async () => result.current.confirmarPedido({ nombre_cliente: 'Ana' }));
     expect(crearCheckoutLanding).toHaveBeenLastCalledWith('tienda', expect.objectContaining({
-      utm_source: 'meta', utm_campaign: '123456', utm_content: '789012',
+      utm_source: 'meta', utm_campaign: '123456', utm_content: '789012', utm_term: '345678',
     }));
   });
 

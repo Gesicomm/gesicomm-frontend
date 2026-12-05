@@ -59,7 +59,9 @@ function BloqueVentas({ meta, reales, money, sinAnuncio = false }) {
         <h4>Reales de Gesicom</h4>
         {reales ? (
           <div className="ads-detalle-cifras">
+            <Cifra etiqueta="Leads" valor={numero.format(reales.leads || 0)} />
             <Cifra etiqueta="Pedidos" valor={`${numero.format(reales.pedidos)}${reales.cancelados ? ` · ${numero.format(reales.cancelados)} caídos` : ''}`} />
+            <Cifra etiqueta="Confirmados" valor={numero.format(reales.confirmados || 0)} />
             <Cifra etiqueta="Entregados" valor={numero.format(reales.entregados)} destacada />
             <Cifra etiqueta="Costo por venta" valor={cpv(reales.costo_por_venta)} destacada />
             <Cifra etiqueta="Facturación" valor={money.format(reales.facturacion)} />
@@ -133,7 +135,7 @@ export default function CampanaDetalleMeta({ storeId, adAccountId, campaignId, d
   );
 
   const c = detalle?.campana;
-  const sinEtiquetas = c && c.reales.pedidos === 0;
+  const sinEtiquetas = c && c.reales.pedidos === 0 && !c.reales.leads;
 
   return (
     <section className="ads-meta-results ads-detalle" aria-labelledby="ads-detalle-titulo" aria-busy={cargando}>
@@ -185,6 +187,7 @@ export default function CampanaDetalleMeta({ storeId, adAccountId, campaignId, d
             <div className="ads-detalle-aviso">
               <p><strong>No hay pedidos de Gesicom con el origen de esta campaña.</strong> Para que las ventas reales aparezcan por conjunto y anuncio, cargá esto en <em>Parámetros de URL</em> de cada anuncio en Meta:</p>
               <code>{PARAMETROS_URL}</code>
+              <p>Las ventas por WhatsApp se atribuyen automáticamente cuando el mensaje trae la referencia del anuncio.</p>
             </div>
           )}
 
@@ -226,7 +229,7 @@ export default function CampanaDetalleMeta({ storeId, adAccountId, campaignId, d
           </ol>
 
           {detalle.sin_conjunto && (
-            <p className="ads-detalle-nota">{numero.format(detalle.sin_conjunto.pedidos)} pedido(s) de esta campaña llegaron sin el ID del conjunto (falta utm_content en el link). Cuentan en el total de la campaña, no en un conjunto.</p>
+            <p className="ads-detalle-nota">{numero.format(detalle.sin_conjunto.pedidos)} pedido(s) y {numero.format(detalle.sin_conjunto.leads || 0)} lead(s) de esta campaña llegaron sin un conjunto identificado. Cuentan en el total de la campaña.</p>
           )}
         </>
       )}
