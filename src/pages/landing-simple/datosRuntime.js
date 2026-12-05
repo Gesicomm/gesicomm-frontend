@@ -3,7 +3,7 @@ import { porcentajeDescuento } from './porcentajeDescuento';
 import { combinarFichaCompartida } from './fichasEnLote';
 import { contenidoCombo } from './comboContenido';
 import { getMediaUrl } from '../../services/api';
-import { ofertaCheckoutPublicable, detalleOfertaCheckout, precioVentaProducto } from '../landing/ofertasCheckout';
+import { ofertaAplicaAlCarrito, ofertaCheckoutPublicable, detalleOfertaCheckout, precioVentaProducto } from '../landing/ofertasCheckout';
 
 /**
  * Traduce el catálogo (el público de /api/l o el del panel en el editor)
@@ -96,18 +96,29 @@ function agotado(stock, variantes) {
 }
 
 /**
- * Qué ventas cruzadas (order bump / upsell) muestra esta landing: SOLO las
- * que el comercio marcó en "Configurar venta" o en el wizard de IA. Antes,
- * sin marcar ninguna se mostraban todas las de los productos, y aparecían
- * ofertas que nadie había elegido para esta landing. Una landing que nunca
- * pasó por ese paso (sin venta configurada) conserva el comportamiento viejo:
- * todas.
+ * Qué ventas cruzadas (order bump / upsell) muestra esta landing.
+ *
+ * Se decide por EXCLUSIÓN (`cross_sell.ocultas`): se muestran todas menos las
+ * que el comercio apagó a mano en "Configurar venta". Antes era al revés —
+ * una lista blanca (`cross_sell.ofertas`) que solo escribía ese wizard — y
+ * una oferta creada en Productos → Ofertas comerciales nacía fuera de la
+ * lista: quedaba activa, vigente y con precio, pero invisible en la ficha, en
+ * el carrito y en el checkout, sin ningún aviso de por qué.
+ *
+ * `ofertas` se sigue leyendo para las landings guardadas antes de que
+ * existiera `ocultas`, y se sigue escribiendo en espejo: en esas, una lista
+ * blanca NO vacía es una decisión real del comercio y se respeta (las ofertas
+ * nuevas entran por oferta.service#publicarEnLandings al crearse). Vacía se
+ * trata como "nunca eligió", que es el caso del bug.
  */
 export function ofertaCruzadaVisible(oferta, venta) {
   if (!venta?.configurado) return true;
   const cross = venta.cross_sell;
   if (cross?.activo === false) return false;
-  return (cross?.ofertas || []).map(Number).includes(Number(oferta.id));
+  const id = Number(oferta?.id);
+  if (Array.isArray(cross?.ocultas)) return !cross.ocultas.map(Number).includes(id);
+  const elegidas = (cross?.ofertas || []).map(Number);
+  return elegidas.length ? elegidas.includes(id) : true;
 }
 
 function paqueteVisible(oferta, venta) {
@@ -249,7 +260,9 @@ const TEXTOS_FICHA_VACIABLES = [
 function conAhorro(oferta) {
   const antes = Number(oferta.precio_normal) || 0;
   const ahora = Number(oferta.precio_efectivo) || 0;
-  const ahorro = antes > ahora && ahora > 0 ? antes - ahora : 0;
+  // `ahora >= 0`: un regalo (0) ahorra el precio entero. Con `> 0` la
+  // tarjeta del regalo no mostraba ningún ahorro, que es justo su gancho.
+  const ahorro = antes > ahora && ahora >= 0 ? antes - ahora : 0;
   return { ...oferta, ahorro, descuento_pct: ahorro ? porcentajeDescuento(antes, ahora) : 0 };
 }
 
@@ -259,7 +272,9 @@ function ofertasRuntime(item, venta) {
     .filter(o => (o.estrategia === 'normal' ? paqueteVisible(o, venta) : (ofertaCruzadaVisible(o, venta) && ofertaCheckoutPublicable(o))))
     .map(o => {
       const detalle = detalleOfertaCheckout(o);
-      const precioOferta = detalle.precioFinal || o.precio_efectivo || o.precio;
+      // `??` y no `||`: con un regalo (0) el `||` caía al precio normal y la
+      // ficha lo ofrecía a precio lleno.
+      const precioOferta = detalle.precioFinal ?? o.precio_efectivo ?? o.precio;
       // Paquete ("3 AdelFit por Gs 300.000"): el ancla es lo que costarían
       // las mismas unidades sueltas (3 × precio del producto).
       const sueltas = o.estrategia === 'normal' && Number(o.unidades) > 1 ? Number(o.unidades) * (Number(item.precio) || 0) : 0;
@@ -274,6 +289,9 @@ function ofertasRuntime(item, venta) {
           : (detalle.precioNormal && detalle.precioNormal > detalle.precioFinal ? detalle.precioNormal : null),
         imagen: media(detalle.imagen) || media(item.imagen),
         unidades: o.unidades || null,
+        // Cuándo se ofrece: sin esto el runtime no puede evaluar la
+        // condición y mostraba el bump con cualquier paquete.
+        condicion: o.condicion || null,
       });
     });
 }
@@ -913,7 +931,9 @@ function extrasCheckoutRuntime(catalogo, carrito = [], venta = null) {
   items.forEach(it => {
     const producto = catalogo.find(p => p.id === it.contentId);
     (producto?.ofertas || [])
-      .filter(o => o.estrategia === 'order_bump')
+      // La condición mira TODO el pedido, no solo esta línea: un regalo "a
+      // partir del pack x2" vale igual si el x2 entró en otra línea.
+      .filter(o => o.estrategia === 'order_bump' && ofertaAplicaAlCarrito(o, items, { ...producto, content_id: producto.id }))
       .forEach(o => {
         if (bumps.length >= 2 || bumps.some(b => b.id === o.id)) return;
         if (ofertasEnCarrito.has(Number(o.id))) return;

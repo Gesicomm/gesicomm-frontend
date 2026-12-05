@@ -3676,3 +3676,161 @@
 .prod-sku-field { display: flex; gap: 0.5rem; align-items: stretch; }
 .prod-sku-field input { flex: 1 1 auto; min-width: 0; }
 .prod-sku-field .btn-secondary { flex: none; min-height: 44px; }
+
+/* Aviso de dónde se va a ver una venta cruzada (order bump / upsell), en su
+   tarjeta de Productos → Ofertas comerciales. Una oferta a la que le falta el
+   producto que suma o el precio no se publica en ningún lado, y antes no
+   había manera de enterarse desde acá. */
+.oferta-publicacion {
+  margin-top: 0.4rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--color-fg-muted);
+  border-left: 2px solid var(--color-border, rgba(255, 255, 255, 0.14));
+  padding-left: 0.5rem;
+}
+
+.oferta-publicacion--falta {
+  color: #d97706;
+  border-left-color: #d97706;
+}
+
+/* Paquetes que disparan una venta cruzada condicionada ("el regalo va a
+   partir del pack x2"), en el formulario de la oferta. Se puede marcar más
+   de uno: la oferta sale con cualquiera de ellos.
+
+   Cada paquete es una tarjeta vertical, como una miniatura de catálogo: la
+   foto manda (es lo que el comerciante reconoce de un vistazo), debajo el
+   nombre y cuántas unidades a qué precio, y el tilde va sobre la foto.
+
+   Todo va prefijado con `.form-group` porque `.form-group label` (0,1,1) le
+   gana a una clase sola y teñía las tarjetas de negrita y gris, como si el
+   nombre del paquete fuera la etiqueta de un campo. La casilla nativa se
+   oculta y el tilde se dibuja, que es lo que se ve bien en los dos temas. */
+.form-group .oferta-condicion-packs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.1rem;
+}
+
+.form-group .oferta-condicion-pack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  font-weight: 400;
+  letter-spacing: normal;
+  color: var(--color-fg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.form-group .oferta-condicion-pack:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+  transform: translateY(-1px);
+}
+
+.form-group .oferta-condicion-pack.is-marcado {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+/* El foco del teclado tiene que verse: la casilla real está oculta. */
+.form-group .oferta-condicion-pack:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+.form-group .oferta-condicion-pack-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.form-group .oferta-condicion-pack-foto {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: color-mix(in srgb, var(--color-fg) 6%, transparent);
+  color: var(--color-fg-subtle);
+}
+
+.form-group .oferta-condicion-pack-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Al marcarla, la foto se aclara un poco para que se note sin tapar nada. */
+.form-group .oferta-condicion-pack.is-marcado .oferta-condicion-pack-foto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+}
+
+.form-group .oferta-condicion-pack-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  padding: 0.5rem 0.6rem 0.6rem;
+}
+
+.form-group .oferta-condicion-pack-texto strong {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.form-group .oferta-condicion-pack-texto small {
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.3;
+  color: var(--color-fg-muted);
+}
+
+/* El tilde flota sobre la foto, arriba a la derecha. */
+.form-group .oferta-condicion-pack-check {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--color-border-strong);
+  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  backdrop-filter: blur(2px);
+  color: transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.form-group .oferta-condicion-pack.is-marcado .oferta-condicion-pack-check {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-fg);
+}

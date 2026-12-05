@@ -78,6 +78,10 @@ const ArmarComboPanel = lazy(() => import('./ArmarComboPanel'));
 export const MAX_PRODUCTOS_MANUAL = 500; // = MAX_ITEMS_LIENZO del backend
 const MAX_DESTACADOS = 8;
 
+// Las que se deciden en "Ventas cruzadas". Los paquetes (estrategia "normal")
+// tienen su propio interruptor en venta.paquetes, así que nunca entran acá.
+const ESTRATEGIAS_CRUZADAS = ['order_bump', 'upsell'];
+
 // ISO (UTC, lo que guarda el backend) <-> valor de <input type="datetime-local">
 // (hora LOCAL del navegador, sin timezone). new Date(iso) y new Date(valorLocal)
 // hacen la conversión correcta en los dos sentidos.
@@ -811,6 +815,12 @@ export default function ConfigurarVentaCodigo({
 
   const [crossActivo, setCrossActivo] = useState(ventaInicial.cross_sell?.activo !== false);
   const [ofertasElegidas, setOfertasElegidas] = useState(() => new Set(ventaInicial.cross_sell?.ofertas || []));
+  // Las ventas cruzadas se guardan por exclusión (ver ofertaCruzadaVisible).
+  // Una landing guardada antes de ese cambio no tiene `ocultas`: su lista
+  // blanca se migra en cuanto llega la lista real de ofertas (abajo, en
+  // recargarOfertas) para que las casillas digan lo mismo que la tienda
+  // publicada — si no, una oferta que SÍ se ve acá figuraba destildada.
+  const crossSellMigrado = useRef(Array.isArray(ventaInicial.cross_sell?.ocultas));
   // Paquetes: etiqueta de cada uno ("Más elegido"…) y cuál se destaca.
   const [confPaquetes, setConfPaquetes] = useState(() => ventaInicial.paquetes || {});
   function cambiarPaquete(id, cambio) {
@@ -1018,6 +1028,16 @@ export default function ConfigurarVentaCodigo({
       .then(lista => {
         const limpia = Array.isArray(lista) ? lista : [];
         setOfertas(limpia);
+        if (!crossSellMigrado.current) {
+          crossSellMigrado.current = true;
+          // Sin `ocultas` la tienda ya las muestra todas: las casillas tienen
+          // que reflejar eso, no la lista blanca vieja. Desde acá el comercio
+          // apaga lo que no quiera y eso sí queda guardado.
+          setOfertasElegidas(prev => new Set([
+            ...prev,
+            ...limpia.filter(o => ESTRATEGIAS_CRUZADAS.includes(o.estrategia)).map(o => o.id),
+          ]));
+        }
         return limpia;
       })
       .catch(() => {
@@ -1922,7 +1942,15 @@ export default function ConfigurarVentaCodigo({
     principal_id: abrirEn === 'producto'
       ? (Number(String(principal || clave(seleccion.find(i => i.tipo === 'producto') || {})).split(':')[1]) || null)
       : null,
-    cross_sell: { activo: crossActivo, ofertas: Array.from(ofertasElegidas) },
+    cross_sell: {
+      activo: crossActivo,
+      ofertas: Array.from(ofertasElegidas),
+      // Lo que se guarda de verdad: lo que el comercio apagó. `ofertas` queda
+      // en espejo solo para las lecturas viejas.
+      ocultas: (ofertas || [])
+        .filter(o => ESTRATEGIAS_CRUZADAS.includes(o.estrategia) && !ofertasElegidas.has(o.id))
+        .map(o => o.id),
+    },
     recomendados: {
       activo: recoActivo,
       modo: recoModo,
@@ -1977,7 +2005,7 @@ export default function ConfigurarVentaCodigo({
       })),
   }), [
     tipo, abrirEn, combosPrimero, destacadosValidos, inicioActual, confPaquetes, filtrosCatalogo, presentacion, fichaCompartida, principal, seleccion, modo, categorias, incluirCombos,
-    crossActivo, ofertasElegidas, recoActivo, recoModo, recoItemsValidos, recoMax, recoTitulo, recoKicker, recoSubtitulo, recoCta, recoMostrar,
+    crossActivo, ofertasElegidas, ofertas, recoActivo, recoModo, recoItemsValidos, recoMax, recoTitulo, recoKicker, recoSubtitulo, recoCta, recoMostrar,
     checkoutRecoActivo, checkoutRecoItemsValidos, checkoutRecoMax, checkoutRecoTitulo, checkoutRecoKicker, checkoutRecoSubtitulo, checkoutRecoCta, checkoutRecoPreciosAntes,
     urgenciaActiva, urgenciaFinAt, urgenciaProductoValido, urgenciaProductosValidos, urgenciaConfirmar, urgenciaRenovar, urgenciaDuracionHoras, urgenciaDuracionMinutos, urgenciaDuracionSegundos, urgenciaTitulo, urgenciaTexto, urgenciaCta, pruebaSocialActiva, pruebaSocialProductoValido, pruebaSocialItems,
     pagoLogos, paymentLogosCatalogo,

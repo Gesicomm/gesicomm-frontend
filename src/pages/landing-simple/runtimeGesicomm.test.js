@@ -1975,7 +1975,14 @@ describe('runtime — páginas de la tienda (legales y contacto)', () => {
 
     expect(estilos).toMatch(/search-wrap\.is-open[\s\S]*top: calc\(100% \+ 10px\) !important;/);
     expect(estilos).toMatch(/\[data-gesicomm-search-results\][\s\S]*top: calc\(100% \+ 60px\) !important;/);
-    expect(estilos).not.toContain('transform: translateY(-50%) !important;');
+    // Lo que no puede volver es el buscador centrado vertical. Se mira solo
+    // en sus reglas: la hoja entera tiene otros elementos que sí se centran
+    // así, y mirándola completa este caso fallaba por culpa de ellos.
+    const reglasDelBuscador = estilos
+      .split('}')
+      .filter(regla => regla.includes('search-wrap') || regla.includes('data-gesicomm-search-results'))
+      .join('\n');
+    expect(reglasDelBuscador).not.toContain('transform: translateY(-50%) !important;');
   });
 
   it('oculta el panel vacío del buscador si una landing guardada viene sin hidden', () => {
@@ -2425,6 +2432,10 @@ describe('order bump y upsell de punta a punta (datos del backend → ficha)', (
     content: { venta: { configurado: true, tipo: 'catalogo', cross_sell: { activo: true, ofertas: ofertasMarcadas } } },
     catalogo_items: [itemBackend],
   });
+  const dataOcultando = (ocultas) => ({
+    content: { venta: { configurado: true, tipo: 'catalogo', cross_sell: { activo: true, ocultas } } },
+    catalogo_items: [itemBackend],
+  });
 
   it('marcadas: el bump se pinta en la ficha con su foto y precio, el upsell llega a los datos', () => {
     const datos = datosRuntimePublico(data([90, 91]), 'tienda', itemBackend);
@@ -2436,9 +2447,19 @@ describe('order bump y upsell de punta a punta (datos del backend → ficha)', (
     expect(document.querySelector('.bump img').getAttribute('src')).toBe('https://cdn.test/canasto.jpg');
   });
 
-  it('sin marcar en la landing: no aparecen', () => {
+  // Las ventas cruzadas se deciden por exclusión: una oferta creada en
+  // Productos → Ofertas comerciales no pasa por Configurar venta y antes
+  // quedaba invisible en la ficha, el carrito y el checkout sin ningún aviso.
+  it('sin nada elegido en la landing: aparecen igual', () => {
     const datos = datosRuntimePublico(data([]), 'tienda', itemBackend);
-    expect(datos.producto.ofertas).toEqual([]);
+    expect(datos.producto.ofertas.map(o => o.id)).toEqual([90, 91]);
+    const { document } = montar(PLANTILLA_PRODUCTO, datos);
+    expect(document.querySelector('.bump input[data-gesicomm-bump]')).not.toBeNull();
+  });
+
+  it('apagada a mano en Configurar venta: esa no aparece y la otra sí', () => {
+    const datos = datosRuntimePublico(dataOcultando([90]), 'tienda', itemBackend);
+    expect(datos.producto.ofertas.map(o => o.id)).toEqual([91]);
     const { document } = montar(PLANTILLA_PRODUCTO, datos);
     expect(document.querySelector('.bump input[data-gesicomm-bump]')).toBeNull();
   });
@@ -3045,6 +3066,29 @@ describe('checkout propio — order bumps, recomendados y resumen', () => {
     casilla.checked = false;
     casilla.dispatchEvent(new window.Event('change', { bubbles: true }));
     expect(mensajes).toContainEqual(expect.objectContaining({ tipo: 'gesicomm:quitar-oferta', oferta: '501' }));
+    dom.window.close();
+  });
+
+  it('cada línea del pedido trae su tacho y al tocarlo pide quitarla', () => {
+    const datos = datosRuntimePublico(data, 'tienda', null, { vista: 'checkout', carrito: carritoMouse });
+    const { document, mensajes, click, dom } = montar(PLANTILLA_CHECKOUT, datos);
+    const fila = document.querySelector('[data-gesicomm-lista="checkout_items"] .lv-item');
+    expect(fila.getAttribute('data-gesicomm-item-clave')).toBe(carritoMouse[0].clave);
+    const tacho = fila.querySelector('[data-gesicomm-quitar]');
+    expect(tacho).toBeTruthy();
+    expect(tacho.getAttribute('aria-label')).toBe('Quitar Mouse QA del pedido');
+    click('[data-gesicomm-lista="checkout_items"] .lv-item [data-gesicomm-quitar]');
+    expect(mensajes).toContainEqual({ tipo: 'gesicomm:quitar-item', item: carritoMouse[0].clave });
+    dom.window.close();
+  });
+
+  it('el tacho no abre el carrito aunque la fila esté dentro de algo clickeable', () => {
+    const datos = datosRuntimePublico(data, 'tienda', null, { vista: 'checkout', carrito: carritoMouse });
+    const { document, mensajes, click, dom } = montar(PLANTILLA_CHECKOUT, datos);
+    document.querySelector('[data-gesicomm-lista="checkout_items"]').setAttribute('data-gesicomm-carrito', '');
+    click('[data-gesicomm-lista="checkout_items"] .lv-item [data-gesicomm-quitar]');
+    expect(mensajes.map(m => m.tipo)).toContain('gesicomm:quitar-item');
+    expect(mensajes.map(m => m.tipo)).not.toContain('gesicomm:carrito');
     dom.window.close();
   });
 

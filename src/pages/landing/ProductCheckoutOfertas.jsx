@@ -74,6 +74,10 @@ function formVacio() {
     bumpProductoId: null, // solo order bump
     bumpProductoSnapshot: null,
     precio_order_bump: '',
+    // Cuándo se ofrece la venta cruzada (ver Oferta.condicion_tipo).
+    condicion_tipo: 'siempre',
+    condicion_oferta_ids: [],
+    condicion_valor: '',
     descripcion: '',
     beneficios: [],
     // Archivo elegido antes de que la oferta exista: todavía no hay id al
@@ -130,7 +134,12 @@ export default function ProductCheckoutOfertas({ producto, config, onChange, cat
       precio: esPaq ? oferta.precio_normal || oferta.precio || '' : '',
       bumpProductoId: !esPaq && c ? c.producto_id : null,
       bumpProductoSnapshot: !esPaq ? productoExtra : null,
-      precio_order_bump: !esPaq ? oferta.precio_order_bump || '' : '',
+      // `??` y no `||`: un regalo vale 0 y el `||` lo convertía en '' (=
+      // "sin promo"), así que abrir y guardar la oferta le ponía precio.
+      precio_order_bump: !esPaq ? (oferta.precio_order_bump ?? '') : '',
+      condicion_tipo: !esPaq ? (oferta.condicion_tipo || 'siempre') : 'siempre',
+      condicion_oferta_ids: !esPaq ? (oferta.condicion_oferta_ids || []).map(Number) : [],
+      condicion_valor: !esPaq ? (oferta.condicion_valor ?? '') : '',
       descripcion: oferta.descripcion || '',
       beneficios: beneficiosParaForm(oferta),
       imagen_archivo: null,
@@ -187,14 +196,33 @@ export default function ProductCheckoutOfertas({ producto, config, onChange, cat
     return { valorIndividual, precioPaquete, diferencia, porcentaje: (diferencia / valorIndividual) * 100 };
   }, [precioUnitario, form.unidades, form.precio]);
 
-  const descuentoBump = precioBumpNormal > 0 && Number(form.precio_order_bump) > 0 && Number(form.precio_order_bump) < precioBumpNormal
+  // Vacío = se cobra el normal; 0 = de regalo (ver Oferta.precio_order_bump).
+  const tienePrecioBump = form.precio_order_bump !== '' && form.precio_order_bump !== null && form.precio_order_bump !== undefined;
+  const descuentoBump = precioBumpNormal > 0 && tienePrecioBump && Number(form.precio_order_bump) < precioBumpNormal
     ? Math.round((1 - Number(form.precio_order_bump) / precioBumpNormal) * 100)
     : null;
 
   // Precio + imagen tal como los va a ver el cliente en el checkout: mismo
   // fallback que usa CartDrawer (promocional si hay, si no el normal del
   // producto elegido), y el archivo recién elegido si todavía no se subió.
-  const precioPreview = Number(form.precio_order_bump) > 0 ? Number(form.precio_order_bump) : precioBumpNormal;
+  const precioPreview = tienePrecioBump ? Number(form.precio_order_bump) : precioBumpNormal;
+  const esRegaloBump = tienePrecioBump && Number(form.precio_order_bump) === 0;
+  /**
+   * Los paquetes de ESTE producto: son los que pueden disparar una venta
+   * cruzada condicionada. Se excluye la oferta en edición — una oferta no
+   * se dispara a sí misma.
+   */
+  const paquetesDelProducto = useMemo(() => (
+    (ofertas || [])
+      .filter(o => o.estrategia === 'normal' && o.id !== editandoId)
+      .map(o => ({
+        id: o.id,
+        nombre: o.nombre,
+        imagen: o.imagen_url || imagenProducto(producto),
+        precio: Number(o.precio_normal ?? o.precio) || 0,
+        unidades: (o.componentes || []).reduce((suma, c) => suma + (Number(c.cantidad) || 0), 0),
+      }))
+  ), [ofertas, editandoId, producto]);
   const [previewImagenUrl, setPreviewImagenUrl] = useState(null);
   useEffect(() => {
     if (form.imagen_archivo) {
@@ -298,9 +326,17 @@ export default function ProductCheckoutOfertas({ producto, config, onChange, cat
       if (!(precioBumpNormal > 0)) return setErrorOferta('Ese producto no tiene precio de venta configurado.');
       const actual = editandoId ? ofertas.find(o => o.id === editandoId) : null;
       const imagenLista = form.imagen_archivo || actual?.imagen_url || imagenProducto(bumpElegido);
-      const tienePrecioPromocional = form.precio_order_bump !== '' && form.precio_order_bump !== null && form.precio_order_bump !== undefined;
+      const tienePrecioPromocional = tienePrecioBump;
       const precioFinal = tienePrecioPromocional ? Number(form.precio_order_bump) : precioBumpNormal;
-      if (!(precioFinal > 0)) return setErrorOferta('La oferta necesita un precio mayor a 0 antes de publicarse.');
+      // 0 es el regalo; lo inválido es un negativo o un campo vacío sin
+      // precio normal detrás (eso ya lo cubre la línea de arriba).
+      if (precioFinal < 0) return setErrorOferta('El precio de la oferta no puede ser negativo.');
+      if (form.condicion_tipo === 'oferta' && !form.condicion_oferta_ids.length) {
+        return setErrorOferta('Elegí al menos un paquete (x2, x3…) a partir del cual se ofrece.');
+      }
+      if (['cantidad_min', 'monto_min'].includes(form.condicion_tipo) && !(Number(form.condicion_valor) > 0)) {
+        return setErrorOferta('Indicá a partir de qué cantidad o monto se ofrece.');
+      }
       if (tienePrecioPromocional && precioFinal >= precioBumpNormal) return setErrorOferta('El precio promocional tiene que ser menor al precio normal para mostrar Antes / Hoy / Ahorrás.');
       if (!imagenLista) return setErrorOferta('La oferta necesita una imagen del producto antes de mostrarse al comprador.');
     }
@@ -336,6 +372,10 @@ export default function ProductCheckoutOfertas({ producto, config, onChange, cat
           precio_normal: precioBumpNormal,
           precio_order_bump: form.precio_order_bump === '' || form.precio_order_bump === null
             ? null : Number(form.precio_order_bump),
+          condicion_tipo: form.condicion_tipo || 'siempre',
+          condicion_oferta_ids: form.condicion_tipo === 'oferta' ? form.condicion_oferta_ids.map(Number) : [],
+          condicion_valor: ['cantidad_min', 'monto_min'].includes(form.condicion_tipo)
+            ? Number(form.condicion_valor) || 0 : null,
           componentes: [{ producto_id: Number(form.bumpProductoId), cantidad: 1 }],
         };
 
@@ -689,9 +729,90 @@ export default function ProductCheckoutOfertas({ producto, config, onChange, cat
                 <label className={ETIQUETA}>Precio promocional</label>
                 <CurrencyInput value={form.precio_order_bump} onChange={val => setForm({ ...form, precio_order_bump: val })} placeholder="Opcional" className={CAMPO} />
                 <p className="text-[10px] mt-1 leading-snug">
-                  {descuentoBump !== null
-                    ? <span className="text-emerald-400 font-semibold">-{descuentoBump}% sobre {formatPrecio(precioBumpNormal)}</span>
-                    : <span className="text-[var(--vit-muted-2)]">Vacío = se cobra su precio normal. No modifica el precio de ese producto.</span>}
+                  {esRegaloBump
+                    ? <span className="text-emerald-400 font-semibold">Se suma de regalo: el cliente no paga nada por este producto.</span>
+                    : descuentoBump !== null
+                      ? <span className="text-emerald-400 font-semibold">-{descuentoBump}% sobre {formatPrecio(precioBumpNormal)}</span>
+                      : <span className="text-[var(--vit-muted-2)]">Vacío = se cobra su precio normal. 0 = de regalo.</span>}
+                </p>
+              </div>
+
+              {/* Cuándo se dispara. Mismo campo que Productos → Ofertas
+                  comerciales (ver Oferta.condicion_tipo): sin esto, una
+                  condición cargada allá no se podía ni ver desde acá. */}
+              <div className="mb-3">
+                <label className={ETIQUETA}>Cuándo ofrecerla</label>
+                <select
+                  className={CAMPO}
+                  value={form.condicion_tipo}
+                  onChange={e => setForm({ ...form, condicion_tipo: e.target.value })}
+                >
+                  <option value="siempre">Siempre que esté este producto</option>
+                  <option value="oferta" disabled={!paquetesDelProducto.length}>
+                    {paquetesDelProducto.length ? 'Solo a partir de ciertos paquetes (x2, x3…)' : 'Solo a partir de ciertos paquetes (cargá un paquete primero)'}
+                  </option>
+                  <option value="cantidad_min">A partir de una cantidad de unidades</option>
+                  <option value="monto_min">A partir de un monto comprado</option>
+                </select>
+
+                {form.condicion_tipo === 'oferta' && (
+                  <div className="mt-1.5 flex flex-col gap-1.5">
+                    {paquetesDelProducto.map(pack => {
+                      const marcado = form.condicion_oferta_ids.includes(Number(pack.id));
+                      return (
+                        <label
+                          key={pack.id}
+                          className={`flex items-center gap-2 w-full px-2 py-1.5 rounded-md border cursor-pointer transition-colors ${marcado ? 'border-[var(--vit-accent)] bg-[var(--vit-accent)]/10' : 'border-[var(--vit-border)] hover:border-[var(--vit-accent)]'}`}
+                        >
+                          <span className="shrink-0 w-8 h-8 rounded overflow-hidden flex items-center justify-center bg-[var(--vit-bg)] text-[var(--vit-muted-2)]">
+                            {pack.imagen
+                              ? <img src={getMediaUrl(pack.imagen)} alt="" className="w-full h-full object-cover" />
+                              : <Package size={14} />}
+                          </span>
+                          <span className="flex-1 min-w-0 flex flex-col leading-tight">
+                            <strong className="text-[11px] font-semibold text-[var(--vit-text)] truncate">{pack.nombre}</strong>
+                            <small className="text-[10px] text-[var(--vit-muted-2)]">
+                              {pack.unidades > 1 ? `${pack.unidades} unidades` : '1 unidad'}
+                              {pack.precio > 0 ? ` · ${formatPrecio(pack.precio)}` : ''}
+                            </small>
+                          </span>
+                          <input
+                            type="checkbox"
+                            className="shrink-0 accent-[var(--vit-accent)]"
+                            checked={marcado}
+                            onChange={e => setForm({
+                              ...form,
+                              condicion_oferta_ids: e.target.checked
+                                ? [...form.condicion_oferta_ids, Number(pack.id)]
+                                : form.condicion_oferta_ids.filter(id => Number(id) !== Number(pack.id)),
+                            })}
+                          />
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {['cantidad_min', 'monto_min'].includes(form.condicion_tipo) && (
+                  <div className="mt-1.5">
+                    {form.condicion_tipo === 'monto_min'
+                      ? <CurrencyInput value={form.condicion_valor} onChange={val => setForm({ ...form, condicion_valor: val })} className={CAMPO} />
+                      : <input
+                        type="number"
+                        min="1"
+                        className={CAMPO}
+                        placeholder="Ej: 2"
+                        value={form.condicion_valor}
+                        onChange={e => setForm({ ...form, condicion_valor: e.target.value })}
+                      />}
+                  </div>
+                )}
+
+                <p className="text-[10px] mt-1 leading-snug text-[var(--vit-muted-2)]">
+                  {form.condicion_tipo === 'siempre' && 'Se ofrece con cualquier presentación del producto.'}
+                  {form.condicion_tipo === 'oferta' && 'Son los paquetes de este producto: los que el cliente elige en la ficha. Podés marcar varios, y aparece si eligió cualquiera de ellos.'}
+                  {form.condicion_tipo === 'cantidad_min' && 'Cuenta las unidades, incluidas las que trae un paquete.'}
+                  {form.condicion_tipo === 'monto_min' && 'Cuenta lo que lleva de este producto, no el total del pedido.'}
                 </p>
               </div>
             </>
@@ -793,16 +914,21 @@ export default function ProductCheckoutOfertas({ producto, config, onChange, cat
             const productoExtra = extra ? (porId.get(Number(extra.producto_id)) || extra.producto || extra.Producto || null) : null;
             const imagenPublicable = of.imagen_url || imagenProducto(productoExtra);
             const precioNormalPublicable = Number(of.precio_normal ?? of.precio) || 0;
-            const tienePromoPublicable = of.precio_order_bump !== null && of.precio_order_bump !== undefined && Number(of.precio_order_bump) > 0;
+            // 0 es un precio de verdad: el regalo que se suma al pedido.
+            // "Sin promo, se cobra el normal" se expresa con NULL (ver
+            // Oferta.precio_order_bump). Antes el 0 contaba como campo vacío
+            // y un regalo no se podía publicar nunca.
+            const tienePromoPublicable = of.precio_order_bump !== null && of.precio_order_bump !== undefined && of.precio_order_bump !== '';
             const precioPromoPublicable = tienePromoPublicable ? Number(of.precio_order_bump) : precioNormalPublicable;
             const puedePublicarse = esPack || (
               Boolean(extra)
-              && precioPromoPublicable > 0
+              && precioPromoPublicable >= 0
+              && precioNormalPublicable > 0
               && (!tienePromoPublicable || precioNormalPublicable > precioPromoPublicable)
               && Boolean(imagenPublicable)
             );
             const bloqueoPublicacion = !puedePublicarse
-              ? 'Para activar esta oferta, agregá producto, imagen y un precio válido. Si usás precio promocional, debe ser menor al normal.'
+              ? 'Para activar esta oferta, agregá producto, imagen y un precio válido. Si usás precio promocional, debe ser menor al normal (0 = de regalo).'
               : '';
 
             return (

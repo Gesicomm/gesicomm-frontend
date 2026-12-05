@@ -520,6 +520,11 @@ export default function LandingCodigoPublica({ codigo: codigoInicio, titulo, dat
             .filter(it => Number(it.ofertaId) === Number(pedido?.oferta))
             .forEach(it => cartState.quitarDelCarrito(it.clave));
         }}
+        onQuitarItem={pedido => {
+          // El tacho de una línea del resumen del checkout. La clave es la
+          // misma que usa el carrito lateral, así que es el mismo borrado.
+          if (pedido?.item) cartState.quitarDelCarrito(pedido.item);
+        }}
         onCarrito={() => cartState.setCarritoAbierto(true)}
         onNavegar={navegar}
         onEvento={registrarEvento}

@@ -3,6 +3,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { ShoppingCart, X, Plus, Minus, Trash2, ImageOff, Layers, ArrowLeft, ArrowRight, Check, Loader, Sparkles, Zap, MapPin, Award, ShieldCheck, Banknote } from 'lucide-react';
 import { getMediaUrl } from '../../services/api';
 import { formatPrecio } from '../../lib/mensajeWhatsapp';
+import { esRegaloCheckout, ofertaCheckoutPublicable as ofertaPublicableCompartida } from './ofertasCheckout';
 import { buscarOpcionDelivery, descripcionDelivery, etiquetaDelivery, prepararOpcionesDelivery } from '../../lib/deliveryOptions';
 import { agruparOpciones, resolverVariante, seleccionDeVariante } from '../../lib/varianteOpciones';
 import useDeliveryCiudades from './useDeliveryCiudades';
@@ -35,14 +36,18 @@ function detalleOfertaCheckout(item, oferta) {
   };
 }
 
+// La REGLA de si una oferta se puede mostrar es una sola y vive en
+// ofertasCheckout.js: acá había una copia que calculaba el precio normal
+// distinto, así que el carrito y la ficha podían discrepar sobre la misma
+// oferta. Lo que sigue siendo propio de este componente es cómo se PINTA
+// (detalleOfertaCheckout de abajo, con título, ahorro y descripción).
 function ofertaCheckoutPublicable(item, oferta) {
-  if (!oferta || !['order_bump', 'upsell'].includes(oferta.estrategia)) return false;
-  const detalle = detalleOfertaCheckout(item, oferta);
-  return Boolean(
-    detalle.complementario
-    && detalle.precioFinal > 0
-    && (detalle.precioNormal <= 0 || detalle.precioFinal <= detalle.precioNormal)
-  );
+  return ofertaPublicableCompartida(oferta);
+}
+
+/** Precio a la vista: un bump de regalo dice GRATIS, no "0 Gs". */
+function textoPrecioOferta(detalle, oferta) {
+  return esRegaloCheckout(oferta) ? 'GRATIS' : formatPrecio(detalle.precioFinal);
 }
 
 function ofertaCheckoutVisible(item, oferta, permitirIncompletas = false) {
@@ -542,7 +547,7 @@ export default function CartDrawer({
               <span className="lp-bump-title">{detalle.titulo}</span>
               {detalle.descripcion && <span className="lp-bump-desc">{detalle.descripcion}</span>}
               <span className="lp-bump-price">
-                <strong>{completo ? formatPrecio(detalle.precioFinal) : 'Falta precio'}</strong>
+                <strong>{completo ? textoPrecioOferta(detalle, oferta) : 'Falta precio'}</strong>
                 {detalle.ahorro > 0 && <del>{formatPrecio(detalle.precioNormal)}</del>}
               </span>
             </span>
@@ -1092,10 +1097,10 @@ export default function CartDrawer({
                             Antes <del>{formatPrecio(detalle.precioNormal)}</del>
                           </span>
                         )}
-                        {detalle.precioFinal > 0 ? (
+                        {upsellCompleto ? (
                           <span className="lp-upsell-now">
-                            {detalle.ahorro > 0 ? 'Hoy: ' : 'Precio: '}
-                            <strong>{formatPrecio(detalle.precioFinal)}</strong>
+                            {esRegaloCheckout(oferta) ? 'Te lo regalamos: ' : (detalle.ahorro > 0 ? 'Hoy: ' : 'Precio: ')}
+                            <strong>{textoPrecioOferta(detalle, oferta)}</strong>
                           </span>
                         ) : (
                           <span className="lp-upsell-now lp-upsell-now--pending">Definí el precio de la oferta</span>
@@ -1115,7 +1120,11 @@ export default function CartDrawer({
                         onClick={() => aceptarUpsell(item, oferta, componenteVarianteDe(oferta))}
                         disabled={enviando || !upsellCompleto}
                       >
-                        {upsellCompleto ? <><Plus size={18} /> Sí, agregar por {formatPrecio(detalle.precioFinal)}</> : 'Completá producto y precio'}
+                        {upsellCompleto
+                          ? (esRegaloCheckout(oferta)
+                            ? <><Plus size={18} /> Sí, sumarlo gratis</>
+                            : <><Plus size={18} /> Sí, agregar por {formatPrecio(detalle.precioFinal)}</>)
+                          : 'Completá producto y precio'}
                       </button>
                       <p className="lp-upsell-microcopy"><Check size={14} /> Se agregará con un solo clic, sin volver a completar tus datos.</p>
                     </div>

@@ -3171,6 +3171,48 @@ main[data-gesicomm-base="catalogo"] .brand-badge {
   padding: 7px 10px !important;
   font-size: .72rem !important;
 }
+
+/* Botón de quitar de cada línea del resumen del pedido. El runtime lo
+   inyecta en todas las tiendas (ver prepararFilaDelPedido en
+   runtimeGesicomm.js), así que el estilo no puede depender del HTML que
+   generó la IA de cada una: va posicionado sobre la fila y le reserva su
+   lugar con un padding, en vez de sumar una columna que descuadraría una
+   fila en grid. */
+[data-gesicomm-item-clave] {
+  position: relative !important;
+  padding-right: 30px !important;
+}
+[data-gesicomm-item-clave] .gc-quitar-item {
+  position: absolute !important;
+  top: 50% !important;
+  right: 2px !important;
+  transform: translateY(-50%) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 26px !important;
+  height: 26px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  /* currentColor del tacho: el gris del texto suave de cada tienda. */
+  color: var(--gc-texto-suave, #6b7280) !important;
+  opacity: .6;
+  cursor: pointer !important;
+  transition: opacity .15s ease, background-color .15s ease, color .15s ease;
+}
+[data-gesicomm-item-clave] .gc-quitar-item:hover,
+[data-gesicomm-item-clave] .gc-quitar-item:focus-visible {
+  opacity: 1;
+  color: #d92d20 !important;
+  background: rgba(217, 45, 32, .1) !important;
+}
+/* En el teléfono el hover no existe: el tacho se ve siempre. */
+@media (hover: none) {
+  [data-gesicomm-item-clave] .gc-quitar-item { opacity: .85; }
+}
 `;
 
 /**

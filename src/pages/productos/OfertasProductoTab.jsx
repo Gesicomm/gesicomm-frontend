@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Edit, Trash2, Tag, Layers, AlertTriangle, BarChart2, Activity, X, Check, ShoppingCart, Sparkles } from 'lucide-react';
+import { Plus, Edit, Trash2, Tag, Layers, AlertTriangle, BarChart2, Activity, X, Check, ShoppingCart, Sparkles, Package } from 'lucide-react';
 import { ofertaService } from '../../services/ofertaService';
 import OfertaImagenPicker, { subirImagenPendiente } from '../../components/OfertaImagenPicker';
 import { productService } from '../../services/productService';
@@ -35,6 +35,22 @@ const ESTRATEGIAS = [
 // y upsell pueden tener precio con descuento. Acá estaba solo order_bump, así
 // que a un upsell no había forma de ponerle el precio de oferta.
 const ESTRATEGIAS_CHECKOUT = ['order_bump', 'upsell'];
+
+/**
+ * Si esta venta cruzada puede llegar a mostrarse. Es la misma regla que
+ * aplica la tienda publicada (ofertasCheckout.js#ofertaCheckoutPublicable):
+ * sin un producto que sumar aparte del ancla, o sin precio, la tarjeta no
+ * tiene qué mostrar y el frontend la descarta. Acá se adelanta el aviso.
+ */
+function puedePublicarse(oferta, productoAnclaId) {
+  const extra = (oferta?.componentes || []).some(c => Number(c.producto_id) !== Number(productoAnclaId));
+  // El bump puede ser de regalo (0); lo que no se puede publicar es una
+  // oferta sin ningún precio de referencia que mostrar.
+  const bump = oferta?.precio_order_bump;
+  const esRegalo = bump !== null && bump !== undefined && Number(bump) === 0;
+  const precio = Number(oferta?.precio_normal ?? oferta?.precio ?? 0) || 0;
+  return extra && (esRegalo ? precio > 0 : (Number(bump ?? precio) || 0) > 0);
+}
 
 // Tipos visibles para el comercio. Internamente paquete y combo comparten
 // estrategia "normal", pero en UX son decisiones distintas.
@@ -121,6 +137,11 @@ function emptyForm(productoId) {
     fecha_fin: '',
     descripcion: '',
     activo: true,
+    // Cuándo se ofrece la venta cruzada (ver Oferta.condicion_tipo).
+    // 'siempre' es lo que hacían todas hasta ahora.
+    condicion_tipo: 'siempre',
+    condicion_oferta_ids: [],
+    condicion_valor: '',
     componentes: [{ producto_id: productoId, cantidad: 2, descuento_porcentaje: 0, variante_id: null, permite_elegir_variante: false }],
   };
 }
@@ -158,12 +179,14 @@ function OfertaPreviewMedia({ imagenSrc, alt, fallbackIcon = null }) {
   );
 }
 
-function VistaPreviaOferta({ tipo, titulo, descripcion, imagenSrc, precioNormal, precioFinal, unidades, productoNombre, productoExtraNombre, ahorro }) {
+function VistaPreviaOferta({ tipo, titulo, descripcion, imagenSrc, precioNormal, precioFinal, unidades, productoNombre, productoExtraNombre, ahorro, esRegalo = false }) {
   const normal = Number(precioNormal) || 0;
   const final = Number(precioFinal) || 0;
-  const hayPromo = final > 0 && normal > final;
-  const descuento = hayPromo ? Math.round((1 - final / normal) * 100) : 0;
-  const precioMostrado = final > 0 ? formatMoney(final) : 'Definí el precio';
+  // Un regalo es 0 a propósito y se anuncia como tal. Sin regalo, un 0
+  // sigue queriendo decir "todavía no pusiste precio".
+  const hayPromo = (esRegalo || final > 0) && normal > final;
+  const descuento = hayPromo && normal > 0 ? Math.round((1 - final / normal) * 100) : 0;
+  const precioMostrado = esRegalo ? 'GRATIS' : (final > 0 ? formatMoney(final) : 'Definí el precio');
   const tituloSeguro = titulo?.trim() || (tipo === 'pack'
     ? `Pack x${unidades} de ${productoNombre || 'este producto'}`
     : tipo === 'upsell'
@@ -385,6 +408,9 @@ export default function OfertasProductoTab({
       fecha_fin: oferta.fecha_fin ? String(oferta.fecha_fin).slice(0, 10) : '',
       descripcion: oferta.descripcion || '',
       activo: oferta.activo,
+      condicion_tipo: oferta.condicion_tipo || 'siempre',
+      condicion_oferta_ids: (oferta.condicion_oferta_ids || []).map(Number),
+      condicion_valor: oferta.condicion_valor ?? '',
       componentes: (oferta.componentes || []).map(c => ({
         producto_id: c.producto_id,
         cantidad: c.cantidad,
@@ -482,6 +508,13 @@ export default function OfertasProductoTab({
         fecha_fin: form.fecha_fin || null,
         descripcion: form.descripcion.trim() || null,
         activo: form.activo,
+        // Solo las ofertas de checkout tienen condición: un paquete se elige
+        // en la ficha, no se "dispara" con nada.
+        condicion_tipo: ESTRATEGIAS_CHECKOUT.includes(form.estrategia) ? form.condicion_tipo : 'siempre',
+        condicion_oferta_ids: ESTRATEGIAS_CHECKOUT.includes(form.estrategia) && form.condicion_tipo === 'oferta'
+          ? form.condicion_oferta_ids.map(Number) : [],
+        condicion_valor: ESTRATEGIAS_CHECKOUT.includes(form.estrategia) && ['cantidad_min', 'monto_min'].includes(form.condicion_tipo)
+          ? Number(form.condicion_valor) || 0 : null,
         componentes: form.componentes
           .filter(c => c.producto_id)
           .map(c => ({
@@ -494,8 +527,16 @@ export default function OfertasProductoTab({
       };
       if (!payload.nombre) throw new Error('El nombre de la oferta es obligatorio.');
       if (!(payload.precio_normal > 0)) throw new Error('El precio de la oferta tiene que ser mayor a 0.');
-      if (payload.precio_order_bump !== null && (!(payload.precio_order_bump > 0) || payload.precio_order_bump >= payload.precio_normal)) {
-        throw new Error('El precio promocional debe ser mayor a 0 y menor al precio normal.');
+      // 0 es un precio válido acá: es el regalo que se suma al pedido.
+      // "Sin promo" se expresa dejándolo vacío (null), no con un 0.
+      if (payload.precio_order_bump !== null && (payload.precio_order_bump < 0 || payload.precio_order_bump >= payload.precio_normal)) {
+        throw new Error('El precio con la oferta debe ser menor al precio normal (0 = de regalo).');
+      }
+      if (payload.condicion_tipo === 'oferta' && !payload.condicion_oferta_ids.length) {
+        throw new Error('Elegí al menos un paquete (x2, x3…) a partir del cual se ofrece.');
+      }
+      if (['cantidad_min', 'monto_min'].includes(payload.condicion_tipo) && !(payload.condicion_valor > 0)) {
+        throw new Error('Indicá a partir de qué cantidad o monto se ofrece.');
       }
       if (!payload.componentes.length) throw new Error('Elegí al menos un producto para la oferta.');
       if (form.componentes.some(c => c.producto_id && !(Number(c.cantidad) >= 1))) throw new Error('La cantidad debe ser al menos 1.');
@@ -646,6 +687,25 @@ export default function OfertasProductoTab({
   // buscador para esas dos estrategias, en vez de dejar que se pueda
   // elegir y que el backend lo rechace recién al guardar.
   const esBumpOUpsell = form.estrategia === 'order_bump' || form.estrategia === 'upsell';
+  /**
+   * Los paquetes de ESTE producto, que son los que pueden disparar una venta
+   * cruzada condicionada ("el regalo va a partir del pack x2"). Se excluye la
+   * oferta que se está editando: una oferta no se dispara a sí misma.
+   */
+  const paquetesDelProducto = useMemo(() => (
+    (ofertas || [])
+      .filter(o => o.estrategia === 'normal'
+        && o.id !== editando?.id
+        && Number(o.producto_ancla_id ?? productoId) === Number(productoId))
+      .map(o => ({
+        id: o.id,
+        nombre: o.nombre,
+        imagen_url: o.imagen_url || null,
+        precio: Number(o.precio_normal ?? o.precio) || 0,
+        unidades: (o.componentes || []).reduce((suma, c) => suma + (Number(c.cantidad) || 0), 0),
+      }))
+  ), [ofertas, editando, productoId]);
+
   const catalogoPicker = useMemo(() => ({
     productos: productosDisponibles
       .filter(p => !esBumpOUpsell || Number(p.id) !== Number(productoId))
@@ -760,7 +820,11 @@ export default function OfertasProductoTab({
   const precioNormalPreview = tipoPreviewOferta === 'pack'
     ? productoBase.precio * unidadesPack
     : Number(form.precio) || Number(productoExtraPreview?.precio) || 0;
-  const precioFinalPreview = esBumpOUpsell && Number(form.precio_order_bump) > 0
+  // Vacío = se cobra el normal; 0 = de regalo. Por eso se mira el campo en
+  // crudo y no `Number(...) > 0`, que confunde las dos cosas.
+  const tienePrecioBump = esBumpOUpsell && form.precio_order_bump !== '' && form.precio_order_bump !== null && form.precio_order_bump !== undefined;
+  const esRegaloPreview = tienePrecioBump && Number(form.precio_order_bump) === 0;
+  const precioFinalPreview = tienePrecioBump
     ? Number(form.precio_order_bump)
     : Number(form.precio) || 0;
   const ahorroPreview = tipoPreviewOferta === 'pack'
@@ -888,6 +952,21 @@ export default function OfertasProductoTab({
                   return `${c.cantidad}× ${nombreProducto(c.producto_id)}${detalleVariante}`;
                 }).join(' + ')}
               </div>
+
+              {/* Dónde se va a ver. Una venta cruzada se publica sola en las
+                  tiendas del comercio (ver oferta.service#publicarEnLandings),
+                  pero se cae en silencio si le falta el producto que suma o el
+                  precio: antes no había ninguna señal de eso acá y la oferta
+                  parecía bien cargada mientras no aparecía en ningún lado. */}
+              {ESTRATEGIAS_CHECKOUT.includes(oferta.estrategia) && (
+                <div className={`oferta-publicacion ${puedePublicarse(oferta, productoId) ? '' : 'oferta-publicacion--falta'}`}>
+                  {puedePublicarse(oferta, productoId)
+                    ? (oferta.activo
+                      ? `Se muestra en la ficha, en el carrito y en el checkout de tus tiendas. Para apagarla en una tienda puntual: Configurar venta → Ventas cruzadas.`
+                      : 'Inactiva: no se muestra en ninguna tienda hasta que la actives.')
+                    : 'No se puede mostrar todavía: agregá el producto que se suma y su precio normal.'}
+                </div>
+              )}
 
               <div className="combo-list-card-metrics">
                 {/* Mismas palabras en paquetes, bumps y upsells: "Precio normal"
@@ -1250,6 +1329,83 @@ export default function OfertasProductoTab({
                   )}
                 </div>
               )}
+              {ESTRATEGIAS_CHECKOUT.includes(form.estrategia) && (
+                <div className="form-group full">
+                  <label>Cuándo ofrecerla <span className="hint">(a partir de qué compra)</span></label>
+                  <select
+                    value={form.condicion_tipo}
+                    onChange={e => setForm(f => ({ ...f, condicion_tipo: e.target.value }))}
+                  >
+                    <option value="siempre">Siempre que esté este producto</option>
+                    <option value="oferta" disabled={!paquetesDelProducto.length}>
+                      {paquetesDelProducto.length ? 'Solo a partir de ciertos paquetes (x2, x3…)' : 'Solo a partir de ciertos paquetes (cargá uno en la pestaña Paquetes)'}
+                    </option>
+                    <option value="cantidad_min">A partir de una cantidad de unidades</option>
+                    <option value="monto_min">A partir de un monto comprado</option>
+                  </select>
+
+                  {form.condicion_tipo === 'oferta' && (
+                    <div className="oferta-condicion-packs">
+                      {paquetesDelProducto.map(pack => {
+                        const marcado = form.condicion_oferta_ids.includes(Number(pack.id));
+                        // Un paquete es el mismo producto en más cantidad, así
+                        // que sin foto propia se muestra la del producto.
+                        const foto = pack.imagen_url ? getMediaUrl(pack.imagen_url) : (productoBase.imagen ? getMediaUrl(productoBase.imagen) : null);
+                        return (
+                          <label key={pack.id} className={`oferta-condicion-pack ${marcado ? 'is-marcado' : ''}`}>
+                            {/* La casilla real queda oculta pero sigue siendo
+                                la que recibe el foco y el click del label; lo
+                                que se ve es el tilde dibujado abajo. */}
+                            <input
+                              type="checkbox"
+                              className="oferta-condicion-pack-input"
+                              checked={marcado}
+                              onChange={e => setForm(f => ({
+                                ...f,
+                                condicion_oferta_ids: e.target.checked
+                                  ? [...f.condicion_oferta_ids, Number(pack.id)]
+                                  : f.condicion_oferta_ids.filter(id => Number(id) !== Number(pack.id)),
+                              }))}
+                            />
+                            <span className="oferta-condicion-pack-foto">
+                              {foto ? <img src={foto} alt="" /> : <Package size={30} />}
+                            </span>
+                            <span className="oferta-condicion-pack-texto">
+                              <strong>{pack.nombre}</strong>
+                              <small>
+                                {pack.unidades > 1 ? `${pack.unidades} unidades` : '1 unidad'}
+                                {pack.precio > 0 ? ` · ${formatMoney(pack.precio)}` : ''}
+                              </small>
+                            </span>
+                            <span className="oferta-condicion-pack-check" aria-hidden="true">
+                              <Check size={13} strokeWidth={3} />
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {['cantidad_min', 'monto_min'].includes(form.condicion_tipo) && (
+                    form.condicion_tipo === 'monto_min'
+                      ? <CurrencyInput value={form.condicion_valor} onChange={val => setForm(f => ({ ...f, condicion_valor: val }))} />
+                      : <input
+                        type="number"
+                        min="1"
+                        value={form.condicion_valor}
+                        placeholder="Ej: 2"
+                        onChange={e => setForm(f => ({ ...f, condicion_valor: e.target.value }))}
+                      />
+                  )}
+
+                  <p className="field-hint">
+                    {form.condicion_tipo === 'siempre' && 'Se ofrece con cualquier presentación del producto.'}
+                    {form.condicion_tipo === 'oferta' && 'Son los paquetes de este producto: los que el cliente elige en la ficha. Podés marcar varios, y aparece si eligió cualquiera de ellos.'}
+                    {form.condicion_tipo === 'cantidad_min' && 'Cuenta las unidades del producto, incluidas las que trae un paquete.'}
+                    {form.condicion_tipo === 'monto_min' && 'Cuenta lo que lleva de este producto, no el total del pedido.'}
+                  </p>
+                </div>
+              )}
               {usuarioActual?.rol === 'administrador' && (
                 <div className="form-group">
                   <label>Precio mínimo <span className="hint">(Límite de rentabilidad)</span></label>
@@ -1311,6 +1467,7 @@ export default function OfertasProductoTab({
                   productoNombre={productoBase.nombre}
                   productoExtraNombre={productoExtraPreview?.nombre}
                   ahorro={ahorroPreview}
+                  esRegalo={esRegaloPreview}
                 />
               </div>
               </div>

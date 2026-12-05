@@ -24,7 +24,7 @@ import { conMarcaTienda } from './marcaTiendaCodigo';
  * (contacto/footer, order bump de la landing — ver seccionesSistemaCodigo.js
  * y el order bump del runtime); `onTema` recibe los colores reales del carrito.
  */
-export default function CodigoPreview({ codigo, titulo, datos, extras = null, typography = null, previewDevice = null, onError, onCheckout, onConfirmarCheckout, onMetodoPago, onQuitarOferta, onNavegar, onEvento, onCatalogo, onValidarCupon, onTema, onCarrito, onBloque, onBloqueActivo, preservarScroll = false, edicionCombo = null, resaltar, className = '', style }) {
+export default function CodigoPreview({ codigo, titulo, datos, extras = null, typography = null, previewDevice = null, onError, onCheckout, onConfirmarCheckout, onMetodoPago, onQuitarOferta, onQuitarItem, onNavegar, onEvento, onCatalogo, onValidarCupon, onTema, onCarrito, onBloque, onBloqueActivo, preservarScroll = false, edicionCombo = null, resaltar, className = '', style }) {
   const ref = useRef(null);
   const scrollGuardado = useRef(0);
   const preservarScrollRef = useRef(preservarScroll);
@@ -73,7 +73,7 @@ export default function CodigoPreview({ codigo, titulo, datos, extras = null, ty
   // Refs para los handlers: se registran una sola vez y siempre llaman a
   // la versión más nueva, sin re-suscribir el listener en cada render.
   const handlers = useRef({});
-  handlers.current = { onError, onCheckout, onConfirmarCheckout, onMetodoPago, onQuitarOferta, onNavegar, onEvento, onCatalogo, onValidarCupon, onTema, onCarrito, onBloque, onBloqueActivo };
+  handlers.current = { onError, onCheckout, onConfirmarCheckout, onMetodoPago, onQuitarOferta, onQuitarItem, onNavegar, onEvento, onCatalogo, onValidarCupon, onTema, onCarrito, onBloque, onBloqueActivo };
 
   useEffect(() => {
     function alMensaje(e) {
@@ -96,6 +96,7 @@ export default function CodigoPreview({ codigo, titulo, datos, extras = null, ty
       if (tipo === 'gesicomm:confirmar-checkout') h.onConfirmarCheckout?.(e.data);
       if (tipo === 'gesicomm:metodo-pago') h.onMetodoPago?.(e.data.metodo);
       if (tipo === 'gesicomm:quitar-oferta') h.onQuitarOferta?.(e.data);
+      if (tipo === 'gesicomm:quitar-item') h.onQuitarItem?.(e.data);
       if (tipo === 'gesicomm:carrito') h.onCarrito?.(e.data);
       if (tipo === 'gesicomm:navegar') h.onNavegar?.(e.data);
       if (tipo === 'gesicomm:evento') h.onEvento?.(e.data);

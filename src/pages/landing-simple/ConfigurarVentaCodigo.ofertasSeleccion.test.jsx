@@ -42,18 +42,27 @@ describe('Selección de ofertas sin salir de la sección', () => {
     const checkbox = await screen.findByRole('checkbox', { name: /Mostrar .*Oferta de prueba en esta landing/ });
     const vista = () => JSON.parse(screen.getAllByTestId('preview')[0].textContent).vista;
     const vistaInicial = vista();
-    expect(checkbox).not.toBeChecked();
+    // Un paquete arranca apagado porque la landing lo apagó a mano
+    // (paquetes[55].activo=false). Una venta cruzada arranca encendida: se
+    // decide por exclusión y esta landing no la tiene en `ocultas`, así que
+    // la tienda ya la muestra y la casilla tiene que decir lo mismo.
+    const esPaquete = estrategia === 'normal';
+    expect(checkbox.checked).toBe(!esPaquete);
 
-    for (const activo of [true, false]) {
+    for (const activo of esPaquete ? [true, false] : [false, true]) {
       fireEvent.click(checkbox);
       expect(checkbox.checked).toBe(activo);
       expect(tab).toHaveAttribute('aria-selected', 'true');
       expect(vista()).toBe(vistaInicial);
       fireEvent.click(screen.getByRole('button', { name: 'Guardar', exact: true }));
-      await waitFor(() => expect(guardar).toHaveBeenCalledTimes(activo ? 1 : 2));
+      await waitFor(() => expect(guardar).toHaveBeenCalledTimes(activo === (esPaquete ? true : false) ? 1 : 2));
       const venta = guardar.mock.calls.at(-1)[0].venta;
-      if (estrategia === 'normal') expect(venta.paquetes[55].activo).toBe(activo);
-      else expect(venta.cross_sell.ofertas.includes(55)).toBe(activo);
+      if (esPaquete) expect(venta.paquetes[55].activo).toBe(activo);
+      else {
+        // Lo que manda es `ocultas`; `ofertas` queda en espejo.
+        expect(venta.cross_sell.ocultas.includes(55)).toBe(!activo);
+        expect(venta.cross_sell.ofertas.includes(55)).toBe(activo);
+      }
     }
   });
 });

@@ -37,8 +37,19 @@ describe('order bump y upsell sin imagen', () => {
     expect(ofertaCheckoutPublicable({ ...bump, id: 84, estrategia: 'upsell' })).toBe(true);
   });
 
-  it('siguen fuera si falta el producto o el precio', () => {
+  it('siguen fuera si falta el producto o cualquier precio', () => {
     expect(ofertaCheckoutPublicable({ ...bump, producto_complementario: null })).toBe(false);
-    expect(ofertaCheckoutPublicable({ ...bump, precio_order_bump: 0, precio_efectivo: 0, precio_normal: 0 })).toBe(false);
+    // Sin NINGÚN precio (ni el de la oferta ni el del producto que suma) no
+    // hay nada que mostrar en la tarjeta.
+    expect(ofertaCheckoutPublicable({
+      ...bump, precio_order_bump: 0, precio_efectivo: 0, precio_normal: 0,
+      producto_complementario: { nombre: 'Alfombrilla XL', imagen: null, precio: 0, precio_efectivo: 0 },
+    })).toBe(false);
+  });
+
+  it('a 0 con el producto valorizado es un regalo, y se publica', () => {
+    // Antes el 0 se descartaba como campo vacío y el comercio tenía que
+    // cargar 1 Gs para que el regalo apareciera.
+    expect(ofertaCheckoutPublicable({ ...bump, precio_order_bump: 0, precio_efectivo: 0 })).toBe(true);
   });
 });

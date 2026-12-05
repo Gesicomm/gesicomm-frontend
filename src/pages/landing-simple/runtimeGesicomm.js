@@ -47,6 +47,8 @@
  *   data-gesicomm-bump             casilla de un order bump: marcada, la oferta se
  *                                  suma cuando se toca "Comprar" del producto
  *   listas de ofertas: "ofertas" (todas), "ofertas_bump", "ofertas_upsell", "ofertas_pack"
+ *   data-gesicomm-quitar           (dentro de una fila de "checkout_items") saca esa línea
+ *                                  del pedido; el runtime lo agrega solo si la plantilla no lo trae
  *   checkout: "checkout_items" (el pedido), "checkout_bumps" (order bumps de lo que ya está
  *     en el pedido, con la misma tarjeta/casilla data-gesicomm-bump de la ficha: marcarla suma
  *     la oferta al pedido y desmarcarla la quita) y "checkout_recomendados" (otros productos de
@@ -138,6 +140,10 @@ export function runtimeGesicomm(plantillas) {
   var cuponValidando = false;
 
   var MARCAS_DIACRITICAS = null;
+  // Tacho del botón "quitar" del resumen del pedido. Va como SVG y no como
+  // texto ("×", "🗑") porque cada tienda trae su propia tipografía y el
+  // carácter salía de distinto tamaño en cada una.
+  var ICONO_QUITAR_ITEM = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
   try { MARCAS_DIACRITICAS = new RegExp('\\p{M}', 'gu'); } catch (e) { /* navegador viejo: sin quitar tildes */ }
   function normalizar(texto) {
     var t = String(texto || '').toLowerCase();
@@ -214,6 +220,19 @@ export function runtimeGesicomm(plantillas) {
     if (!(porcentaje > 0) || !isFinite(porcentaje)) return '0';
     var decimales = Math.min(15, Math.max(2, 1 - Math.floor(Math.log(porcentaje) / Math.LN10)));
     return Number(porcentaje.toFixed(decimales)).toLocaleString('es-PY', { maximumFractionDigits: decimales });
+  }
+
+  /**
+   * Si este elemento de una lista es una venta cruzada que se suma de
+   * regalo: 0 es un precio real acá (ver Oferta.precio_order_bump), a
+   * diferencia del 0 "campo vacío" que formatoPrecio deja en blanco.
+   */
+  function esRegaloRuntime(item) {
+    return !!item
+      && (item.estrategia === 'order_bump' || item.estrategia === 'upsell')
+      && item.precio_efectivo !== undefined
+      && item.precio_efectivo !== null
+      && Number(item.precio_efectivo) === 0;
   }
 
   function formatoPrecio(valor) {
@@ -669,6 +688,82 @@ export function runtimeGesicomm(plantillas) {
     return p;
   }
 
+  /**
+   * Si un order bump con condición corresponde a lo que la persona tiene
+   * elegido AHORA en la ficha (ver Oferta.condicion_tipo en el backend).
+   * El "carrito" acá es lo que está por comprar: el paquete marcado y la
+   * cantidad del input. Sin condición se ofrece siempre, que es como se
+   * comportaron todas las ofertas hasta ahora.
+   */
+  function bumpHabilitado(oferta) {
+    var cond = oferta && oferta.condicion;
+    if (!cond || !cond.tipo || cond.tipo === 'siempre') return true;
+    var paquete = paqueteActual();
+    if (cond.tipo === 'oferta') {
+      if (!paquete) return false;
+      var ids = cond.oferta_ids || [];
+      for (var i = 0; i < ids.length; i++) if (Number(ids[i]) === Number(paquete.id)) return true;
+      return false;
+    }
+    var umbral = Number(cond.valor) || 0;
+    if (umbral < 1) return true;
+    var input = document.querySelector('[data-gesicomm-cantidad-input]');
+    var n = input && !hayPaquetes() ? parseInt(input.value, 10) : 1;
+    n = n > 0 ? Math.min(n, 99) : 1;
+    if (cond.tipo === 'cantidad_min') {
+      return (paquete ? (Number(paquete.unidades) || 1) : 1) * n >= umbral;
+    }
+    if (cond.tipo === 'monto_min') {
+      var precio = paquete
+        ? (Number(paquete.precio_efectivo) || 0)
+        : (Number(precioDe(productoActual, varianteElegida)) || 0) * n;
+      return precio >= umbral;
+    }
+    // Condición que este runtime no sabe leer: no esconder la oferta.
+    return true;
+  }
+
+  /**
+   * Cada línea del resumen del pedido lleva su botón de quitar. El resumen
+   * del checkout era de solo lectura: para sacar algo había que volver al
+   * carrito, y quien se arrepentía en el último paso abandonaba la compra.
+   *
+   * El botón se inyecta si la plantilla no lo trae, que es el caso de TODAS
+   * las tiendas ya publicadas: su HTML se generó antes de que esto
+   * existiera y nadie lo va a reescribir a mano.
+   */
+  function prepararFilaDelPedido(fila, elemento) {
+    fila.setAttribute('data-gesicomm-item-clave', elemento.id === null || elemento.id === undefined ? '' : String(elemento.id));
+    var boton = fila.querySelector('[data-gesicomm-quitar]');
+    if (!boton) {
+      boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'gc-quitar-item';
+      boton.setAttribute('data-gesicomm-quitar', '');
+      boton.innerHTML = ICONO_QUITAR_ITEM;
+      fila.appendChild(boton);
+    }
+    var rotulo = elemento.nombre ? ('Quitar ' + elemento.nombre + ' del pedido') : 'Quitar del pedido';
+    boton.setAttribute('aria-label', rotulo);
+    boton.setAttribute('title', rotulo);
+  }
+
+  /**
+   * Repinta los bumps y limpia lo marcado que dejó de ofrecerse: si no, un
+   * regalo "a partir del pack x2" seguía sumando al total después de
+   * cambiar a x1, y el pedido salía con algo que ya no estaba a la vista.
+   */
+  function refrescarBumpsCondicionados() {
+    if (!productoActual) return;
+    var cambio = false;
+    (productoActual.ofertas || []).forEach(function (o) {
+      if (bumpsElegidos[o.id] && !bumpHabilitado(o)) { delete bumpsElegidos[o.id]; cambio = true; }
+    });
+    var listas = document.querySelectorAll('[data-gesicomm-lista="ofertas_bump"]');
+    for (var i = 0; i < listas.length; i++) renderizarLista(listas[i]);
+    return cambio;
+  }
+
   // El precio grande de la ficha tiene que seguir al paquete elegido. Antes
   // solo se actualizaba el total del botón, así que la página mostraba
   // "Gs 169.000" arriba y "Comprar ahora · Gs 250.000" abajo: el cliente lo
@@ -849,7 +944,14 @@ export function runtimeGesicomm(plantillas) {
       case 'preguntas_kicker': valor = item.preguntas_kicker || 'Resolvemos tus dudas'; break;
       case 'preguntas_titulo': valor = item.preguntas_titulo || 'Preguntas frecuentes'; break;
       case 'preguntas_subtitulo': valor = item.preguntas_subtitulo || ''; break;
-      case 'precio': valor = formatoPrecio(item.precio_efectivo !== undefined ? item.precio_efectivo : precioDe(item, variante)); break;
+      case 'precio':
+        // Una venta cruzada de regalo vale 0 y formatoPrecio devuelve '' para
+        // el 0 (ahí significa "sin precio cargado"). En la tarjeta del bump
+        // eso dejaba el precio en blanco en vez de anunciar el regalo.
+        valor = esRegaloRuntime(item)
+          ? 'GRATIS'
+          : formatoPrecio(item.precio_efectivo !== undefined ? item.precio_efectivo : precioDe(item, variante));
+        break;
       case 'precio_unitario': valor = formatoPrecio(item.precio_unitario); break;
       case 'subtotal': valor = formatoPrecio(item.subtotal); break;
       case 'precio_antes': valor = formatoPrecio(item.precio_antes || item.precio_normal); break;
@@ -2637,7 +2739,11 @@ export function runtimeGesicomm(plantillas) {
       case 'ofertas_bump':
       case 'ofertas_pack':
         var estrategia = { ofertas_bump: 'order_bump', ofertas_pack: 'normal' }[nombre];
-        base = (productoActual ? (productoActual.ofertas || []) : []).filter(function (o) { return o.estrategia === estrategia; });
+        base = (productoActual ? (productoActual.ofertas || []) : []).filter(function (o) {
+          if (o.estrategia !== estrategia) return false;
+          // Un bump puede estar condicionado al paquete/cantidad elegidos.
+          return nombre !== 'ofertas_bump' || bumpHabilitado(o);
+        });
         break;
       case 'variantes': base = productoActual ? (productoActual.variantes || []) : []; break;
       // (solo ficha) contenido del producto cargado en Productos → Vista del producto.
@@ -2799,6 +2905,7 @@ export function runtimeGesicomm(plantillas) {
             if (casillaCheckout) casillaCheckout.checked = !!elemento.en_pedido;
             h.classList.toggle('is-checked', !!elemento.en_pedido);
           }
+          if (nombre === 'checkout_items') prepararFilaDelPedido(h, elemento);
           if (nombre === 'categorias') prepararTarjetaColeccion(h, elemento);
           if (nombre === 'botones_pago_producto') {
             h.setAttribute('data-gesicomm-accion-pago', elemento.tipo || 'checkout');
@@ -4346,7 +4453,10 @@ export function runtimeGesicomm(plantillas) {
   });
 
   document.addEventListener('input', function (e) {
-    if (e.target && e.target.matches && e.target.matches('[data-gesicomm-cantidad-input]')) pintarTotal();
+    if (e.target && e.target.matches && e.target.matches('[data-gesicomm-cantidad-input]')) {
+      refrescarBumpsCondicionados();
+      pintarTotal();
+    }
     var pcBuscador = e.target && e.target.closest ? e.target.closest('[data-gesicomm-pc-buscar]') : null;
     if (pcBuscador) {
       pcBusqueda = normalizar(String(pcBuscador.value || '').slice(0, 80));
@@ -4658,6 +4768,19 @@ export function runtimeGesicomm(plantillas) {
       return;
     }
 
+    // Quitar una línea del resumen del pedido. Va antes que
+    // data-gesicomm-carrito: el botón vive dentro de la fila, y si esa fila
+    // fuera clickeable el carrito se abriría en vez de borrar.
+    if ((el = t.closest('[data-gesicomm-quitar]'))) {
+      e.preventDefault();
+      e.stopPropagation();
+      var fila = el.closest('[data-gesicomm-item-clave]');
+      var clave = fila ? fila.getAttribute('data-gesicomm-item-clave') : '';
+      if (!clave) return;
+      enviar({ tipo: 'gesicomm:quitar-item', item: clave });
+      return;
+    }
+
     if ((el = t.closest('[data-gesicomm-carrito]'))) {
       e.preventDefault();
       enviar({ tipo: 'gesicomm:carrito' });
@@ -4940,6 +5063,8 @@ export function runtimeGesicomm(plantillas) {
       paqueteElegido = el.getAttribute('data-gesicomm-paquete');
       var listaPaq = document.querySelectorAll('[data-gesicomm-lista="paquetes"]');
       for (var lp = 0; lp < listaPaq.length; lp++) renderizarLista(listaPaq[lp]);
+      // El paquete elegido puede habilitar o apagar un bump condicionado.
+      refrescarBumpsCondicionados();
       pintarTotal();
       var elegidoPaq = paqueteActual();
       // Para medir qué paquete se elige y cuál termina en compra.
