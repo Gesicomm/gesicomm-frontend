@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { ShoppingCart, Megaphone, MonitorSmartphone, ArrowRight, ShieldCheck, LockKeyhole } from 'lucide-react';
 import useSesion from '../../hooks/useSesion';
 import useRutasPlan from '../../hooks/useRutasPlan';
@@ -24,6 +24,11 @@ export default function SeleccionModulo() {
   const usuario = sesion.usuario;
   if (sesion.estado === 'verificando' || acceso.estado === 'cargando') return <PantallaVerificandoSesion onReintentar={acceso.reintentar} />;
   if (sesion.estado === 'error' || acceso.estado === 'error') return <PantallaErrorConexion onReintentar={acceso.reintentar} />;
+  // Sin ningún espacio habilitado no hay nada que elegir: se le pide el pago
+  // por Hotmart (/planes abre el checkout con su correo).
+  if (usuario?.rol !== 'administrador' && !acceso.rutas.fisico && !acceso.rutas.personal) {
+    return <Navigate to="/planes" replace />;
+  }
   const seleccionar = (ruta, id) => {
     if (!acceso.rutas[ruta]) {
       navigate('/planes', { state: { rutaRequerida: ruta } });
