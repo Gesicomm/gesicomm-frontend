@@ -45,6 +45,7 @@ const LECTURAS_POR_POST = [
   /\/depositos\/listado$/,
   /\/mi-tienda\/fulfillment\/depositos$/,
   /\/publico\/admin\/prospectos-registro\/(?:buscar|exportar)$/,
+  /\/seguimiento\/constructor\/(?:flujos|ejecuciones)\/buscar$/,
 ];
 const esLecturaPorPost = (url) => !!url && LECTURAS_POR_POST.some((r) => r.test(String(url).split('?')[0]));
 

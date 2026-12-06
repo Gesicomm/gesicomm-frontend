@@ -3,6 +3,7 @@ import { Plus, Trash2, Edit2, Loader2, Tag, AlertCircle, ArrowLeft } from "lucid
 import { Link } from "react-router-dom";
 import { seguimientoService } from "../../services/seguimiento.service";
 import { FlujosWhatsapp } from "./FlujosWhatsapp";
+import { ConstructorFlujos } from "./constructorFlujos/ConstructorFlujos";
 
 /**
  * Configuración del seguimiento: flujos de mensajes de WhatsApp, etiquetas
@@ -18,6 +19,8 @@ export function SeguimientoConfig() {
 
   const [editandoEtiqueta, setEditandoEtiqueta] = useState(null);
   const [editandoFlujo, setEditandoFlujo] = useState(false);
+  // Flujos por fases (los abre el operador) o automatizaciones con nodos (corren solas).
+  const [modo, setModo] = useState("fases");
 
   const cargarDatos = async () => {
     setLoading(true);
@@ -96,11 +99,20 @@ export function SeguimientoConfig() {
         </div>
       )}
 
+      {!editandoFlujo && (
+        <div className="cf-modos" role="tablist" aria-label="Tipo de flujo">
+          <button type="button" role="tab" aria-selected={modo === "fases"} className={modo === "fases" ? "is-on" : ""} onClick={() => setModo("fases")}>Flujos por fases</button>
+          <button type="button" role="tab" aria-selected={modo === "automatizaciones"} className={modo === "automatizaciones" ? "is-on" : ""} onClick={() => setModo("automatizaciones")}>Automatizaciones</button>
+        </div>
+      )}
+
       <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "2rem" }}>
 
-        <FlujosWhatsapp onModoEdicion={setEditandoFlujo} />
+        {modo === "fases"
+          ? <FlujosWhatsapp onModoEdicion={setEditandoFlujo} />
+          : <ConstructorFlujos onModoEdicion={setEditandoFlujo} />}
 
-        {!editandoFlujo && (
+        {!editandoFlujo && modo === "fases" && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(400px, 1fr))", gap: "2rem" }}>
 
           {/* ETIQUETAS */}

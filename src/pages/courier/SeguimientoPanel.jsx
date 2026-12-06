@@ -8,6 +8,7 @@ import { formatGs } from "../../lib/courier";
 import { FLOW_TYPES, fasesDeSeguimientoParaPedido, estadoParaSeguimiento, puedeEnviarSeguimiento } from "./orderLifecycle";
 import { ImagenProductoSeguimiento } from "./ImagenProductoSeguimiento";
 import { MovilExpressSeguimiento } from "./MovilExpressSeguimiento";
+import { AutomatizacionesPedido } from "./constructorFlujos/AutomatizacionesPedido";
 
 const selectStyles = {
   control: (base, state) => ({
@@ -505,6 +506,7 @@ export function SeguimientoPanel({ open, envio, onClose, onRefreshPedido, onConf
                 )}
               </div>
 
+              <AutomatizacionesPedido key={envio.id} envioId={envio.id} />
 
             </div>
           )}

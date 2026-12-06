@@ -1376,7 +1376,7 @@ const FaseCard = React.forwardRef(function FaseCard({
  *
  * Lo que se guarda sigue siendo el texto crudo con {variable}.
  */
-function EditorMensaje({ value, variables, onChange }) {
+export function EditorMensaje({ value, variables, onChange }) {
   const taRef = useRef(null);
   const fondoRef = useRef(null);
   const [enfocado, setEnfocado] = useState(false);
