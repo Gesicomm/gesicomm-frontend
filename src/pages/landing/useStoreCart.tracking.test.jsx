@@ -16,7 +16,7 @@ vi.mock('../../lib/tiktokPixel', () => ({ trackearEventoTikTok: vi.fn() }));
 vi.mock('../../services/landingPublicaService', () => ({
   registrarEventoLanding: (...a) => registrarEventoLanding(...a),
   recalcularCarritoLanding: vi.fn().mockResolvedValue({ total: 100000, descuentos_aplicados: [] }),
-  crearCheckoutLanding: vi.fn().mockResolvedValue({ pedido_id: 9, numero_pedido: 12, numero_pedido_tienda: 1, tienda_id: 9, tienda_nombre: 'Alibaguay', numero_pedido_visible: 'ALI-1001', monto: 100000 }),
+  crearCheckoutLanding: vi.fn().mockResolvedValue({ pedido_id: 9, numero_pedido: 12, numero_pedido_tienda: 1, tienda_id: 9, tienda_nombre: 'Alibaguay', numero_pedido_visible: 'ALI-1001', monto: 100000, seguimiento_url: 'https://proveedores.example.test/seguimiento-pedido#9.1234.firma' }),
   validarCuponLanding: vi.fn(),
 }));
 
@@ -88,7 +88,7 @@ describe('useStoreCart — InitiateCheckout', () => {
     trackearEvento.mockClear();
     let checkout;
     await act(async () => { checkout = await result.current.confirmarPedido({ nombre_cliente: 'Ana' }); });
-    expect(checkout).toMatchObject({ numero_pedido_visible: 'ALI-1001', numero_pedido_tienda: 1, tienda_id: 9 });
+    expect(checkout).toMatchObject({ numero_pedido_visible: 'ALI-1001', numero_pedido_tienda: 1, tienda_id: 9, seguimiento_url: 'https://proveedores.example.test/seguimiento-pedido#9.1234.firma' });
     expect(nombresTrackeados()).toEqual([]);
   });
 

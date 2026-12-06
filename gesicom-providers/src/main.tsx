@@ -1,0 +1,76 @@
+import '@fontsource-variable/inter';
+import '@fontsource-variable/instrument-sans';
+import './styles.css';
+import { useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
+import { Boxes, ChevronDown, ClipboardList, House, KeyRound, LogOut, Menu, Settings, Sheet } from 'lucide-react';
+import { Access, Brand } from './access';
+import { ApiError, auth, usePortal } from './api';
+import { Products } from './catalog';
+import { Home } from './home';
+import { ProfilePage, type Account } from './profile';
+import { Feedback, Loading } from './ui';
+import { Imports } from './imports';
+import { Integrations } from './integrations';
+import { Orders } from './orders';
+import { BuyerTracking } from './tracking';
+
+const navigation = [
+  { path: '/', title: 'Inicio', icon: House },
+  { path: '/productos', title: 'Mis productos', icon: Boxes },
+  { path: '/importaciones', title: 'Importaciones', icon: Sheet },
+  { path: '/pedidos', title: 'Pedidos', icon: ClipboardList },
+  { path: '/integraciones', title: 'Integraciones', icon: KeyRound },
+  { path: '/configuracion', title: 'Configuración', icon: Settings },
+];
+
+function App() {
+  const session = usePortal<Account>('/perfil');
+  const [changed, setChanged] = useState<Account | null>(null);
+  const [menu, setMenu] = useState(false);
+  const [exitError, setExitError] = useState<Error | null>(null);
+  const navigate = useNavigate();
+  const account = changed || session.data;
+
+  async function logout() {
+    try {
+      await auth('logout', {});
+      setChanged(null);
+      session.refresh();
+    } catch (error) { setExitError(error as Error); }
+  }
+
+  if (!account && session.loading) return <main className="session-loading"><Brand /><Loading /></main>;
+  if (session.error instanceof ApiError && session.error.status === 401) return <Access onSession={session.refresh} />;
+  if (!account || session.error) return <main className="session-loading"><Brand /><Feedback error={session.error || 'No pudimos cargar tu cuenta.'} retry={session.refresh} /><button className="button secondary" onClick={logout}>Cerrar sesión</button>{exitError && <Feedback error={exitError} />}</main>;
+
+  const profile = account.perfil;
+  return <div className="app-layout">
+    <a className="skip" href="#content">Saltar al contenido</a>
+    <header className="mobile-header"><Brand /><button className="icon-button" aria-label="Abrir navegación" aria-controls="primary-nav" aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu size={23} /></button></header>
+    <aside className={'sidebar' + (menu ? ' open' : '')}>
+      <div className="sidebar-brand"><Brand /></div>
+      <div className="workspace"><span className="avatar">{(profile?.nombre_comercial || account.usuario.nombre).slice(0, 2).toUpperCase()}</span><div><strong>{profile?.nombre_comercial || account.usuario.nombre}</strong><small>Espacio de proveedor</small></div><ChevronDown size={15} aria-hidden="true" /></div>
+      <nav aria-label="Navegación principal" id="primary-nav">{navigation.filter(item => profile || item.path === '/configuracion').map(({ path, title, icon: Icon }) => <NavLink key={path} to={path} end={path === '/'} onClick={() => setMenu(false)}><Icon size={19} />{title}</NavLink>)}</nav>
+      <button className="logout" onClick={logout}><LogOut size={18} />Cerrar sesión</button>
+    </aside>
+    <main className="workspace-main" id="content" tabIndex={-1}>
+      {exitError && <Feedback error={exitError} />}
+      {!profile ? <ProfilePage account={account} done={updated => { setChanged(updated); navigate('/'); }} /> : <Routes>
+        <Route path="/" element={<Home profile={profile} />} />
+        <Route path="/productos" element={<Products />} />
+        <Route path="/importaciones" element={<Imports />} />
+        <Route path="/pedidos" element={<Orders />} />
+        <Route path="/integraciones" element={<Integrations />} />
+        <Route path="/configuracion" element={<ProfilePage account={account} done={setChanged} />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>}
+    </main>
+  </div>;
+}
+
+createRoot(document.getElementById('root')!).render(<BrowserRouter><Routes>
+  <Route path="/seguimiento-pedido" element={<BuyerTracking />} />
+  <Route path="*" element={<App />} />
+</Routes></BrowserRouter>);

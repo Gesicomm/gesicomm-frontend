@@ -173,6 +173,7 @@ describe('CartDrawer confirmación por WhatsApp', () => {
       tienda_id: 9,
       tienda_nombre: 'Alibaguay',
       redirigido: true,
+      seguimiento_url: 'https://proveedores.example.test/seguimiento-pedido#1.1234.firma',
       whatsapp_mensaje: '¡Hola, quiero confirmar mi pedido!\nPedido: ALI-1001\nReferencia: Portón verde',
       whatsapp_url: 'https://wa.me/595981111222?text=Hola',
     });
@@ -190,6 +191,7 @@ describe('CartDrawer confirmación por WhatsApp', () => {
     fireEvent.click(screen.getByRole('button', { name: /No gracias/i }));
 
     expect(await screen.findByText(/Pedido recibido/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Seguir mi pedido' })).toHaveAttribute('href', 'https://proveedores.example.test/seguimiento-pedido#1.1234.firma');
     expect(screen.queryByText(/Confirmá tu pedido por WhatsApp/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Referencia: Portón verde/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Enviar confirmación por WhatsApp/i })).not.toBeInTheDocument();

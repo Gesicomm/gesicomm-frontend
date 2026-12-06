@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { X, History, Loader, MessageCircle, CalendarClock, Tag, Ban, CheckCircle2 } from "lucide-react";
-import { getHistorialPedido } from "../../services/courierApi";
+import api from "../../services/api";
 import { seguimientoService } from "../../services/seguimiento.service";
 import { numeroPedidoVisible } from "./pedidoNumero";
 
@@ -19,12 +19,19 @@ export function HistorialPedidoPanel({ open, envio, onClose }) {
   const [historial, setHistorial] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  const [enlace, setEnlace] = useState(null);
+  const [copiado, setCopiado] = useState(false);
 
   useEffect(() => {
     if (!open || !envio) return;
     let activo = true;
     setCargando(true);
     setError(null);
+    setEnlace(null);
+    setCopiado(false);
+    if (!envio.es_lead) api.get(`/envios/${envio.id}/seguimiento-cliente`)
+      .then(({ data }) => { if (activo) setEnlace(data.enlace); })
+      .catch(() => {});
     seguimientoService.getTimeline(envio.id)
       .then((res) => { if (activo) setHistorial(res || []); })
       .catch((err) => { if (activo) setError(err?.response?.data?.error || "No se pudo cargar el historial."); })
@@ -45,6 +52,11 @@ export function HistorialPedidoPanel({ open, envio, onClose }) {
         </div>
 
         <div style={{ flex: 1, overflowY: "auto", padding: "1.25rem" }}>
+          {enlace && <p style={{ margin: "0 0 1rem", display: "flex", flexWrap: "wrap", gap: ".75rem" }}>
+            <a href={enlace} target="_blank" rel="noreferrer">Ver seguimiento del cliente</a>
+            <button type="button" onClick={() => navigator.clipboard.writeText(enlace).then(() => setCopiado(true)).catch(() => setCopiado(false))}>Copiar enlace</button>
+            {copiado && <span role="status">Enlace copiado.</span>}
+          </p>}
           {cargando ? (
             <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "var(--color-fg-muted)" }}><Loader size={16} /> Cargando...</div>
           ) : error ? (

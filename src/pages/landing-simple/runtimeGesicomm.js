@@ -4162,7 +4162,28 @@ export function runtimeGesicomm(plantillas) {
     var vacios = document.querySelectorAll('[data-gesicomm-checkout-vacio]');
     for (i = 0; i < vacios.length; i++) vacios[i].style.display = confirmado || (resumen.items && resumen.items.length) ? 'none' : '';
     var confirmados = document.querySelectorAll('[data-gesicomm-checkout-confirmado]');
-    for (i = 0; i < confirmados.length; i++) confirmados[i].style.display = confirmado ? '' : 'none';
+    for (i = 0; i < confirmados.length; i++) {
+      var bloque = confirmados[i];
+      bloque.style.display = confirmado ? '' : 'none';
+      var seguimiento = bloque.querySelector('[data-gesicomm-seguimiento-pedido]');
+      var enlace = estado && estado.seguimiento_url;
+      var seguro = confirmado && typeof enlace === 'string'
+        && /^https:\/\//i.test(enlace) && /\/seguimiento-pedido#\d+\.\d+\.[\w-]+$/.test(enlace);
+      if (seguro && !seguimiento) {
+        seguimiento = document.createElement('a');
+        seguimiento.setAttribute('data-gesicomm-seguimiento-pedido', '');
+        seguimiento.className = 'lv-primary';
+        seguimiento.textContent = 'Seguir mi pedido';
+        seguimiento.target = '_blank';
+        seguimiento.rel = 'noopener noreferrer';
+        bloque.appendChild(seguimiento);
+      }
+      if (seguimiento) {
+        seguimiento.hidden = !seguro;
+        if (seguro) seguimiento.href = enlace;
+        else seguimiento.removeAttribute('href');
+      }
+    }
     var llenos = document.querySelectorAll('[data-gesicomm-checkout-con-items]');
     for (i = 0; i < llenos.length; i++) llenos[i].style.display = resumen.items && resumen.items.length ? '' : 'none';
     var forms = document.querySelectorAll('form[data-gesicomm-checkout-form]');

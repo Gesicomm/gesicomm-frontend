@@ -1047,6 +1047,7 @@ export default function CartDrawer({
                     ? 'Te vamos a escribir por WhatsApp para coordinar el pago y la entrega.'
                     : 'La tienda se va a contactar para coordinar el pago y la entrega.'}
                 </p>
+                {resultado?.seguimiento_url && <a className="lp-cart-checkout" href={resultado.seguimiento_url} rel="noreferrer">Seguir mi pedido</a>}
                 <button type="button" className="lp-cart-checkout" onClick={cerrar}>Cerrar</button>
               </div>
             )}

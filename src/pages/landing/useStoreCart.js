@@ -395,6 +395,7 @@ export function useStoreCart(slug, data, catalogoCompleto) {
       numero_pedido_visible: checkout.numero_pedido_visible,
       tienda_id: checkout.tienda_id,
       tienda_nombre: checkout.tienda_nombre,
+      seguimiento_url: checkout.seguimiento_url,
       payment_data: checkout.payment_data,
     };
   }
