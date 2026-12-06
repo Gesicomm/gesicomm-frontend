@@ -14,7 +14,10 @@ const headings: Record<Mode, [string, string, string]> = {
 };
 
 export function Access({ onSession }: { onSession: () => void }) {
-  const [mode, setMode] = useState<Mode>(token ? 'reset' : 'login');
+  const [mode, setMode] = useState<Mode>(() => {
+    if (token) return 'reset';
+    return new URLSearchParams(window.location.search).get('registro') === '1' ? 'register' : 'login';
+  });
   const [email, setEmail] = useState('');
   const [notice, setNotice] = useState('');
   const [error, setError] = useState<Error | null>(null);

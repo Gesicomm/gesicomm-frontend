@@ -21,6 +21,8 @@ Configuración del backend
 
 ## Despliegue
 
+La portada abre el registro en https://proveedores.gesicomm.com/?registro=1. Configurá el origen del backend como https://proveedores.gesicomm.com al publicar el portal.
+
 `npm run check` verifica tipos y `npm run build` genera `dist/`. Publicá esos archivos en un host dedicado con fallback a `index.html` y proxy a Gesicom para las rutas autorizadas. La plantilla de Nginx está en `deploy/nginx/portal-proveedores.conf.example`.
 
 En una base representativa, corré la auditoría de SKU antes de habilitar claves nuevas para proveedores migrados. Los SKU de credenciales previas conservan sus referencias. La resolución compartida reporta un conflicto si hay varias referencias históricas y el SKU no existe ya en la credencial solicitante.

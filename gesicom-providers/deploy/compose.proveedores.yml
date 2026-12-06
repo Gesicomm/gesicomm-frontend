@@ -1,0 +1,39 @@
+services:
+  portal-proveedores:
+    build:
+      context: ./gesicomm-frontend/gesicom-providers
+      dockerfile: Dockerfile
+    container_name: gesicom-providers
+    restart: always
+    ports:
+      - 127.0.0.1:5181:80
+  proveedores-worker:
+    image: gesicomm-backend
+    pull_policy: never
+    container_name: gesicom-providers-worker
+    command: [node, src/workers/importacionesProveedores.js]
+    restart: always
+    env_file:
+      - ./gesicomm-backend/.env
+    environment:
+      NODE_ENV: production
+    depends_on:
+      - backend
+      - redis
+  proveedores-mcp:
+    image: gesicomm-backend
+    pull_policy: never
+    container_name: gesicom-providers-mcp
+    command: [node, src/mcp/proveedores.js]
+    restart: always
+    env_file:
+      - ./gesicomm-backend/.env
+    environment:
+      NODE_ENV: production
+      PROVIDERS_MCP_BACKEND_URL: http://backend:3000
+      PROVIDERS_MCP_HOST: 0.0.0.0
+      PROVIDERS_MCP_PORT: '5320'
+    ports:
+      - 127.0.0.1:5320:5320
+    depends_on:
+      - backend

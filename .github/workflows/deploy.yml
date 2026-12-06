@@ -21,7 +21,12 @@ jobs:
           git fetch https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/Gesicomm/gesicomm-frontend.git main
           git reset --hard FETCH_HEAD
           cd ~/gesicomm
+          # El portal tiene build y contenedor propios. Publicarlo antes del enlace de la portada.
+          if docker compose config --services | grep -qx portal-proveedores; then
+            docker compose up -d --build portal-proveedores
+            curl --fail --silent --show-error --retry 10 --retry-connrefused http://127.0.0.1:5181/ -o /dev/null
+          fi
           docker compose up -d --build frontend
-          # El servicio de registro (Hotmart) lee su código de registro/ por
-          # montaje de solo lectura; se reinicia para tomar la versión nueva.
-          docker restart gesicom-registro >/dev/null 2>&1 || echo "gesicom-registro no está corriendo"
+          # El servicio de registro (Hotmart) lee su cï¿½digo de registro/ por
+          # montaje de solo lectura; se reinicia para tomar la versiï¿½n nueva.
+          docker restart gesicom-registro >/dev/null 2>&1 || echo "gesicom-registro no estï¿½ corriendo"
