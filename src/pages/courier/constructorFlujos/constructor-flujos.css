@@ -134,7 +134,7 @@
 .cf-nodo:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .cf-nodo.is-sel { border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 35%, transparent); }
 .cf-nodo.is-error { border-color: var(--color-danger); }
-.cf-nodo-cuerpo { display: flex; align-items: center; gap: 0.65rem; padding: 0 0.8rem; border-left: 4px solid var(--tono); border-radius: 12px 0 0 0; }
+.cf-nodo-cuerpo { display: flex; align-items: center; gap: 0.65rem; padding: 0 0.8rem; }
 .cf-nodo-icono { width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: color-mix(in srgb, var(--tono) 16%, transparent); color: var(--tono); }
 .cf-nodo-textos { display: flex; flex-direction: column; min-width: 0; gap: 0.1rem; }
 .cf-nodo-nombre { font-size: 0.875rem; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -209,7 +209,7 @@
 .cf-problemas li.is-error svg { color: var(--color-danger); }
 .cf-problemas li.is-aviso { background: color-mix(in srgb, var(--color-warning) 12%, transparent); }
 .cf-problemas li.is-aviso svg { color: var(--color-warning); }
-.cf-cita { margin: 0; font-size: 0.9375rem; line-height: 1.5; padding: 0.65rem 0.8rem; border-left: 3px solid var(--color-border-strong); background: var(--color-surface-2); border-radius: 0 var(--radius-md) var(--radius-md) 0; white-space: pre-line; }
+.cf-cita { margin: 0; font-size: 0.9375rem; line-height: 1.5; padding: 0.65rem 0.8rem; border: 1px solid var(--color-border); background: var(--color-surface-2); border-radius: var(--radius-md); white-space: pre-line; }
 .cf-miniatura { max-width: 100%; max-height: 160px; border-radius: var(--radius-md); border: 1px solid var(--color-border); object-fit: contain; align-self: flex-start; margin-top: 0.4rem; }
 .cf-codigo { display: inline-flex; align-items: center; gap: 0.4rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.875rem; padding: 0.5rem 0.65rem; border-radius: var(--radius-md); background: var(--color-surface-2); border: 1px solid var(--color-border); word-break: break-all; user-select: all; }
 .cf-codigo--token { color: var(--color-accent-text); font-weight: 600; }
