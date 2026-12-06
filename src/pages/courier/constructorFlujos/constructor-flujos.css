@@ -135,7 +135,6 @@
 .cf-nodo.is-sel { border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 35%, transparent); }
 .cf-nodo.is-error { border-color: var(--color-danger); }
 .cf-nodo-cuerpo { display: flex; align-items: center; gap: 0.65rem; padding: 0 0.8rem; border-left: 4px solid var(--tono); border-radius: 12px 0 0 0; }
-.cf-nodo:not(:has(.cf-nodo-salida)) .cf-nodo-cuerpo { border-radius: 12px 0 0 12px; }
 .cf-nodo-icono { width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: color-mix(in srgb, var(--tono) 16%, transparent); color: var(--tono); }
 .cf-nodo-textos { display: flex; flex-direction: column; min-width: 0; gap: 0.1rem; }
 .cf-nodo-nombre { font-size: 0.875rem; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
