@@ -24,7 +24,15 @@ jobs:
           # El portal tiene build y contenedor propios. Publicarlo antes del enlace de la portada.
           if docker compose config --services | grep -qx portal-proveedores; then
             docker compose up -d --build portal-proveedores
-            curl --fail --silent --show-error --retry 10 --retry-connrefused http://127.0.0.1:5181/ -o /dev/null
+            portal_ready=0
+            for intento in $(seq 1 30); do
+              if curl --fail --silent --max-time 3 http://127.0.0.1:5181/ -o /dev/null; then
+                portal_ready=1
+                break
+              fi
+              sleep 2
+            done
+            test "$portal_ready" = 1
           fi
           docker compose up -d --build frontend
           # El servicio de registro (Hotmart) lee su c�digo de registro/ por
