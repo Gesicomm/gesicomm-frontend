@@ -347,30 +347,15 @@
   .wv-live.is-pending i, .wv-skeleton-row, .wv-popover, .wv-dialog { animation: none; }
 }
 
-/* Panel de WhatsApp (whatsapp-saas) incrustado: ocupa todo el alto disponible. */
+/* Panel de WhatsApp (whatsapp-saas): pantalla completa, sin marco ni
+   encabezado. "Volver a Gestión Comercial" está dentro del panel. */
 .wv-saas {
-  width: 100%; min-width: 0; min-height: 0; flex: 1;
-  display: grid; grid-template-rows: auto minmax(0, 1fr);
-  background: var(--color-surface); color: var(--color-fg);
-  border: var(--ui-border-width, 1px) solid var(--color-border); border-radius: var(--ui-radius-card, 12px);
-  overflow: hidden; font-size: var(--ui-text-body);
+  position: fixed; inset: 0; z-index: 1000;
+  width: 100vw; height: 100vh; height: 100dvh;
+  background: var(--color-canvas);
 }
-.wv-saas :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.wv-saas .wv-outline { text-decoration: none; }
-.wv-saas-frame { position: relative; min-height: 0; }
-.wv-saas-frame iframe { display: block; width: 100%; height: 100%; min-height: 520px; border: 0; background: var(--color-canvas); }
+.wv-saas iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--color-canvas); }
 .wv-saas-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .5rem; margin: 0; color: var(--color-fg-muted); font-size: var(--ui-text-body); background: var(--color-canvas); pointer-events: none; }
-@media (max-width: 860px) {
-  /* Celular: pantalla completa, como la bandeja propia. */
-  .wv-saas { position: fixed; inset: 0; z-index: 900; height: 100vh; height: 100dvh; border: 0; border-radius: 0; padding-top: env(safe-area-inset-top, 0px); }
-  .wv-saas .wv-topbar { flex-wrap: nowrap; gap: .5rem; padding: .55rem .75rem; background: var(--color-surface); }
-  .wv-saas .wv-topbar h2 { font-size: 1.15rem; white-space: nowrap; }
-  .wv-saas .wv-topbar .wv-return { font-size: 0; gap: 0; min-width: 44px; min-height: 44px; justify-content: center; }
-  .wv-saas .wv-topbar .wv-return svg { width: 22px; height: 22px; }
-  .wv-saas .wv-topbar .wv-outline { padding: 0 .7rem; min-height: 44px; }
-  .wv-saas .wv-topbar .wv-outline span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .wv-saas-frame iframe { min-height: 0; }
-}
 
 /* Canales (Instagram y Facebook) */
 .wv-canales-titulo { display: flex; align-items: center; gap: .4rem; font-size: var(--ui-text-body, 1rem); }
