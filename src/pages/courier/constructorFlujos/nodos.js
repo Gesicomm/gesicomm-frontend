@@ -126,7 +126,7 @@ export function resumenNodo(nodo, catalogo) {
     case 'actualizar_campo': return c.campo ? `${c.campo} = ${recortar(c.valor, 40) || '(vacío)'}` : 'Elegí el campo';
     case 'cambiar_estado_comercial':
     case 'cambiar_estado_logistico': return c.estado ? `Pasar a ${estado(c.estado)}` : 'Elegí el estado';
-    case 'activar_agente_ia': return 'La IA responde la conversación';
+    case 'activar_agente_ia': return catalogo?.agentes?.find((a) => a.activo) ? `Responde ${catalogo.agentes.find((a) => a.activo).nombre} (panel de WhatsApp)` : 'La IA del panel de WhatsApp responde';
     case 'ejecutar_flujo': return catalogo?.flujos?.find((f) => Number(f.id) === Number(c.flujo_id))?.nombre || 'Elegí el flujo';
     case 'webhook_saliente': return c.url ? `${c.metodo} ${recortar(c.url.replace(/^https:\/\//, ''), 44)}` : 'Falta la URL';
     case 'condicion': return c.reglas?.length ? `${c.reglas.length} regla${c.reglas.length === 1 ? '' : 's'} · ${c.operador === 'o' ? 'alguna' : 'todas'}` : 'Sin reglas';

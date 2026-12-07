@@ -509,11 +509,27 @@ export function PanelNodo({ nodo, opciones, flujo, variablesPedido, problemas, o
       break;
     }
     case "activar_agente_ia": {
-      const agente = opciones.agentes[0];
-      cuerpo = agente ? (
-        <p className="cf-nota"><Info size={16} /> {agente.nombre}{agente.publicado ? "" : " (todavía sin publicar)"}. Toma esta conversación de WhatsApp y responde por su cuenta.</p>
+      // Los agentes del dashboard de Agentes del panel de WhatsApp. Responde el activo.
+      const agentes = opciones.agentes || [];
+      const activo = agentes.find((a) => a.activo);
+      cuerpo = opciones.agentes_error ? (
+        <p className="cf-nota cf-nota--alerta"><AlertCircle size={16} /> No se pudo consultar el panel de WhatsApp. El paso igual funciona: responde el agente activo que tengas ahí.</p>
+      ) : !agentes.length ? (
+        <p className="cf-nota cf-nota--alerta"><AlertCircle size={16} /> El panel de WhatsApp no tiene agentes. Crealo en Venta por WhatsApp → Configuración → Agentes.</p>
       ) : (
-        <p className="cf-nota cf-nota--alerta"><AlertCircle size={16} /> Tu cuenta no tiene un agente de IA configurado.</p>
+        <>
+          <p className="cf-texto">Prende la IA del panel de WhatsApp en esta conversación. Responde el agente activo del panel.</p>
+          <ul className="cf-agentes">
+            {agentes.map((a) => (
+              <li key={a.id} className={a.activo ? "is-activo" : ""}>
+                <span className="cf-agente-nombre">{a.nombre}</span>
+                <span className={`cf-estado ${a.activo ? "cf-estado--ok" : "cf-estado--neutro"}`}>{a.activo ? "Responde" : "Inactivo"}</span>
+              </li>
+            ))}
+          </ul>
+          {!activo && <p className="cf-nota cf-nota--alerta"><AlertCircle size={16} /> Ningún agente está activo: el paso no va a hacer nada.</p>}
+          <p className="cf-ayuda">El agente activo se cambia en Venta por WhatsApp → Configuración → Agentes.</p>
+        </>
       );
       break;
     }

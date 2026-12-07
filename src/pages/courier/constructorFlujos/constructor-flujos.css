@@ -366,3 +366,9 @@
 
 /* Vista previa del mensaje (reusa la burbuja de WhatsApp de flujos-whatsapp.css). */
 .cf-vista-previa { border-radius: 10px; overflow: hidden; border: 1px solid var(--color-border); }
+
+/* Agentes del panel de WhatsApp (bloque Activar agente de IA) */
+.cf-agentes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.cf-agentes li { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.cf-agentes li.is-activo { border-color: color-mix(in srgb, var(--color-success) 45%, transparent); }
+.cf-agente-nombre { font-size: 1rem; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
