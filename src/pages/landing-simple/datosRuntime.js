@@ -89,6 +89,42 @@ function media(url) {
   return crudo ? getMediaUrl(crudo) : null;
 }
 
+/** Máximo de videos/GIFs de la ficha (Productos → Vista producto → Videos y GIFs). */
+export const MAX_VIDEOS_FICHA = 6;
+
+/** Video o GIF por su URL. null si no es ninguno de los dos. */
+export function tipoMedioFicha(url, declarado = '') {
+  if (declarado === 'video' || declarado === 'gif') return declarado;
+  const limpio = String(url || '').split(/[?#]/)[0].toLowerCase();
+  if (/\.(mp4|webm|m4v|mov|ogg)$/.test(limpio)) return 'video';
+  if (/\.gif$/.test(limpio)) return 'gif';
+  return null;
+}
+
+/**
+ * Videos y GIFs cargados en el producto (ficha_datos.videos). Van en su
+ * propia sección de la ficha, nunca en la galería de fotos. Solo URLs http(s)
+ * o rutas del propio sitio: el link lo escribe el comercio a mano.
+ */
+export function videosDeFicha(fichaDatos) {
+  const lista = Array.isArray(fichaDatos?.videos) ? fichaDatos.videos : [];
+  return lista.map(v => {
+    const crudo = String((typeof v === 'string' ? v : v?.url) || '').trim();
+    const tipo = tipoMedioFicha(crudo, typeof v === 'object' ? v?.tipo : '');
+    // Otro esquema (javascript:, data:…) o protocolo relativo (//otro.com): fuera.
+    const esquemaAjeno = /^[a-z][a-z0-9+.-]*:/i.test(crudo) && !/^https?:\/\//i.test(crudo);
+    if (!tipo || esquemaAjeno || crudo.startsWith('//')) return null;
+    const url = media(crudo);
+    if (!url) return null;
+    return {
+      tipo_medio: tipo,
+      imagen: tipo === 'gif' ? url : '',
+      video: tipo === 'video' ? url : '',
+      titulo: String((typeof v === 'object' && v?.titulo) || '').trim().slice(0, 120),
+    };
+  }).filter(Boolean).slice(0, MAX_VIDEOS_FICHA);
+}
+
 function agotado(stock, variantes) {
   if (stock === null || stock === undefined) return false;
   if (Number(stock) > 0) return false;
@@ -549,6 +585,8 @@ export function presentacionComercial(item, venta) {
     pago_logo_billetera: pagoLogoBilletera,
     pago_logos_activo: paymentLogos.length > 0,
     payment_logos: paymentLogos,
+    // Sección propia debajo de la ficha (ver asegurarSeccionVideos en el runtime).
+    videos_producto: videosDeFicha(fichaDatos),
   };
 }
 

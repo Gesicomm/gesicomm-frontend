@@ -78,6 +78,7 @@ Valores de data-gesicomm-lista:
 - "ofertas": (solo ficha) todas las anteriores juntas
 - "variantes": (solo ficha) talles / colores del producto actual
 - "imagenes": (solo ficha) galería del producto actual
+- "videos_producto": (solo ficha) videos y GIFs del producto, aparte de la galería. Cada uno: <img data-gesicomm-bind="imagen"> (el GIF) y <video data-gesicomm-bind="video" controls muted loop playsinline></video> (el video); el runtime muestra el que corresponde. Bind opcional "titulo". Sin videos, la lista se oculta. Si la ficha no la declara, el runtime la agrega sola debajo de la ficha.
 - "estadisticas": prueba social cuantitativa ("94% se sintió más liviano", "+2.300 clientes") — ver "Urgencia y prueba social" más abajo. NUNCA escribas la cifra fija en el HTML, siempre por esta lista.
 - "checkout_items": (solo checkout) productos actuales del carrito. Campos: imagen, nombre, variante, precio_unitario, cantidad, subtotal.
 Opcionales: data-gesicomm-limite="3", data-gesicomm-categoria="Nombre exacto de categoría".

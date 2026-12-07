@@ -12,5 +12,5 @@ test('abre un bloque por vez y conserva el borrador al avanzar, volver y regresa
 });
 test('último bloque vuelve a la lista sin guardar automáticamente',()=>{
  const select=vi.fn();render(<ProductContentBlocks seleccionado="confianza" onSeleccionar={select} bloques={[]}/>);
- expect(screen.getByText('Bloque 9 de 9')).toBeVisible();fireEvent.click(screen.getByRole('button',{name:'Volver a bloques'}));expect(select).toHaveBeenCalledWith(null);
+ expect(screen.getByText('Bloque 10 de 10')).toBeVisible();fireEvent.click(screen.getByRole('button',{name:'Volver a bloques'}));expect(select).toHaveBeenCalledWith(null);
 });

@@ -17,6 +17,13 @@ function normalizarDescuentoBoton(valor) {
   return Math.min(95, Math.round(n * 10) / 10);
 }
 
+/** Tope de unidades por pedido de una oferta de checkout, o null si no tiene. */
+export function maxUnidadesDeOferta(oferta) {
+  if (!oferta || !['order_bump', 'upsell'].includes(oferta.estrategia)) return null;
+  const max = Number(oferta.max_unidades);
+  return Number.isInteger(max) && max >= 1 ? max : null;
+}
+
 export function itemSegunMetodoPago(item, metodo) {
   const pct = normalizarDescuentoBoton(item.descuentoBotonDisponible ?? item.descuentoBotonPct);
   if (!pct) return item;
@@ -136,7 +143,14 @@ export function useStoreCart(slug, data, catalogoCompleto) {
   function agregarAlCarrito({ item, variante, oferta, cantidad, precio, componenteVariante = null, descuentoBotonPct = 0, precioAntesBoton = null }) {
     const descuentoBoton = normalizarDescuentoBoton(descuentoBotonPct);
     const clave = claveCarrito(item, variante?.id, oferta?.id, componenteVariante?.id, descuentoBoton);
-    const stockMax = variante ? variante.stock : (oferta ? null : item.stock);
+    // Tope por pedido de un order bump / upsell (Oferta.max_unidades): el
+    // comercio puede querer regalar una sola unidad. Se trata igual que el
+    // stock: no deja sumar más allá. El backend lo vuelve a aplicar.
+    const maxUnidades = maxUnidadesDeOferta(oferta);
+    const stockBase = variante ? variante.stock : (oferta ? null : item.stock);
+    const stockMax = maxUnidades != null
+      ? (stockBase != null ? Math.min(Number(stockBase), maxUnidades) : maxUnidades)
+      : stockBase;
     setCarrito(prev => {
       const copia = new Map(prev);
       const existente = copia.get(clave);
@@ -173,7 +187,9 @@ export function useStoreCart(slug, data, catalogoCompleto) {
         // Oferta "por cantidad" (estrategia 'normal'): la cantidad la fija el
         // paquete, igual que en la ficha (ver `conCantidad` en los templates
         // de producto) — el carrito no debe dejar sumar/restar unidades.
-        cantidadFija: oferta?.estrategia === 'normal',
+        // Con tope de 1 por pedido tampoco hay nada que sumar o restar.
+        cantidadFija: oferta?.estrategia === 'normal' || maxUnidades === 1,
+        maxUnidades,
       });
       return copia;
     });

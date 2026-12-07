@@ -142,6 +142,8 @@ function emptyForm(productoId) {
     condicion_tipo: 'siempre',
     condicion_oferta_ids: [],
     condicion_valor: '',
+    // Tope de unidades por pedido (solo checkout). Vacío = sin límite.
+    max_unidades: '',
     componentes: [{ producto_id: productoId, cantidad: 2, descuento_porcentaje: 0, variante_id: null, permite_elegir_variante: false }],
   };
 }
@@ -411,6 +413,7 @@ export default function OfertasProductoTab({
       condicion_tipo: oferta.condicion_tipo || 'siempre',
       condicion_oferta_ids: (oferta.condicion_oferta_ids || []).map(Number),
       condicion_valor: oferta.condicion_valor ?? '',
+      max_unidades: oferta.max_unidades ?? '',
       componentes: (oferta.componentes || []).map(c => ({
         producto_id: c.producto_id,
         cantidad: c.cantidad,
@@ -515,6 +518,9 @@ export default function OfertasProductoTab({
           ? form.condicion_oferta_ids.map(Number) : [],
         condicion_valor: ESTRATEGIAS_CHECKOUT.includes(form.estrategia) && ['cantidad_min', 'monto_min'].includes(form.condicion_tipo)
           ? Number(form.condicion_valor) || 0 : null,
+        // Vacío = sin límite (null). Un paquete ya fija su cantidad.
+        max_unidades: ESTRATEGIAS_CHECKOUT.includes(form.estrategia) && String(form.max_unidades ?? '').trim() !== ''
+          ? Number(form.max_unidades) : null,
         componentes: form.componentes
           .filter(c => c.producto_id)
           .map(c => ({
@@ -537,6 +543,9 @@ export default function OfertasProductoTab({
       }
       if (['cantidad_min', 'monto_min'].includes(payload.condicion_tipo) && !(payload.condicion_valor > 0)) {
         throw new Error('Indicá a partir de qué cantidad o monto se ofrece.');
+      }
+      if (payload.max_unidades !== null && !(Number.isInteger(payload.max_unidades) && payload.max_unidades >= 1 && payload.max_unidades <= 999)) {
+        throw new Error('El máximo por pedido tiene que ser un número entero desde 1, o quedar vacío para no limitar.');
       }
       if (!payload.componentes.length) throw new Error('Elegí al menos un producto para la oferta.');
       if (form.componentes.some(c => c.producto_id && !(Number(c.cantidad) >= 1))) throw new Error('La cantidad debe ser al menos 1.');
@@ -1403,6 +1412,29 @@ export default function OfertasProductoTab({
                     {form.condicion_tipo === 'oferta' && 'Son los paquetes de este producto: los que el cliente elige en la ficha. Podés marcar varios, y aparece si eligió cualquiera de ellos.'}
                     {form.condicion_tipo === 'cantidad_min' && 'Cuenta las unidades del producto, incluidas las que trae un paquete.'}
                     {form.condicion_tipo === 'monto_min' && 'Cuenta lo que lleva de este producto, no el total del pedido.'}
+                  </p>
+                </div>
+              )}
+              {ESTRATEGIAS_CHECKOUT.includes(form.estrategia) && (
+                <div className="form-group">
+                  <label htmlFor="oferta-max-unidades">Máximo por pedido <span className="hint">(unidades de esta oferta)</span></label>
+                  <input
+                    id="oferta-max-unidades"
+                    type="number"
+                    min="1"
+                    max="999"
+                    step="1"
+                    inputMode="numeric"
+                    value={form.max_unidades}
+                    placeholder="Sin límite"
+                    onChange={e => setForm(f => ({ ...f, max_unidades: e.target.value }))}
+                  />
+                  <p className="field-hint">
+                    {Number(form.max_unidades) === 1
+                      ? 'El cliente puede sumar una sola unidad. En el carrito no aparecen los botones + y −.'
+                      : Number(form.max_unidades) > 1
+                        ? `En el carrito no se pueden sumar más de ${Number(form.max_unidades)} unidades.`
+                        : 'Vacío = sin límite. Poné 1 si querés regalar o dar una sola unidad.'}
                   </p>
                 </div>
               )}

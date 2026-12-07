@@ -1766,6 +1766,7 @@ export function runtimeGesicomm(plantillas) {
     // item "undefined") y al tocarlo navegaba en vez de abrir WhatsApp.
     botones_pago_producto: 1, botones_contacto_producto: 1, metodos_pago_producto: 1, incluye_pedido_producto: 1,
     payment_logos: 1, anuncios: 1, confianza_inicio: 1, marca_badges: 1, marca_medios: 1, testimonios_inicio: 1,
+    videos_producto: 1,
   };
   var LISTA_PAQUETES = 'paquetes';
 
@@ -2761,6 +2762,8 @@ export function runtimeGesicomm(plantillas) {
       case 'incluye_pedido_producto': base = incluyePedidoProducto(); break;
       case 'botones_contacto_producto': base = contactosProducto(); break;
       case 'opiniones_producto': base = opinionesProducto(); break;
+      // (solo ficha) videos y GIFs del producto, fuera de la galería de fotos.
+      case 'videos_producto': base = productoActual ? (productoActual.videos_producto || []) : []; break;
       // Prueba social cuantitativa cargada en "Configurar venta" (venta.prueba_social.items):
       // en modo "demo" son valores de ejemplo de la IA, en "confirmado" son los reales del
       // comercio — el runtime los pinta igual en los dos casos, la diferencia es de negocio.
@@ -3136,8 +3139,44 @@ export function runtimeGesicomm(plantillas) {
     if (colorBoton(c.fondo) || colorBoton(c.texto) || colorBoton(c.fondo_hover) || colorBoton(c.texto_hover)) asegurarEstiloColoresBoton();
   }
 
+  // Videos y GIFs del producto (Productos → Vista producto → Videos y GIFs).
+  // Si la ficha del comercio no declara data-gesicomm-lista="videos_producto"
+  // (las fichas propias o hechas con IA antes de que existiera), la sección
+  // se agrega sola debajo de la ficha. Sin videos, la lista vacía la oculta.
+  var VIDEOS_PRODUCTO_HTML = '<section id="videos-producto" class="gc-videos-producto" data-gesicomm-lista="videos_producto" data-gesicomm-generado-runtime>'
+    + '<div class="gc-videos-producto-grid" data-gesicomm-lista="videos_producto"><template>'
+    + '<figure class="gc-video-producto"><img data-gesicomm-bind="imagen" alt="" loading="lazy">'
+    + '<video data-gesicomm-bind="video" controls muted loop playsinline preload="metadata"></video>'
+    + '<figcaption data-gesicomm-bind="titulo"></figcaption></figure>'
+    + '</template></div></section>';
+  function asegurarSeccionVideos() {
+    if (datos.vista !== 'producto' || !productoActual) return;
+    if (!(productoActual.videos_producto || []).length) return;
+    if (document.querySelector('[data-gesicomm-lista="videos_producto"]')) return;
+    if (!document.getElementById('gc-videos-producto-css')) {
+      var css = document.createElement('style');
+      css.id = 'gc-videos-producto-css';
+      css.textContent = '.gc-videos-producto{width:100%;max-width:1200px;margin:0 auto;padding:32px 20px;box-sizing:border-box}'
+        + '.gc-videos-producto-grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));justify-items:center}'
+        + '.gc-video-producto{margin:0;width:100%;max-width:720px}'
+        + '.gc-video-producto img,.gc-video-producto video{display:block;width:100%;height:auto;max-height:80vh;object-fit:contain;border-radius:12px;background:rgba(0,0,0,.04)}'
+        + '.gc-video-producto figcaption{margin-top:10px;font-size:16px;line-height:1.5;text-align:center}';
+      document.head.appendChild(css);
+    }
+    var tmp = document.createElement('div');
+    tmp.innerHTML = VIDEOS_PRODUCTO_HTML;
+    var seccion = tmp.firstChild;
+    var ficha = document.querySelector('[data-gesicomm-imagen-principal]');
+    var main = ficha && ficha.closest ? ficha.closest('main') : null;
+    var ancla = main || document.getElementById('relacionados') || document.querySelector('footer');
+    if (ancla === main && main && main.parentNode) main.parentNode.insertBefore(seccion, main.nextSibling);
+    else if (ancla && ancla.parentNode) ancla.parentNode.insertBefore(seccion, ancla);
+    else document.body.appendChild(seccion);
+  }
+
   function renderizar() {
     prepararSeccionCombos();
+    asegurarSeccionVideos();
     window.__gcCodigoBloques?.preparar(productoActual);
     actualizarOfertasVencidas();
     var listas = document.querySelectorAll('[data-gesicomm-lista]');

@@ -7,6 +7,7 @@ export const BLOQUES_CONTENIDO_PRODUCTO = [
   { id: 'oferta', titulo: 'Oferta por tiempo limitado', ayuda: 'Encabezado y mensaje de la oferta.', destino: 'oferta' },
   { id: 'detalles', titulo: 'Detalles del producto', ayuda: 'Materiales, medidas, cuidados y otra información útil.', destino: 'descripcion' },
   { id: 'beneficios', titulo: 'Beneficios', ayuda: 'Qué aporta el producto y por qué elegirlo.', destino: 'beneficios' },
+  { id: 'videos', titulo: 'Videos y GIFs', ayuda: 'Se ven debajo de la ficha, aparte de la galería de fotos.', destino: 'videos_producto' },
   { id: 'incluye', titulo: 'Qué incluye el pedido', ayuda: 'Los artículos que recibe el cliente.', destino: 'incluye' },
   { id: 'opiniones', titulo: 'Opiniones y estrellas', ayuda: 'Cantidad de estrellas, texto de reseñas y títulos de las opiniones.', destino: 'resenas_comerciales', zonas: ['resenas_comerciales', 'opiniones'] },
   { id: 'preguntas', titulo: 'Preguntas frecuentes', ayuda: 'Preguntas y respuestas propias de este producto.', destino: 'preguntas' },

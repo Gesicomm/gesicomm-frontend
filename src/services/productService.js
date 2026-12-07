@@ -54,6 +54,12 @@ export const productService = {
     API.post(`/productos/${productoId}/ficha-imagen`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     }).then(r => r.data),
+  // Video (MP4/WebM) o GIF de la ficha: se sube tal cual a R2 y devuelve
+  // { url, tipo }. Tampoco entra a la galería del producto.
+  subirMedioFicha: (productoId, formData) =>
+    API.post(`/productos/${productoId}/ficha-medio`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }).then(r => r.data),
   actualizarImagen: (productoId, imgId, data) =>
     API.put(`/productos/${productoId}/imagenes/${imgId}`, data).then(r => r.data),
   reprocesarImagen: (productoId, imgId, data) =>

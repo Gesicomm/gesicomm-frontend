@@ -15,6 +15,7 @@ import SelectorIcono from '../../components/SelectorIcono';
 import OfertasProductoTab from './OfertasProductoTab';
 import ProductLandingPreview from './ProductLandingPreview';
 import ProductContentBlocks from './ProductContentBlocks';
+import VideosFichaEditor from './VideosFichaEditor';
 import FaqPanel from '../landing-simple/panels/FaqPanel';
 import { estiloVisualMedio } from '../landing-simple/templates/mediaGaleria';
 import { CATALOGO_ICONOS_BENEFICIOS } from '../landing-simple/templates/iconosBeneficios';
@@ -3774,6 +3775,21 @@ export default function ProductForm() {
               </div>
 
 <Controller control={control} name="ficha_datos" render={({ field }) => <LienzoProductoFields datos={field.value} onDatos={field.onChange} seccion="preguntas" />} /></> },
+              { id: 'videos', contenido: <Controller
+                control={control}
+                name="ficha_datos"
+                render={({ field }) => (
+                  <VideosFichaEditor
+                    videos={field.value?.videos || []}
+                    onChange={videos => field.onChange({ ...(field.value || {}), videos })}
+                    onSubir={esEdicion ? (archivo => {
+                      const fd = new FormData();
+                      fd.append('archivo', archivo);
+                      return productService.subirMedioFicha(id, fd);
+                    }) : null}
+                  />
+                )}
+              /> },
               { id: 'confianza', contenido: <>              <div className="form-group full">
                 <div className="inline-section-head">
                   <label>Confianza y garantías</label>

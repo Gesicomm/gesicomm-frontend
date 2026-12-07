@@ -623,6 +623,9 @@ export default function CartDrawer({
                             <span className="lp-cart-item-nombre">{it.ofertaNombre || it.nombre}</span>
                             {it.componenteVarianteNombre && <span className="lp-cart-item-variante">{it.componenteVarianteNombre}</span>}
                             {it.varianteNombre && <span className="lp-cart-item-variante">{it.varianteNombre}</span>}
+                            {it.maxUnidades != null && (it.maxUnidades === 1 || it.cantidad >= it.maxUnidades) && (
+                              <span className="lp-cart-item-variante">{it.maxUnidades === 1 ? 'Máximo 1 por pedido' : `Máximo ${it.maxUnidades} por pedido`}</span>
+                            )}
                             {Number(it.descuentoBotonPct) > 0 && <span className="lp-cart-item-variante">Descuento pago anticipado -{Number(it.descuentoBotonPct).toLocaleString('es-PY', { maximumFractionDigits: 1 })}%</span>}
                             <span className="lp-cart-item-precio">
                               <b>{formatPrecio(it.precio * it.cantidad)}</b>
