@@ -11,6 +11,7 @@ const ICONO_TONO = {
 };
 const ZOOM_MIN = 0.35;
 const ZOOM_MAX = 1.6;
+const ZOOM_LECTURA = 0.85;
 const limitar = (z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
 
 /**
@@ -35,7 +36,10 @@ export function LienzoFlujo({
     return { x: (clientX - r.left - v.x) / v.z, y: (clientY - r.top - v.y) / v.z };
   }, []);
 
-  const ajustar = useCallback(() => {
+  // `legible`: al abrir, si el flujo entero no entra a un tamaño que se pueda
+  // leer, se muestra desde el disparador a tamaño de lectura y el resto se
+  // recorre arrastrando. El botón "Ver todo" encuadra el flujo completo.
+  const ajustar = useCallback((legible = false) => {
     const el = contenedor.current;
     if (!el || !definicion.nodos.length) return;
     const xs = definicion.nodos.map((n) => n.posicion.x);
@@ -46,11 +50,18 @@ export function LienzoFlujo({
     const y1 = Math.max(...definicion.nodos.map((n) => n.posicion.y + altoNodo(n, catalogo))) + 40;
     const { width, height } = el.getBoundingClientRect();
     const z = limitar(Math.min(width / (x1 - x0), height / (y1 - y0), 1));
+    if (legible && z < ZOOM_LECTURA) {
+      const disparador = definicion.nodos.find((n) => n.tipo === "disparador") || definicion.nodos[0];
+      const zl = ZOOM_LECTURA;
+      const alto = Math.min(height, (y1 - y0) * zl);
+      setVista({ z: zl, x: 24 - (disparador.posicion.x - 16) * zl, y: (height - alto) / 2 - y0 * zl });
+      return;
+    }
     setVista({ z, x: (width - (x1 - x0) * z) / 2 - x0 * z, y: (height - (y1 - y0) * z) / 2 - y0 * z });
   }, [definicion.nodos, catalogo]);
 
   // Encuadra al abrir el flujo (y cuando el editor lo pide, p. ej. al cambiar de flujo).
-  useLayoutEffect(() => { ajustar(); }, [encuadre]); // solo al abrir: no re-encuadrar mientras se arrastra
+  useLayoutEffect(() => { ajustar(true); }, [encuadre]); // solo al abrir: no re-encuadrar mientras se arrastra
 
   const zoomEn = useCallback((factor, cx, cy) => {
     setVista((v) => {
@@ -232,7 +243,7 @@ export function LienzoFlujo({
         <button type="button" onClick={() => zoomEn(1 / 1.2)} aria-label="Alejar"><Minus size={16} /></button>
         <span>{Math.round(vista.z * 100)}%</span>
         <button type="button" onClick={() => zoomEn(1.2)} aria-label="Acercar"><Plus size={16} /></button>
-        <button type="button" onClick={ajustar} aria-label="Ver todo el flujo" title="Ver todo el flujo"><Maximize2 size={16} /></button>
+        <button type="button" onClick={() => ajustar(false)} aria-label="Ver todo el flujo" title="Ver todo el flujo"><Maximize2 size={16} /></button>
       </div>
     </div>
   );

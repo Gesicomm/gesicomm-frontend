@@ -1607,7 +1607,7 @@ function VistaPrevia({ fases, indice, onIndice, variables, modo, onModo, sinMarc
   return <div className="gw-preview">{cuerpo}</div>;
 }
 
-function BurbujaWhatsapp({ mensaje, variables, modo, quien }) {
+export function BurbujaWhatsapp({ mensaje, variables, modo, quien }) {
   const texto = String(mensaje || "");
 
   if (!texto.trim()) {

@@ -62,7 +62,7 @@ export function idNuevo(definicion) {
 
 export function configInicial(tipo) {
   switch (tipo) {
-    case 'enviar_mensaje': return { formato: 'texto', texto: '', url: '' };
+    case 'enviar_mensaje': return { formato: 'texto', texto: '', url: '', nombre: '', etiqueta_id: null, estado_activador: '' };
     case 'enviar_plantilla': return { plantilla: '', idioma: '', parametros: [] };
     case 'esperar': return { cantidad: 1, unidad: 'horas' };
     case 'esperar_respuesta': return { guardar_en: 'respuesta', cantidad: 24, unidad: 'horas' };
@@ -80,8 +80,11 @@ export function configInicial(tipo) {
 
 export function nombreNodo(nodo, catalogo) {
   if (nodo.tipo === 'disparador') {
+    if (nodo.config?.evento === 'etapa_pedido') return catalogo?.etapas?.find((e) => e.tipo === nodo.config.etapa)?.nombre || 'Etapa del pedido';
     return catalogo?.disparadores?.find((d) => d.evento === nodo.config?.evento)?.nombre || 'Elegí el disparador';
   }
+  // Los mensajes de un flujo de etapa tienen nombre propio (la columna del Tablero).
+  if (nodo.tipo === 'enviar_mensaje' && nodo.config?.nombre) return nodo.config.nombre;
   return catalogo?.acciones?.find((a) => a.tipo === nodo.tipo)?.nombre || nodo.tipo;
 }
 
@@ -102,6 +105,7 @@ export function resumenNodo(nodo, catalogo) {
   const estado = (v) => [...(catalogo?.estados?.comercial || []), ...(catalogo?.estados?.logistica || [])].find((e) => e.valor === v)?.nombre || v;
   switch (nodo.tipo) {
     case 'disparador':
+      if (c.evento === 'etapa_pedido') return c.etapa === 'PERSONALIZADO' ? 'Lo abre el operador desde el pedido' : `Etapa del pedido${c.principal ? ' · principal' : ''}`;
       if (c.evento === 'palabra_clave') return c.palabras?.length ? `${c.coincidencia === 'exacta' ? 'Es' : 'Contiene'}: ${c.palabras.join(', ')}` : 'Sin palabras todavía';
       if (['estado_comercial', 'estado_logistico'].includes(c.evento)) return c.estados?.length ? c.estados.map(estado).join(', ') : 'Cualquier estado de la etapa';
       if (c.evento === 'etiqueta_agregada') return etiqueta(c.etiqueta_id) || 'Elegí la etiqueta';

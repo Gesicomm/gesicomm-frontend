@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Trash2, Copy, Plus, X, Upload, Loader2, AlertCircle, Info, Link2, KeyRound } from "lucide-react";
-import { EditorMensaje } from "../FlujosWhatsapp";
+import { EditorMensaje, BurbujaWhatsapp } from "../FlujosWhatsapp";
 import { seguimientoService } from "../../../services/seguimiento.service";
 import { flujosConstructorService, mensajeDeError } from "../../../services/flujosConstructor.service";
 import { NOMBRE_UNIDAD, nombreNodo } from "./nodos";
@@ -33,7 +33,7 @@ function Campo({ etiqueta, ayuda, children, htmlFor }) {
   );
 }
 
-function SelectorEtiqueta({ id, valor, etiquetas, onCambiar, onEtiquetaCreada }) {
+function SelectorEtiqueta({ id, valor, etiquetas, onCambiar, onEtiquetaCreada, vacio = "Elegí una etiqueta…" }) {
   const [creando, setCreando] = useState(false);
   const [nombre, setNombre] = useState("");
   const [guardando, setGuardando] = useState(false);
@@ -57,7 +57,7 @@ function SelectorEtiqueta({ id, valor, etiquetas, onCambiar, onEtiquetaCreada })
   return (
     <>
       <select id={id} className="gw-select" value={valor ?? ""} onChange={(e) => onCambiar(e.target.value ? Number(e.target.value) : null)}>
-        <option value="">Elegí una etiqueta…</option>
+        <option value="">{vacio}</option>
         {etiquetas.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
       </select>
       {creando ? (
@@ -88,10 +88,34 @@ function Tiempo({ cantidad, unidad, onCambiar, idBase }) {
   );
 }
 
+/** Disparador de un flujo de etapa: a qué etapa del pedido pertenece y si es el principal. */
+function ConfigEtapa({ c, set, opciones }) {
+  const etapa = (opciones.etapas || []).find((e) => e.tipo === c.etapa);
+  const manual = c.etapa === "PERSONALIZADO";
+  return (
+    <>
+      <Campo etiqueta="Uso del flujo" htmlFor="cf-etapa" ayuda={etapa?.descripcion}>
+        <select id="cf-etapa" className="gw-select" value={c.etapa || ""} onChange={(e) => set({ ...c, etapa: e.target.value, principal: e.target.value === "PERSONALIZADO" ? false : c.principal })}>
+          {(opciones.etapas || []).map((e) => <option key={e.tipo} value={e.tipo}>{e.nombre}</option>)}
+        </select>
+      </Campo>
+      {!manual && (
+        <label className="cf-check">
+          <input type="checkbox" checked={!!c.principal} onChange={(e) => set({ ...c, principal: e.target.checked })} />
+          <span>Flujo principal de la etapa: el que reciben los pedidos que entran a ella</span>
+        </label>
+      )}
+      <p className="cf-nota"><Info size={16} /> {manual
+        ? "No arranca solo: el operador lo elige desde el pedido."
+        : "Cada mensaje aparece en el Tablero cuando le toca. Con el envío automático prendido sale solo; fuera de las 24 h se manda su plantilla aprobada."}</p>
+    </>
+  );
+}
+
 function ConfigDisparador({ c, set, opciones, flujo, onEtiquetaCreada }) {
   const grupos = useMemo(() => {
     const g = new Map();
-    for (const d of opciones.disparadores) g.set(d.grupo, [...(g.get(d.grupo) || []), d]);
+    for (const d of opciones.disparadores.filter((x) => x.evento !== "etapa_pedido")) g.set(d.grupo, [...(g.get(d.grupo) || []), d]);
     return [...g.entries()];
   }, [opciones.disparadores]);
   const def = opciones.disparadores.find((d) => d.evento === c.evento);
@@ -253,6 +277,35 @@ function ConfigMensaje({ c, set, variables }) {
   );
 }
 
+/** Mensaje de un flujo de etapa: lo que el Tablero muestra como columna. */
+function ConfigMensajeEtapa({ c, set, variables, opciones, onEtiquetaCreada }) {
+  const estados = [...(opciones.estados?.comercial || []), ...(opciones.estados?.logistica || [])];
+  return (
+    <>
+      <Campo etiqueta="Nombre del mensaje" htmlFor="cf-msg-nombre" ayuda="Así aparece en el Tablero.">
+        <input id="cf-msg-nombre" className="gw-input" maxLength={120} placeholder="Recordatorio" value={c.nombre || ""} onChange={(e) => set({ ...c, nombre: e.target.value })} />
+      </Campo>
+      <Campo etiqueta="Mensaje">
+        <EditorMensaje value={c.texto || ""} variables={variables} onChange={(texto) => set({ ...c, texto, formato: "texto" })} />
+      </Campo>
+      <Campo etiqueta="Vista previa" ayuda="Datos ficticios con el mismo formato que usa el mensaje real.">
+        <div className="cf-vista-previa">
+          <BurbujaWhatsapp mensaje={c.texto} variables={variables} modo="ejemplo" quien={variables.find((v) => v.key === "cliente_nombre")?.ejemplo || "Cliente"} />
+        </div>
+      </Campo>
+      <Campo etiqueta="Etiqueta al abrir" htmlFor="cf-msg-etq" ayuda="Se le pone al pedido cuando el operador abre este mensaje.">
+        <SelectorEtiqueta id="cf-msg-etq" vacio="Ninguna" valor={c.etiqueta_id} etiquetas={opciones.etiquetas} onEtiquetaCreada={onEtiquetaCreada} onCambiar={(v) => set({ ...c, etiqueta_id: v })} />
+      </Campo>
+      <Campo etiqueta="Estado que lo habilita" htmlFor="cf-msg-estado" ayuda="Al iniciar la etapa, o recién cuando el pedido llega a ese estado (por ejemplo, el aviso de despacho).">
+        <select id="cf-msg-estado" className="gw-select" value={c.estado_activador || ""} onChange={(e) => set({ ...c, estado_activador: e.target.value })}>
+          <option value="">Al iniciar esta etapa</option>
+          {estados.map((e) => <option key={e.valor} value={e.valor}>{e.nombre}</option>)}
+        </select>
+      </Campo>
+    </>
+  );
+}
+
 function ConfigPlantilla({ c, set, opciones }) {
   const elegida = opciones.plantillas.find((p) => p.nombre === c.plantilla && p.idioma === c.idioma);
   const cantidad = elegida?.parametros ?? c.parametros?.length ?? 0;
@@ -382,7 +435,9 @@ function ConfigWebhook({ c, set }) {
 }
 
 export function PanelNodo({ nodo, opciones, flujo, variablesPedido, problemas, onCambiar, onDuplicar, onEliminar, onCerrar, onEtiquetaCreada }) {
-  const variables = useMemo(() => variablesDelFlujo(variablesPedido), [variablesPedido]);
+  const deEtapa = !!flujo?.de_etapa;
+  // Los flujos de etapa usan solo las variables del pedido (las que entiende el envío de siempre).
+  const variables = useMemo(() => (deEtapa ? variablesPedido || [] : variablesDelFlujo(variablesPedido)), [variablesPedido, deEtapa]);
   const caja = useRef(null);
   // En pantallas angostas el panel queda debajo del lienzo: se trae a la vista al elegir un paso.
   useEffect(() => {
@@ -396,10 +451,14 @@ export function PanelNodo({ nodo, opciones, flujo, variablesPedido, problemas, o
   let cuerpo = null;
   switch (nodo.tipo) {
     case "disparador":
-      cuerpo = <ConfigDisparador c={c} set={set} opciones={opciones} flujo={flujo} onEtiquetaCreada={onEtiquetaCreada} />;
+      cuerpo = deEtapa
+        ? <ConfigEtapa c={c} set={set} opciones={opciones} />
+        : <ConfigDisparador c={c} set={set} opciones={opciones} flujo={flujo} onEtiquetaCreada={onEtiquetaCreada} />;
       break;
     case "enviar_mensaje":
-      cuerpo = <ConfigMensaje c={c} set={set} variables={variables} />;
+      cuerpo = deEtapa
+        ? <ConfigMensajeEtapa c={c} set={set} variables={variables} opciones={opciones} onEtiquetaCreada={onEtiquetaCreada} />
+        : <ConfigMensaje c={c} set={set} variables={variables} />;
       break;
     case "enviar_plantilla":
       cuerpo = <ConfigPlantilla c={c} set={set} opciones={opciones} />;
@@ -496,7 +555,7 @@ export function PanelNodo({ nodo, opciones, flujo, variablesPedido, problemas, o
         <button type="button" className="gw-icon-btn" onClick={onCerrar} aria-label="Cerrar panel"><X size={18} /></button>
       </div>
       <div className="cf-panel-cuerpo">
-        {accion?.descripcion && nodo.tipo !== "disparador" && <p className="cf-texto cf-texto--suave">{accion.descripcion}</p>}
+        {accion?.descripcion && nodo.tipo !== "disparador" && !deEtapa && <p className="cf-texto cf-texto--suave">{accion.descripcion}</p>}
         {problemas.length > 0 && (
           <ul className="cf-problemas">
             {problemas.map((p, i) => (

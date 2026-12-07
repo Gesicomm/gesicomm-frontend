@@ -2,15 +2,14 @@ import React, { useState, useEffect } from "react";
 import { Plus, Trash2, Edit2, Loader2, Tag, AlertCircle, ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { seguimientoService } from "../../services/seguimiento.service";
-import { FlujosWhatsapp } from "./FlujosWhatsapp";
 import { ConstructorFlujos } from "./constructorFlujos/ConstructorFlujos";
+import { EnvioAutomaticoWhatsapp } from "./EnvioAutomaticoWhatsapp";
+import "./flujos-whatsapp.css";
 
 /**
- * Configuración del seguimiento: flujos de mensajes de WhatsApp, etiquetas
- * globales y tiempos rápidos de recordatorio.
- *
- * Los flujos viven en FlujosWhatsapp.jsx: son la unidad principal (un
- * proceso con fases ordenadas) y reemplazaron a la plantilla suelta.
+ * Flujos de WhatsApp: una sola lista y un solo editor de nodos para todos
+ * (los de cada etapa del pedido y los que arrancan por otro disparador),
+ * más cómo se mandan los mensajes y las etiquetas de la cuenta.
  */
 export function SeguimientoConfig() {
   const [etiquetas, setEtiquetas] = useState([]);
@@ -19,8 +18,6 @@ export function SeguimientoConfig() {
 
   const [editandoEtiqueta, setEditandoEtiqueta] = useState(null);
   const [editandoFlujo, setEditandoFlujo] = useState(false);
-  // Flujos por fases (los abre el operador) o automatizaciones con nodos (corren solas).
-  const [modo, setModo] = useState("fases");
 
   const cargarDatos = async () => {
     setLoading(true);
@@ -87,7 +84,7 @@ export function SeguimientoConfig() {
           </Link>
           <h1 style={{ fontSize: "1.75rem", fontWeight: 800, margin: "0 0 0.5rem 0" }}>Flujos de WhatsApp</h1>
           <p style={{ color: "var(--color-fg-muted)", margin: 0 }}>
-            Administra los flujos de mensajes de WhatsApp y las etiquetas de estado global.
+            Armá los mensajes de cada etapa del pedido y los flujos que arrancan solos, y administrá las etiquetas.
           </p>
         </header>
       )}
@@ -99,33 +96,26 @@ export function SeguimientoConfig() {
         </div>
       )}
 
-      {!editandoFlujo && (
-        <div className="cf-modos" role="tablist" aria-label="Tipo de flujo">
-          <button type="button" role="tab" aria-selected={modo === "fases"} className={modo === "fases" ? "is-on" : ""} onClick={() => setModo("fases")}>Flujos por fases</button>
-          <button type="button" role="tab" aria-selected={modo === "automatizaciones"} className={modo === "automatizaciones" ? "is-on" : ""} onClick={() => setModo("automatizaciones")}>Automatizaciones</button>
-        </div>
-      )}
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "2rem" }}>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "2rem" }}>
+        {!editandoFlujo && <EnvioAutomaticoWhatsapp servicio={seguimientoService} />}
 
-        {modo === "fases"
-          ? <FlujosWhatsapp onModoEdicion={setEditandoFlujo} />
-          : <ConstructorFlujos onModoEdicion={setEditandoFlujo} />}
+        <ConstructorFlujos onModoEdicion={setEditandoFlujo} />
 
-        {!editandoFlujo && modo === "fases" && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(400px, 1fr))", gap: "2rem" }}>
+        {!editandoFlujo && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(400px, 100%), 1fr))", gap: "2rem" }}>
 
           {/* ETIQUETAS */}
           <section style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-border)", borderRadius: "12px", overflow: "hidden" }}>
             <div style={{ padding: "1.5rem", borderBottom: "1px solid var(--color-border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
                 <h2 style={{ margin: 0, fontSize: "1.1rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                  <Tag size={18} color="var(--color-success)" /> Etiquetas del Sistema
+                  <Tag size={18} color="var(--color-success)" /> Etiquetas
                 </h2>
-                <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.8rem", color: "var(--color-fg-muted)" }}>Categorías globales para identificar etapas.</p>
+                <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.875rem", color: "var(--color-fg-muted)" }}>Las que le ponés a los pedidos y que los mensajes de un flujo pueden agregar.</p>
               </div>
               <button className="btn-secondary" onClick={() => setEditandoEtiqueta({ nombre: "", color: "#3b82f6", activo: true })}>
-                <Plus size={14} /> Nueva
+                <Plus size={14} /> Agregar etiqueta
               </button>
             </div>
 

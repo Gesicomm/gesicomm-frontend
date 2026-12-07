@@ -96,8 +96,49 @@ function EjecutarAhora({ flujo, onCerrar }) {
  * historial. Guarda la definición entera con control de versión: si otra
  * pestaña (o el asistente por MCP) lo cambió, avisa en vez de pisarlo.
  */
+/** El último paso de la fila de un flujo de etapa (el que no sigue hacia ninguno). */
+function finDeLaFila(definicion) {
+  let actual = definicion.nodos.find((n) => n.tipo === "disparador");
+  const vistos = new Set();
+  while (actual && !vistos.has(actual.id)) {
+    vistos.add(actual.id);
+    const c = definicion.conexiones.find((x) => x.desde === actual.id);
+    const siguiente = c && definicion.nodos.find((n) => n.id === c.hacia);
+    if (!siguiente) return actual;
+    actual = siguiente;
+  }
+  return actual || null;
+}
+
+// Flujo de etapa: tras agregar un paso, la cadena vuelve a quedar en una fila
+// (el intercalado no queda colgando abajo con líneas cruzadas).
+function enFila(d) {
+  const inicio = d.nodos.find((n) => n.tipo === "disparador");
+  if (!inicio) return d;
+  const lugar = new Map();
+  let actual = inicio;
+  while (actual && !lugar.has(actual.id)) {
+    lugar.set(actual.id, { x: inicio.posicion.x + lugar.size * 340, y: inicio.posicion.y });
+    const c = d.conexiones.find((x) => x.desde === actual.id);
+    actual = c && d.nodos.find((n) => n.id === c.hacia);
+  }
+  return { ...d, nodos: d.nodos.map((n) => (lugar.has(n.id) ? { ...n, posicion: lugar.get(n.id) } : n)) };
+}
+
 export function EditorFlujo({ flujoInicial, opciones, variablesPedido, onVolver, onGuardado, onRecargarOpciones }) {
   const [flujo, setFlujo] = useState(flujoInicial);
+  // Flujo de una etapa del pedido: una fila de mensajes y esperas que lee el Tablero.
+  const deEtapa = !!flujoInicial.de_etapa;
+  const acciones = useMemo(
+    () => (deEtapa
+      ? opciones.acciones
+        .filter((a) => (opciones.acciones_de_etapa || []).includes(a.tipo))
+        .map((a) => (a.tipo === "enviar_mensaje"
+          ? { ...a, descripcion: "Un mensaje de texto. Aparece en el Tablero del pedido para mandarlo, o sale solo si el envío automático está prendido." }
+          : a))
+      : opciones.acciones),
+    [deEtapa, opciones],
+  );
   const [nombre, setNombre] = useState(flujoInicial.nombre);
   const [descripcion, setDescripcion] = useState(flujoInicial.descripcion || "");
   const [definicion, setDefinicion] = useState(flujoInicial.definicion);
@@ -161,17 +202,28 @@ export function EditorFlujo({ flujoInicial, opciones, variablesPedido, onVolver,
   }, [quitarConexion]);
 
   const agregar = (tipo) => {
-    // Sin nada elegido, el paso nuevo cuelga del disparador si todavía no tiene a quién seguir.
+    // Sin nada elegido, el paso nuevo va al final: en un flujo de etapa, al
+    // final de la fila; en los demás, colgado del disparador si está libre.
     const disparador = definicion.nodos.find((n) => n.tipo === "disparador");
-    const porDefecto = disparador && salidaLibre(definicion, disparador, opciones) ? disparador : null;
+    const porDefecto = deEtapa ? finDeLaFila(definicion) : (disparador && salidaLibre(definicion, disparador, opciones) ? disparador : null);
     const origen = menu?.desde ? definicion.nodos.find((n) => n.id === menu.desde) : (nodoSel || porDefecto);
-    const salida = menu?.salida || (origen ? salidaLibre(definicion, origen, opciones) : null);
+    const salida = menu?.salida || (origen ? salidaLibre(definicion, origen, opciones) || (deEtapa ? "siguiente" : null) : null);
     const id = idNuevo(definicion);
-    const nodo = { id, tipo, config: configInicial(tipo), posicion: posicionNueva(definicion, origen, opciones) };
-    cambiar((d) => ({
-      nodos: [...d.nodos, nodo],
-      conexiones: origen && salida ? [...d.conexiones.filter((c) => !(c.desde === origen.id && c.salida === salida)), { desde: origen.id, salida, hacia: id }] : d.conexiones,
-    }));
+    const config = configInicial(tipo);
+    if (deEtapa && tipo === "enviar_mensaje") config.nombre = `Mensaje ${definicion.nodos.filter((n) => n.tipo === "enviar_mensaje").length + 1}`;
+    const nodo = { id, tipo, config, posicion: posicionNueva(definicion, origen, opciones) };
+    cambiar((d) => {
+      if (!origen || !salida) return { nodos: [...d.nodos, nodo], conexiones: d.conexiones };
+      // Si esa salida ya seguía hacia otro paso, el nuevo se intercala: no deja nada suelto.
+      const antes = d.conexiones.find((c) => c.desde === origen.id && c.salida === salida);
+      const sigue = antes && (acciones.find((a) => a.tipo === tipo)?.salidas || []).includes("siguiente")
+        ? [{ desde: id, salida: "siguiente", hacia: antes.hacia }] : [];
+      const nueva = {
+        nodos: [...d.nodos, nodo],
+        conexiones: [...d.conexiones.filter((c) => !(c.desde === origen.id && c.salida === salida)), { desde: origen.id, salida, hacia: id }, ...sigue],
+      };
+      return deEtapa ? enFila(nueva) : nueva;
+    });
     setMenu(null);
     setSeleccion({ tipo: "nodo", id });
   };
@@ -246,7 +298,9 @@ export function EditorFlujo({ flujoInicial, opciones, variablesPedido, onVolver,
       const r = await flujosConstructorService.activar(flujo.id, !flujo.activo);
       setFlujo((f) => ({ ...f, ...r, definicion: f.definicion }));
       if (r.validacion) setValidacion(r.validacion);
-      setAviso({ tipo: "ok", texto: r.activo ? "Flujo activado: ya responde a su disparador." : "Flujo desactivado. Las ejecuciones en curso siguen hasta terminar; podés detenerlas desde Ejecuciones." });
+      setAviso({ tipo: "ok", texto: deEtapa
+        ? (r.activo ? "Flujo activado: los pedidos de la etapa lo usan." : "Flujo desactivado: los pedidos de la etapa dejan de usarlo.")
+        : (r.activo ? "Flujo activado: ya responde a su disparador." : "Flujo desactivado. Las ejecuciones en curso siguen hasta terminar; podés detenerlas desde Ejecuciones.") });
       onGuardado?.(r);
     } catch (e) {
       const errores = e?.response?.data?.errores;
@@ -269,12 +323,12 @@ export function EditorFlujo({ flujoInicial, opciones, variablesPedido, onVolver,
   return (
     <div ref={raiz} className={`cf-editor${ancho < 880 ? " es-angosto" : ""}${ancho < 620 ? " es-muy-angosto" : ""}`}>
       <div className="cf-editor-barra">
-        <button type="button" className="gw-btn gw-btn--quiet" onClick={volver}><ArrowLeft size={16} /> Automatizaciones</button>
+        <button type="button" className="gw-btn gw-btn--quiet" onClick={volver}><ArrowLeft size={16} /> Flujos</button>
         <div className="cf-editor-acciones">
           <span className={`cf-estado ${flujo.activo ? "cf-estado--ok" : "cf-estado--neutro"}`}>{flujo.activo ? "Activo" : "Inactivo"}</span>
           {sucio && <span className="cf-sin-guardar">Sin guardar</span>}
           <button type="button" className="gw-btn gw-btn--ghost" onClick={validar}><ShieldCheck size={16} /> Validar</button>
-          <button type="button" className="gw-btn gw-btn--ghost" onClick={() => setEjecutar(true)} disabled={sucio}><Play size={16} /> Ejecutar</button>
+          {!deEtapa && <button type="button" className="gw-btn gw-btn--ghost" onClick={() => setEjecutar(true)} disabled={sucio}><Play size={16} /> Ejecutar</button>}
           <button type="button" className="gw-btn gw-btn--ghost" onClick={alternarActivo} disabled={cambiandoActivo || guardando}>
             {cambiandoActivo && <Loader2 size={16} className="animate-spin" />} {flujo.activo ? "Desactivar" : "Activar"}
           </button>
@@ -303,10 +357,12 @@ export function EditorFlujo({ flujoInicial, opciones, variablesPedido, onVolver,
         </div>
       )}
 
-      <div className="cf-pestanas" role="tablist">
-        <button type="button" role="tab" aria-selected={pestana === "constructor"} className={pestana === "constructor" ? "is-on" : ""} onClick={() => setPestana("constructor")}>Constructor</button>
-        <button type="button" role="tab" aria-selected={pestana === "ejecuciones"} className={pestana === "ejecuciones" ? "is-on" : ""} onClick={() => setPestana("ejecuciones")}>Ejecuciones</button>
-      </div>
+      {!deEtapa && (
+        <div className="cf-pestanas" role="tablist">
+          <button type="button" role="tab" aria-selected={pestana === "constructor"} className={pestana === "constructor" ? "is-on" : ""} onClick={() => setPestana("constructor")}>Constructor</button>
+          <button type="button" role="tab" aria-selected={pestana === "ejecuciones"} className={pestana === "ejecuciones" ? "is-on" : ""} onClick={() => setPestana("ejecuciones")}>Ejecuciones</button>
+        </div>
+      )}
 
       {pestana === "ejecuciones" ? (
         <HistorialEjecuciones flujoId={flujo.id} nombresNodo={nombresNodo} disparadores={opciones.disparadores} />
@@ -358,7 +414,9 @@ export function EditorFlujo({ flujoInicial, opciones, variablesPedido, onVolver,
               <button type="button" className="gw-btn gw-btn--primary cf-agregar" onClick={() => setMenu({})}>
                 <Plus size={16} /> Agregar paso
               </button>
-              <p className="cf-ayuda cf-ayuda-lienzo">Arrastrá desde el punto de salida de un paso hasta otro para conectarlos. Tocá una conexión para quitarla.</p>
+              <p className="cf-ayuda cf-ayuda-lienzo">{deEtapa
+                ? "Los mensajes van en fila, con una espera entre ellos: el Tablero los muestra en este orden. Tocá un paso para editarlo."
+                : "Arrastrá desde el punto de salida de un paso hasta otro para conectarlos. Tocá una conexión para quitarla."}</p>
             </div>
             {nodoSel && (
               <PanelNodo
@@ -381,7 +439,7 @@ export function EditorFlujo({ flujoInicial, opciones, variablesPedido, onVolver,
 
       {menu && (
         <MenuAcciones
-          acciones={opciones.acciones}
+          acciones={acciones}
           titulo={menu.desde ? `Agregar paso en “${NOMBRE_SALIDA[menu.salida] || menu.salida}”` : nodoSel ? `Agregar paso después de “${nombreNodo(nodoSel, opciones)}”` : "Agregar paso"}
           onElegir={agregar}
           onCerrar={() => setMenu(null)}
