@@ -1,14 +1,12 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Plus, Minus, Maximize2, X, AlertCircle, Zap, MessageSquare, Clock, GitBranch, Tag, Package, Plug } from "lucide-react";
+import { Plus, Minus, Maximize2, X, AlertCircle } from "lucide-react";
+import { iconoNodo, MIME_BLOQUE } from "./bloques";
 import {
   ANCHO_NODO, ALTO_CUERPO, ALTO_SALIDA, NOMBRE_SALIDA, TONO_GRUPO,
   salidasDe, salidasConFila, altoNodo, puntoEntrada, puntoSalida, curva,
   nombreNodo, grupoNodo, resumenNodo,
 } from "./nodos";
 
-const ICONO_TONO = {
-  inicio: Zap, mensaje: MessageSquare, tiempo: Clock, logica: GitBranch, contacto: Tag, pedido: Package, integracion: Plug,
-};
 const ZOOM_MIN = 0.35;
 const ZOOM_MAX = 1.6;
 const ZOOM_LECTURA = 0.85;
@@ -22,6 +20,7 @@ const limitar = (z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
  */
 export function LienzoFlujo({
   definicion, catalogo, seleccion, conProblemas, onSeleccionar, onMoverNodo, onConectar, onAgregarDesde, encuadre,
+  onSoltarBloque, children,
 }) {
   const contenedor = useRef(null);
   const [vista, setVista] = useState({ x: 40, y: 40, z: 1 });
@@ -62,6 +61,29 @@ export function LienzoFlujo({
 
   // Encuadra al abrir el flujo (y cuando el editor lo pide, p. ej. al cambiar de flujo).
   useLayoutEffect(() => { ajustar(true); }, [encuadre]); // solo al abrir: no re-encuadrar mientras se arrastra
+
+  // El paso elegido (por ejemplo, uno recién agregado) siempre queda a la vista.
+  const idSel = seleccion?.tipo === "nodo" ? seleccion.id : null;
+  useEffect(() => {
+    const el = contenedor.current;
+    const n = idSel && definicion.nodos.find((x) => x.id === idSel);
+    if (!el || !n) return;
+    const { width, height } = el.getBoundingClientRect();
+    setVista((v) => {
+      const x0 = n.posicion.x * v.z + v.x;
+      const y0 = n.posicion.y * v.z + v.y;
+      const x1 = x0 + (ANCHO_NODO + 50) * v.z;
+      const y1 = y0 + altoNodo(n, catalogo) * v.z;
+      const m = 32;
+      let dx = 0;
+      let dy = 0;
+      if (x1 > width - m) dx = width - m - x1;
+      if (x0 + dx < m) dx = m - x0;
+      if (y1 > height - m) dy = height - m - y1;
+      if (y0 + dy < 72) dy = 72 - y0;
+      return dx || dy ? { ...v, x: v.x + dx, y: v.y + dy } : v;
+    });
+  }, [idSel]); // solo al cambiar de paso: arrastrarlo no mueve la vista
 
   const zoomEn = useCallback((factor, cx, cy) => {
     setVista((v) => {
@@ -129,13 +151,33 @@ export function LienzoFlujo({
     }
   };
 
+  // Un bloque arrastrado desde la paleta cae donde se suelta.
+  const [sobre, setSobre] = useState(false);
+  const alArrastrarEncima = (e) => {
+    if (!onSoltarBloque || !Array.from(e.dataTransfer.types || []).includes(MIME_BLOQUE)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+    if (!sobre) setSobre(true);
+  };
+  const alSoltar = (e) => {
+    setSobre(false);
+    const crudo = e.dataTransfer.getData(MIME_BLOQUE);
+    if (!crudo || !onSoltarBloque) return;
+    e.preventDefault();
+    const p = aPlano(e.clientX, e.clientY);
+    onSoltarBloque(JSON.parse(crudo), { x: Math.round(p.x - ANCHO_NODO / 2), y: Math.round(p.y - ALTO_CUERPO / 2) });
+  };
+
   const porId = new Map(definicion.nodos.map((n) => [n.id, n]));
   const conexionSel = seleccion?.tipo === "conexion" ? seleccion.id : null;
 
   return (
     <div
       ref={contenedor}
-      className="cf-lienzo"
+      className={`cf-lienzo${sobre ? " is-soltando" : ""}`}
+      onDragOver={alArrastrarEncima}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setSobre(false); }}
+      onDrop={alSoltar}
       onPointerDown={(e) => empezar(e, { modo: "fondo", vista: { ...vistaRef.current } })}
       onPointerMove={mover}
       onPointerUp={soltar}
@@ -182,7 +224,7 @@ export function LienzoFlujo({
           const salidas = salidasDe(n, catalogo);
           const filas = salidasConFila(salidas);
           const tono = TONO_GRUPO[grupoNodo(n, catalogo)] || "logica";
-          const Icono = ICONO_TONO[tono] || GitBranch;
+          const Icono = iconoNodo(n);
           const sel = seleccion?.tipo === "nodo" && seleccion.id === n.id;
           const problema = conProblemas?.has(n.id);
           return (
@@ -238,6 +280,8 @@ export function LienzoFlujo({
           );
         })}
       </div>
+
+      {children}
 
       <div className="cf-zoom" onPointerDown={(e) => e.stopPropagation()}>
         <button type="button" onClick={() => zoomEn(1 / 1.2)} aria-label="Alejar"><Minus size={16} /></button>

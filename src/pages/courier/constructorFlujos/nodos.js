@@ -4,6 +4,8 @@
  * backend (/seguimiento/constructor/opciones). Acá solo se decide cómo se ven.
  */
 
+import { presentarDisparador } from './bloques';
+
 export const ANCHO_NODO = 248;
 export const ALTO_CUERPO = 76;
 export const ALTO_SALIDA = 30;
@@ -81,7 +83,8 @@ export function configInicial(tipo) {
 export function nombreNodo(nodo, catalogo) {
   if (nodo.tipo === 'disparador') {
     if (nodo.config?.evento === 'etapa_pedido') return catalogo?.etapas?.find((e) => e.tipo === nodo.config.etapa)?.nombre || 'Etapa del pedido';
-    return catalogo?.disparadores?.find((d) => d.evento === nodo.config?.evento)?.nombre || 'Elegí el disparador';
+    const d = catalogo?.disparadores?.find((x) => x.evento === nodo.config?.evento);
+    return d ? presentarDisparador(d).nombreCorto : 'Elegí el disparador';
   }
   // Los mensajes de un flujo de etapa tienen nombre propio (la columna del Tablero).
   if (nodo.tipo === 'enviar_mensaje' && nodo.config?.nombre) return nodo.config.nombre;

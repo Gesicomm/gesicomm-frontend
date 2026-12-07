@@ -1,82 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Plus, Search, Loader2, Copy, Trash2, AlertCircle, X, Workflow } from "lucide-react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Plus, Search, Loader2, Copy, Trash2, AlertCircle, Workflow } from "lucide-react";
 import { flujosConstructorService, mensajeDeError } from "../../../services/flujosConstructor.service";
 import { seguimientoService } from "../../../services/seguimiento.service";
 import { EditorFlujo } from "./EditorFlujo";
 import { fechaCorta } from "./nodos";
 import "./constructor-flujos.css";
-
-function NuevoFlujo({ opciones, onCrear, onCerrar }) {
-  const [nombre, setNombre] = useState("");
-  // "etapa:<TIPO>" para un flujo de etapa; si no, el evento del disparador.
-  const [inicio, setInicio] = useState(`etapa:${opciones.etapas?.[0]?.tipo || "CONFIRMACION_PEDIDO_WEB"}`);
-  const esEtapa = inicio.startsWith("etapa:");
-  const etapa = esEtapa ? opciones.etapas?.find((e) => `etapa:${e.tipo}` === inicio) : null;
-  const disparador = esEtapa ? null : opciones.disparadores.find((d) => d.evento === inicio);
-  const [creando, setCreando] = useState(false);
-  const [error, setError] = useState(null);
-  const enviar = async (e) => {
-    e.preventDefault();
-    if (!nombre.trim()) return;
-    setCreando(true);
-    setError(null);
-    try {
-      await onCrear({
-        nombre: nombre.trim(),
-        definicion: {
-          nodos: [{
-            id: "inicio", tipo: "disparador", posicion: { x: 80, y: 120 },
-            config: esEtapa ? { evento: "etapa_pedido", etapa: etapa?.tipo } : { evento: inicio },
-          }],
-          conexiones: [],
-        },
-      });
-    } catch (err) {
-      setError(mensajeDeError(err, "No se pudo crear el flujo."));
-      setCreando(false);
-    }
-  };
-  return (
-    <div className="cf-capa" onClick={onCerrar}>
-      <form className="cf-menu cf-menu--chico" role="dialog" aria-label="Nuevo flujo" onClick={(e) => e.stopPropagation()} onSubmit={enviar}>
-        <div className="cf-menu-cabeza">
-          <h3 className="cf-subtitulo">Nuevo flujo</h3>
-          <button type="button" className="gw-icon-btn" onClick={onCerrar} aria-label="Cerrar"><X size={18} /></button>
-        </div>
-        <div className="cf-menu-cuerpo">
-          <label className="cf-campo">
-            <span className="cf-campo-etiqueta">Nombre</span>
-            <input className="gw-input" autoFocus maxLength={120} placeholder="Recuperar ventas sin confirmar" value={nombre} onChange={(e) => setNombre(e.target.value)} />
-          </label>
-          <label className="cf-campo">
-            <span className="cf-campo-etiqueta">¿Qué lo inicia?</span>
-            <select className="gw-select" value={inicio} onChange={(e) => setInicio(e.target.value)}>
-              <optgroup label="Etapa del pedido (se ve en el Tablero)">
-                {(opciones.etapas || []).map((e) => <option key={e.tipo} value={`etapa:${e.tipo}`}>{e.nombre}</option>)}
-              </optgroup>
-              <optgroup label="Otro disparador (corre solo)">
-                {opciones.disparadores.filter((d) => d.evento !== "etapa_pedido").map((d) => <option key={d.evento} value={d.evento}>{d.nombre}</option>)}
-              </optgroup>
-            </select>
-            <span className="cf-ayuda">
-              {esEtapa
-                ? `${etapa?.descripcion || ""} Arranca con los mensajes base de la etapa, que después editás.`
-                : `${disparador?.descripcion || ""} Lo podés cambiar después.`}
-            </span>
-          </label>
-          <p className="cf-texto cf-texto--suave">El flujo se crea desactivado. Lo activás cuando termines de armarlo.</p>
-          {error && <p className="cf-nota cf-nota--alerta"><AlertCircle size={16} /> <span className="cf-pre">{error}</span></p>}
-        </div>
-        <div className="cf-panel-pie">
-          <button type="button" className="gw-btn gw-btn--ghost" onClick={onCerrar}>Cancelar</button>
-          <button type="submit" className="gw-btn gw-btn--primary" disabled={creando || !nombre.trim()}>
-            {creando ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />} Crear y armar
-          </button>
-        </div>
-      </form>
-    </div>
-  );
-}
 
 /**
  * Todos los flujos de WhatsApp, con nodos (estilo ManyChat/FunnelChat): los
@@ -94,7 +22,6 @@ export function ConstructorFlujos({ onModoEdicion }) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const [editando, setEditando] = useState(null);
-  const [nuevo, setNuevo] = useState(false);
   const [ocupado, setOcupado] = useState(null);
 
   const cargarOpciones = useCallback(async () => {
@@ -143,11 +70,11 @@ export function ConstructorFlujos({ onModoEdicion }) {
     }
   };
 
-  const crear = async (payload) => {
-    const f = await flujosConstructorService.crear(payload);
-    setNuevo(false);
-    await cargarOpciones();
-    setEditando(await flujosConstructorService.obtener(f.id));
+  // Un flujo nuevo abre el lienzo en blanco; se crea recién al primer Guardar.
+  const sesionNueva = useRef(0);
+  const nuevoFlujo = () => {
+    sesionNueva.current += 1;
+    setEditando({ clave: `nuevo-${sesionNueva.current}`, id: null, nombre: "Nuevo flujo", descripcion: "", activo: false, de_etapa: false, version: 0, definicion: { nodos: [], conexiones: [] } });
   };
 
   const alternar = async (f) => {
@@ -198,12 +125,14 @@ export function ConstructorFlujos({ onModoEdicion }) {
   if (editando && opciones) {
     return (
       <EditorFlujo
-        key={editando.id}
+        key={editando.clave || editando.id}
         flujoInicial={editando}
         opciones={opciones}
         variablesPedido={variablesPedido}
         onVolver={() => { setEditando(null); cargarLista(); cargarOpciones().catch(() => {}); }}
         onRecargarOpciones={cargarOpciones}
+        onCreado={() => cargarOpciones().catch(() => {})}
+        onNuevoFlujo={nuevoFlujo}
       />
     );
   }
@@ -217,7 +146,7 @@ export function ConstructorFlujos({ onModoEdicion }) {
           <h2 id="cf-lista-titulo" className="cf-titulo">Flujos</h2>
           <p className="cf-texto cf-texto--suave">Cada etapa del pedido tiene su flujo de mensajes, que el equipo ve en el Tablero. También podés crear flujos que arrancan solos por un mensaje, una palabra clave, una etiqueta o un webhook.</p>
         </div>
-        <button type="button" className="gw-btn gw-btn--primary" onClick={() => setNuevo(true)} disabled={!opciones}><Plus size={16} /> Nuevo flujo</button>
+        <button type="button" className="gw-btn gw-btn--primary" onClick={nuevoFlujo} disabled={!opciones}><Plus size={16} /> Nuevo flujo</button>
       </div>
 
       <div className="cf-filtros">
@@ -241,7 +170,7 @@ export function ConstructorFlujos({ onModoEdicion }) {
           <Workflow size={28} aria-hidden="true" />
           <p className="cf-texto">{filtros.buscar || filtros.estado !== "todos" ? "No hay flujos con esos filtros." : "Todavía no hay flujos."}</p>
           {!filtros.buscar && filtros.estado === "todos" && (
-            <button type="button" className="gw-btn gw-btn--primary" onClick={() => setNuevo(true)} disabled={!opciones}><Plus size={16} /> Crear el primero</button>
+            <button type="button" className="gw-btn gw-btn--primary" onClick={nuevoFlujo} disabled={!opciones}><Plus size={16} /> Crear el primero</button>
           )}
         </div>
       )}
@@ -292,7 +221,6 @@ export function ConstructorFlujos({ onModoEdicion }) {
         </div>
       )}
 
-      {nuevo && opciones && <NuevoFlujo opciones={opciones} onCrear={crear} onCerrar={() => setNuevo(false)} />}
     </section>
   );
 }

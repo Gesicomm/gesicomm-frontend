@@ -438,12 +438,6 @@ export function PanelNodo({ nodo, opciones, flujo, variablesPedido, problemas, o
   const deEtapa = !!flujo?.de_etapa;
   // Los flujos de etapa usan solo las variables del pedido (las que entiende el envío de siempre).
   const variables = useMemo(() => (deEtapa ? variablesPedido || [] : variablesDelFlujo(variablesPedido)), [variablesPedido, deEtapa]);
-  const caja = useRef(null);
-  // En pantallas angostas el panel queda debajo del lienzo: se trae a la vista al elegir un paso.
-  useEffect(() => {
-    const r = caja.current?.getBoundingClientRect();
-    if (r && r.top > window.innerHeight - 80) caja.current.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
   const c = nodo.config || {};
   const set = (config) => onCambiar(nodo.id, config);
   const accion = opciones.acciones.find((a) => a.tipo === nodo.tipo);
@@ -546,7 +540,7 @@ export function PanelNodo({ nodo, opciones, flujo, variablesPedido, problemas, o
   }
 
   return (
-    <aside ref={caja} className="cf-panel" aria-label={`Configuración: ${nombreNodo(nodo, opciones)}`}>
+    <aside className="cf-panel" aria-label={`Configuración: ${nombreNodo(nodo, opciones)}`}>
       <div className="cf-panel-cabeza">
         <div>
           <p className="cf-panel-tipo">{nodo.tipo === "disparador" ? "Disparador" : accion?.grupo}</p>
