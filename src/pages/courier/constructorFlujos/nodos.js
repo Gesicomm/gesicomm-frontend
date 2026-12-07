@@ -112,7 +112,12 @@ export function resumenNodo(nodo, catalogo) {
       if (c.evento === 'palabra_clave') return c.palabras?.length ? `${c.coincidencia === 'exacta' ? 'Es' : 'Contiene'}: ${c.palabras.join(', ')}` : 'Sin palabras todavía';
       if (['estado_comercial', 'estado_logistico'].includes(c.evento)) return c.estados?.length ? c.estados.map(estado).join(', ') : 'Cualquier estado de la etapa';
       if (c.evento === 'etiqueta_agregada') return etiqueta(c.etiqueta_id) || 'Elegí la etiqueta';
-      if (c.evento === 'anuncio_meta') return c.anuncio_id ? `Anuncio ${c.anuncio_id}` : 'Cualquier anuncio';
+      if (c.evento === 'anuncio_meta') {
+        const lista = c.anuncios?.length ? c.anuncios : (c.anuncio_id ? [{ id: c.anuncio_id }] : []);
+        if (!lista.length) return 'Cualquier anuncio';
+        const primero = lista[0].nombre || `Anuncio ${lista[0].id}`;
+        return lista.length > 1 ? `${primero} y ${lista.length - 1} más` : primero;
+      }
       if (c.evento === 'nuevo_pedido') return c.solo_pedidos ? 'Solo pedidos (no leads)' : 'Pedidos y leads';
       return catalogo?.disparadores?.find((d) => d.evento === c.evento)?.descripcion || '';
     case 'enviar_mensaje':

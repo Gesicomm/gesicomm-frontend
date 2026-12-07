@@ -54,3 +54,13 @@ describe("resumen de cada paso", () => {
     expect(formatoTiempo(3, "horas")).toBe("3 horas");
   });
 });
+
+describe("disparador de anuncios", () => {
+  const disp = (config) => resumenNodo({ tipo: "disparador", config: { evento: "anuncio_meta", ...config } }, catalogo);
+  it("muestra el nombre del anuncio y cuántos más hay", () => {
+    expect(disp({})).toBe("Cualquier anuncio");
+    expect(disp({ anuncios: [{ id: "1", nombre: "Video crema" }] })).toBe("Video crema");
+    expect(disp({ anuncios: [{ id: "1", nombre: "Video crema" }, { id: "2", nombre: "" }] })).toBe("Video crema y 1 más");
+    expect(disp({ anuncio_id: "55" })).toBe("Anuncio 55");
+  });
+});

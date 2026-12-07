@@ -22,6 +22,9 @@ export const flujosConstructorService = {
   tokenWebhook: async (id) => (await api.post(`${base}/flujos/${id}/webhook-token`)).data,
   ejecutar: async (id, { contacto, envioId, nombre } = {}) =>
     (await api.post(`${base}/flujos/${id}/ejecutar`, { contacto, envio_id: envioId, nombre })).data,
+  /** Anuncios de la conexión de Publicidad; Meta filtra por nombre y pagina con cursor. */
+  anuncios: async ({ cuentaId, buscar = '', cursor } = {}) =>
+    (await api.post(`${base}/anuncios/buscar`, { cuenta_id: cuentaId, buscar, cursor })).data,
   subirArchivo: async (archivo) => {
     const form = new FormData();
     form.append('archivo', archivo);

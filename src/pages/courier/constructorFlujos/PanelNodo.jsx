@@ -4,6 +4,7 @@ import { EditorMensaje, BurbujaWhatsapp } from "../FlujosWhatsapp";
 import { seguimientoService } from "../../../services/seguimiento.service";
 import { flujosConstructorService, mensajeDeError } from "../../../services/flujosConstructor.service";
 import { NOMBRE_UNIDAD, nombreNodo } from "./nodos";
+import SelectorAnuncios from "./SelectorAnuncios";
 
 const NOMBRE_OP = {
   tiene: "tiene", no_tiene: "no tiene", contiene: "contiene", no_contiene: "no contiene", igual: "es igual a", distinto: "es distinto de",
@@ -145,9 +146,10 @@ function ConfigDisparador({ c, set, opciones, flujo, onEtiquetaCreada }) {
         </>
       )}
       {c.evento === "anuncio_meta" && (
-        <Campo etiqueta="ID del anuncio (opcional)" htmlFor="cf-anuncio" ayuda="Vacío: cualquier anuncio de clic a WhatsApp.">
-          <input id="cf-anuncio" className="gw-input" inputMode="numeric" value={c.anuncio_id || ""} onChange={(e) => set({ ...c, anuncio_id: e.target.value.replace(/\D/g, "") })} />
-        </Campo>
+        <SelectorAnuncios
+          anuncios={c.anuncios?.length ? c.anuncios : (c.anuncio_id ? [{ id: c.anuncio_id, nombre: "" }] : [])}
+          onCambiar={(anuncios) => { const { anuncio_id: _viejo, ...resto } = c; set({ ...resto, anuncios }); }}
+        />
       )}
       {c.evento === "nuevo_pedido" && (
         <label className="cf-check">
