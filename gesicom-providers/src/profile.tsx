@@ -27,7 +27,7 @@ export function ProfilePage({ account, done }: { account: Account; done: (accoun
   }
 
   return <>
-    <Section title={profile ? 'Configuración' : 'Completá tu perfil comercial'} description={profile ? 'Datos de tu empresa y persona de contacto.' : 'Agregá los datos de tu negocio para empezar a cargar productos.'} />
+    <Section title={profile ? 'Configuración' : 'Activá tu perfil de proveedor'} description={profile ? 'Datos de tu empresa y persona de contacto.' : 'Con tu cuenta de Gesicom ya podés ser proveedor. Completá los datos de tu empresa para empezar a cargar productos.'} />
     {!profile && <ol className="steps"><li aria-current="step">Perfil comercial</li><li>Carga de productos</li><li>Revisión del catálogo</li><li>Recepción de pedidos</li></ol>}
     {error && <Feedback error={error} />}
     {saved && <p className="success" role="status">Guardamos los datos de tu empresa.</p>}

@@ -43,8 +43,8 @@ export function Home({ profile }: { profile: Profile }) {
     </section>}
     <section className="quick-links"><h2>Acciones rápidas</h2><div className="quick-grid">
       <RouteCard to="/productos?nuevo=1" icon={<Plus size={20} />} title="Cargar un producto" description="Ingresá sus datos de forma manual." />
-      <RouteCard to="/importaciones" icon={<Sheet size={20} />} title="Importar una planilla" description="Cargá productos mediante Excel o CSV." />
-      <RouteCard to="/integraciones" icon={<KeyRound size={20} />} title="Conectar un sistema" description="Sincronizá tu catálogo mediante la API." />
+      <RouteCard to="/importaciones" icon={<Sheet size={20} />} title="Cargar con Excel" description="Descargá la plantilla, completala y subila." />
+      <RouteCard to="/integraciones" icon={<KeyRound size={20} />} title="Conectar un asistente de IA" description="Cargá productos conversando con Claude o Cursor." />
     </div></section>
     <Notices />
   </>;

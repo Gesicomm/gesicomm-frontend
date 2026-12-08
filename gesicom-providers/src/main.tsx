@@ -19,7 +19,7 @@ import { BuyerTracking } from './tracking';
 const navigation = [
   { path: '/', title: 'Inicio', icon: House },
   { path: '/productos', title: 'Mis productos', icon: Boxes },
-  { path: '/importaciones', title: 'Importaciones', icon: Sheet },
+  { path: '/importaciones', title: 'Cargar con Excel', icon: Sheet },
   { path: '/pedidos', title: 'Pedidos', icon: ClipboardList },
   { path: '/integraciones', title: 'Integraciones', icon: KeyRound },
   { path: '/configuracion', title: 'Configuración', icon: Settings },
@@ -34,11 +34,11 @@ function App() {
   const account = changed || session.data;
 
   async function logout() {
-    try {
-      await auth('logout', {});
-      setChanged(null);
-      session.refresh();
-    } catch (error) { setExitError(error as Error); }
+    setExitError(null);
+    try { await auth('logout', {}); }
+    catch (error) { setExitError(error as Error); return; }
+    // Recarga completa: descarta el estado en memoria de la cuenta anterior.
+    window.location.replace('/');
   }
 
   if (!account && session.loading) return <main className="session-loading"><Brand /><Loading /></main>;
@@ -72,5 +72,6 @@ function App() {
 
 createRoot(document.getElementById('root')!).render(<BrowserRouter><Routes>
   <Route path="/seguimiento-pedido" element={<BuyerTracking />} />
+  <Route path="/validar-cuenta" element={<Access onSession={() => window.location.replace('/')} />} />
   <Route path="*" element={<App />} />
 </Routes></BrowserRouter>);

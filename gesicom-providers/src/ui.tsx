@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, CircleAlert, PackageOpen, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -22,10 +22,10 @@ export function Empty({ title, description, action }: { title: string; descripti
   return <div className="empty"><div className="tile-icon"><PackageOpen size={23} /></div><h2>{title}</h2><p>{description}</p>{action}</div>;
 }
 
-export function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+export function Dialog({ title, close, children, wide = false }: { title: string; close: () => void; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); }, []);
-  return <dialog ref={ref} onCancel={event => { event.preventDefault(); close(); }} aria-label={title}>
+  return <dialog ref={ref} className={wide ? 'wide' : undefined} onCancel={event => { event.preventDefault(); close(); }} aria-label={title}>
     <header className="dialog-heading"><h2>{title}</h2><button className="icon-button" aria-label="Cerrar" onClick={close}><X size={20} /></button></header>
     {children}
   </dialog>;
@@ -33,4 +33,24 @@ export function Dialog({ title, close, children }: { title: string; close: () =>
 
 export function RouteCard({ icon, title, description, to }: { icon: ReactNode; title: string; description: string; to: string }) {
   return <Link to={to} className="route-card"><span className="tile-icon">{icon}</span><div><strong>{title}</strong><p>{description}</p></div><ArrowRight className="route-arrow" size={18} /></Link>;
+}
+
+const miles = new Intl.NumberFormat('es-PY', { maximumFractionDigits: 0 });
+
+/** Campo numérico con separador de miles (42.000). Envía el número sin formato en un input oculto. */
+export function NumberField({ name, label, defaultValue, prefix, suffix, required, disabled, help, max = 2147483647 }: {
+  name: string; label: string; defaultValue?: number; prefix?: string; suffix?: string; required?: boolean; disabled?: boolean; help?: ReactNode; max?: number;
+}) {
+  const [digits, setDigits] = useState(defaultValue === undefined || defaultValue === null ? '' : String(defaultValue));
+  const shown = digits === '' ? '' : miles.format(Number(digits));
+  return <label>{label}
+    <span className={'affix-field' + (disabled ? ' disabled' : '')}>
+      {prefix && <span className="affix">{prefix}</span>}
+      <input inputMode="numeric" autoComplete="off" value={shown} disabled={disabled} required={required} placeholder="0"
+        onChange={event => { const next = event.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 10); setDigits(next === '' ? '' : String(Math.min(Number(next), max))); }} />
+      {suffix && <span className="affix">{suffix}</span>}
+    </span>
+    <input type="hidden" name={name} value={digits} disabled={disabled} />
+    {help && <small>{help}</small>}
+  </label>;
 }

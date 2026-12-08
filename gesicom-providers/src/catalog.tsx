@@ -1,8 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowDownToLine, ChevronLeft, ChevronRight, ImageIcon, Plus, Search } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowDownToLine, ChevronLeft, ChevronRight, ClipboardCheck, ImageIcon, ImagePlus, Plus, Search, Star, Trash2 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { fecha, guaranies, json, portal, usePortal } from './api';
-import { Action, Dialog, Empty, Feedback, Loading, Section } from './ui';
+import { fecha, guaranies, json, numero, portal, usePortal } from './api';
+import { Action, Dialog, Empty, Feedback, Loading, NumberField, Section } from './ui';
 
 type Product = {
   id: number; sku: string; nombre: string; descripcion?: string; precio: number; stock: number; activo: boolean;
@@ -44,13 +44,78 @@ function VariantStock({ productId }: { productId: number }) {
   </section>;
 }
 
-function ProductDialog({ product, close, done }: { product: Product | null; close: () => void; done: () => void }) {
+type Photo = { key: string; url?: string; preview: string; uploading: boolean; error?: string };
+
+function PhotoUploader({ photos, setPhotos }: { photos: Photo[]; setPhotos: (update: (previous: Photo[]) => Photo[]) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const limit = 8;
+
+  async function add(files: FileList | File[]) {
+    const list = Array.from(files).filter(file => /^image\/(jpeg|png|webp)$/.test(file.type)).slice(0, Math.max(0, limit - photos.length));
+    for (const file of list) {
+      const key = Math.random().toString(36).slice(2);
+      setPhotos(previous => [...previous, { key, preview: URL.createObjectURL(file), uploading: true }]);
+      const body = new FormData();
+      body.append('imagen', file);
+      portal<{ url: string }>('/imagenes', { method: 'POST', body })
+        .then(({ url }) => setPhotos(previous => previous.map(photo => photo.key === key ? { ...photo, url, uploading: false } : photo)))
+        .catch(failure => setPhotos(previous => previous.map(photo => photo.key === key ? { ...photo, uploading: false, error: (failure as Error).message } : photo)));
+    }
+  }
+  function move(index: number) {
+    setPhotos(previous => { const next = [...previous]; const [item] = next.splice(index, 1); next.unshift(item); return next; });
+  }
+
+  return <div className="photo-uploader">
+    <div className="photo-grid">
+      {photos.map((photo, index) => <figure key={photo.key} className="photo" data-state={photo.error ? 'error' : photo.uploading ? 'uploading' : 'ok'}>
+        <img src={photo.preview} alt={'Foto ' + (index + 1)} />
+        {index === 0 && !photo.error && <span className="photo-main">Principal</span>}
+        {photo.uploading && <span className="photo-overlay"><span className="spinner" />Subiendo…</span>}
+        {photo.error && <span className="photo-overlay error">{photo.error}</span>}
+        <div className="photo-actions">
+          {index > 0 && !photo.error && <button type="button" onClick={() => move(index)} aria-label="Usar como principal" title="Usar como principal"><Star size={14} /></button>}
+          <button type="button" onClick={() => setPhotos(previous => previous.filter(item => item.key !== photo.key))} aria-label="Quitar foto" title="Quitar foto"><Trash2 size={14} /></button>
+        </div>
+      </figure>)}
+      {photos.length < limit && <button type="button" className="photo-add" data-dragging={dragging} data-empty={!photos.length}
+        onClick={() => input.current?.click()}
+        onDragOver={event => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}
+        onDrop={event => { event.preventDefault(); setDragging(false); void add(event.dataTransfer.files); }}>
+        <ImagePlus size={photos.length ? 22 : 30} />
+        <strong>{photos.length ? 'Agregar' : 'Arrastrá tus fotos o tocá para elegirlas'}</strong>
+        {!photos.length && <small>JPG, PNG o WebP · hasta {limit} fotos · la primera es la principal</small>}
+      </button>}
+    </div>
+    <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={event => { if (event.target.files) void add(event.target.files); event.target.value = ''; }} />
+  </div>;
+}
+
+function ProductDialog({ product, close, done, categories }: { product: Product | null; close: () => void; done: () => void; categories: string[] }) {
   const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
+  const [photos, setPhotosState] = useState<Photo[]>([]);
+  const [touched, setTouched] = useState(false);
+  const [description, setDescription] = useState(product?.descripcion || '');
+  const detail = usePortal<Product & { imagenes?: string[] }>(product ? '/productos/' + product.id : null);
+  const setPhotos = (update: (previous: Photo[]) => Photo[]) => { setTouched(true); setPhotosState(update); };
+
+  useEffect(() => {
+    if (detail.data?.imagenes && !touched) setPhotosState(detail.data.imagenes.map(url => ({ key: url, url, preview: url, uploading: false })));
+    if (detail.data?.descripcion && !description) setDescription(detail.data.descripcion);
+  }, [detail.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const uploading = photos.some(photo => photo.uploading);
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const { imagen, precio, stock, ...fields } = Object.fromEntries(new FormData(event.currentTarget));
-    const payload = { ...fields, precio: Number(precio), ...(!product?.tiene_variantes ? { stock: Number(stock) } : {}), ...(imagen ? { imagenes: [imagen] } : {}) };
+    const { precio, stock, ...fields } = Object.fromEntries(new FormData(event.currentTarget));
+    const imagenes = photos.filter(photo => photo.url && !photo.error).map(photo => photo.url as string);
+    const payload = {
+      ...fields, descripcion: description, precio: Number(precio),
+      ...(!product?.tiene_variantes ? { stock: Number(stock) } : {}),
+      ...(!product || touched ? { imagenes } : {}),
+    };
     setBusy(true);
     setError(null);
     try {
@@ -60,18 +125,31 @@ function ProductDialog({ product, close, done }: { product: Product | null; clos
     finally { setBusy(false); }
   }
 
-  return <Dialog title={product ? 'Editar producto' : 'Nuevo producto'} close={close}>
-    {error && <Feedback error={error} />}
-    <form className="form form-grid" onSubmit={save}>
-      <label className="span-all">Nombre<input name="nombre" defaultValue={product?.nombre} maxLength={255} required /></label>
-      <label>SKU<input name="sku" defaultValue={product?.sku} readOnly={!!product} maxLength={100} required /></label>
-      <label>Categoría<input name="categoria" defaultValue={product?.categoria} maxLength={150} /></label>
-      <label>Precio de proveedor en Gs.<input name="precio" type="number" min={0} max={2147483647} step={1} defaultValue={product?.precio} required /></label>
-      <label>Unidades disponibles<input name="stock" type="number" min={0} max={2147483647} step={1} defaultValue={product?.stock} disabled={product?.tiene_variantes} required /></label>
-      <label className="span-all">Descripción<textarea name="descripcion" rows={3} maxLength={10000} defaultValue={product?.descripcion} /></label>
-      <label className="span-all">URL HTTPS de imagen<input name="imagen" type="url" placeholder="https://" pattern="https://.*" maxLength={500} /><small>{product ? 'Si agregás una URL, reemplazará las imágenes actuales.' : 'Podés agregar una imagen pública del producto.'}</small></label>
-      {!product && <p className="span-all help">Los productos nuevos se publican después de la revisión de Gesicom.</p>}
-      <div className="span-all actions"><button type="button" className="button secondary" onClick={close}>Cancelar</button><button className="button primary" disabled={busy}>{busy ? 'Guardando…' : 'Guardar producto'}</button></div>
+  return <Dialog title={product ? 'Editar producto' : 'Nuevo producto'} close={close} wide>
+    <form className="product-form" onSubmit={save}>
+      <section className="form-section">
+        <header><span className="section-index">1</span><div><h3>Fotos</h3><p>Las fotos venden: usá fondo claro y buena luz.</p></div></header>
+        <PhotoUploader photos={photos} setPhotos={setPhotos} />
+      </section>
+      <section className="form-section">
+        <header><span className="section-index">2</span><div><h3>Datos del producto</h3><p>Así lo van a ver las tiendas.</p></div></header>
+        <div className="form form-grid">
+          <label className="span-all">Nombre del producto<input name="nombre" defaultValue={product?.nombre} maxLength={255} placeholder="Ej.: Cuaderno A5 tapa dura 96 hojas" required /></label>
+          <label>Código (SKU)<input name="sku" defaultValue={product?.sku} readOnly={!!product} maxLength={100} placeholder="Ej.: CUA-A5-96" required /><small>{product ? 'El código no se puede cambiar.' : 'Tu código interno. No se puede repetir.'}</small></label>
+          <label>Categoría<input name="categoria" list="product-categories" defaultValue={product?.categoria} maxLength={150} placeholder="Ej.: Papelería" /><datalist id="product-categories">{categories.map(name => <option value={name} key={name} />)}</datalist></label>
+          <label className="span-all">Descripción<textarea rows={4} maxLength={10000} value={description} onChange={event => setDescription(event.target.value)} placeholder="Medidas, materiales, colores, qué incluye…" /><small className="counter">{numero.format(description.length)} / 10.000</small></label>
+        </div>
+      </section>
+      <section className="form-section">
+        <header><span className="section-index">3</span><div><h3>Precio y stock</h3><p>Tu precio de venta a Gesicom, en guaraníes.</p></div></header>
+        <div className="form form-grid">
+          <NumberField name="precio" label="Precio de proveedor" prefix="Gs." defaultValue={product?.precio} required />
+          <NumberField name="stock" label="Unidades disponibles" suffix="u." defaultValue={product?.stock} disabled={product?.tiene_variantes} required={!product?.tiene_variantes} help={product?.tiene_variantes ? 'Este producto tiene variantes: cargá el stock de cada una abajo.' : undefined} />
+        </div>
+      </section>
+      {!product && <p className="help review-note"><ClipboardCheck size={16} />Los productos nuevos se publican después de la revisión de Gesicom.</p>}
+      {error && <Feedback error={error} />}
+      <footer className="dialog-footer"><button type="button" className="button secondary" onClick={close}>Cancelar</button><button className="button primary" disabled={busy || uploading}>{uploading ? 'Esperando fotos…' : busy ? 'Guardando…' : product ? 'Guardar cambios' : 'Crear producto'}</button></footer>
     </form>
     {product?.tiene_variantes && <VariantStock productId={product.id} />}
   </Dialog>;
@@ -135,7 +213,7 @@ export function Products() {
   const toggle = (id: number) => setSelected(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id]);
 
   return <>
-    <Section title="Mis productos" description="Gestioná los precios, el stock y la publicación de tu catálogo." actions={<><Action to="/importaciones" secondary><ArrowDownToLine size={17} />Importar</Action><button className="button primary" onClick={() => setEditor('new')}><Plus size={18} />Nuevo producto</button></>} />
+    <Section title="Mis productos" description="Gestioná los precios, el stock y la publicación de tu catálogo." actions={<><Action to="/importaciones" secondary><ArrowDownToLine size={17} />Cargar con Excel</Action><button className="button primary" onClick={() => setEditor('new')}><Plus size={18} />Nuevo producto</button></>} />
     <div className="panel catalog-panel">
       <div className="filters">
         <form className="search" onSubmit={event => { event.preventDefault(); filter({ q: input.trim(), pagina: '' }); }}>
@@ -155,7 +233,7 @@ export function Products() {
             <tbody>{items.map(product => <tr key={product.id}>
               <td><input type="checkbox" aria-label={'Seleccionar ' + product.nombre} disabled={!product.editable} checked={selected.includes(product.id)} onChange={() => toggle(product.id)} /></td>
               <td><div className="product-cell">{product.imagen && /^https:\/\//i.test(product.imagen) ? <img src={product.imagen} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="product-image"><ImageIcon size={17} /></span>}<div><strong>{product.nombre}</strong><small>{product.sku}</small></div></div></td>
-              <td className="pp-category">{product.categoria || 'Sin categoría'}</td><td className="num pp-price" data-label="Precio">{guaranies.format(product.precio)}</td><td className="num pp-stock" data-label="Stock">{product.stock}</td><td className="pp-status"><ProductStatus product={product} /></td><td className="pp-updated">{fecha.format(new Date(product.updated_at))}</td>
+              <td className="pp-category">{product.categoria || 'Sin categoría'}</td><td className="num pp-price" data-label="Precio">{guaranies.format(product.precio)}</td><td className="num pp-stock" data-label="Stock">{numero.format(product.stock)}</td><td className="pp-status"><ProductStatus product={product} /></td><td className="pp-updated">{fecha.format(new Date(product.updated_at))}</td>
               <td className="pp-action"><button className="button subtle" disabled={!product.editable} onClick={() => setEditor(product)}>Editar</button></td>
             </tr>)}</tbody>
           </table>
@@ -163,7 +241,7 @@ export function Products() {
         {current && <footer className="pagination"><span>{current.total.toLocaleString('es-PY')} productos · Página {current.pagina} de {totalPages}</span><div className="actions"><button className="icon-button" aria-label="Página anterior" disabled={current.pagina <= 1} onClick={() => filter({ pagina: String(current.pagina - 1) })}><ChevronLeft size={20} /></button><button className="icon-button" aria-label="Página siguiente" disabled={current.pagina >= totalPages} onClick={() => filter({ pagina: String(current.pagina + 1) })}><ChevronRight size={20} /></button></div></footer>}
       </> : <Empty title={query ? 'Sin resultados' : 'Tu catálogo está vacío'} description={query ? 'Probá con otro término o cambiá los filtros.' : 'Creá tu primer producto o cargá un catálogo desde una planilla.'} action={query ? <button className="button secondary" onClick={() => { setInput(''); setParams({}); }}>Limpiar filtros</button> : <button className="button primary" onClick={() => setEditor('new')}><Plus size={18} />Crear producto</button>} />}
     </div>
-    {editor && <ProductDialog product={editor === 'new' ? null : editor} close={() => { if (typeof editor === 'object' && editor.tiene_variantes) result.refresh(); setEditor(null); }} done={() => { setEditor(null); setNotice('Producto guardado.'); result.refresh(); categories.refresh(); }} />}
+    {editor && <ProductDialog categories={(categories.data || []).map(item => item.nombre)} product={editor === 'new' ? null : editor} close={() => { if (typeof editor === 'object' && editor.tiene_variantes) result.refresh(); setEditor(null); }} done={() => { setEditor(null); setNotice('Producto guardado.'); result.refresh(); categories.refresh(); }} />}
     {confirm !== null && <Dialog title={confirm ? 'Activar productos' : 'Desactivar productos'} close={() => { if (!busy) setConfirm(null); }}>
       <p>Vas a cambiar la disponibilidad de {selected.length} productos. La publicación sigue sujeta a revisión.</p>
       {error && <Feedback error={error} />}

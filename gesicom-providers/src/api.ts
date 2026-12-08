@@ -37,6 +37,7 @@ export async function portal<T>(path: string, init?: RequestInit): Promise<T> {
 export const auth = <T,>(path: string, data: unknown) => request<T>('/api/auth/' + path, { method: 'POST', body: JSON.stringify(data) });
 export const json = (method: string, data: unknown): RequestInit => ({ method, body: JSON.stringify(data) });
 export const guaranies = new Intl.NumberFormat('es-PY', { style: 'currency', currency: 'PYG', maximumFractionDigits: 0 });
+export const numero = new Intl.NumberFormat('es-PY', { maximumFractionDigits: 0 });
 export const fecha = new Intl.DateTimeFormat('es-PY', { dateStyle: 'medium', timeStyle: 'short' });
 
 export function usePortal<T>(path: string | null) {
