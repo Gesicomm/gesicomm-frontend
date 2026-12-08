@@ -10,6 +10,7 @@ import { landingService } from '../../services/landingService';
 import { getMetricasDashboardPedidos } from '../../services/courierApi';
 import { usePreferenciaDashboard } from '../../utils/preferenciasDashboard';
 import { tomarPrecargaDashboard } from './precargaDashboard';
+import { rangoPersonalizadoValido } from './rangoPersonalizado.js';
 import { METRIC_HELP, METRIC_TERMS } from '../../utils/metricGlossary';
 import { STATUS as ESTADO_PEDIDO } from '../../lib/courier';
 import './MiDashboard.css';
@@ -36,6 +37,7 @@ const PRESETS = [
   { id: 'mes_anterior', label: 'Mes anterior' },
   { id: 'este_anio', label: 'Este año' },
   { id: 'personalizado_mes', label: 'Por mes' },
+  { id: 'personalizado', label: 'Elegir fechas' },
 ];
 
 /**
@@ -1378,9 +1380,16 @@ export default function MiDashboard() {
   const [preferencia, setPreferencia, preferenciaLista] = usePreferenciaDashboard('general', () => ({
     periodo: 'este_mes', mes: new Date().getMonth() + 1, anio: new Date().getFullYear(), producto_id: 'TODOS',
   }));
-  const { periodo, mes, anio } = preferencia;
+  const { periodo, mes, anio, fecha_desde: fechaDesde = '', fecha_hasta: fechaHasta = '' } = preferencia;
+  const fechasValidas = rangoPersonalizadoValido(fechaDesde, fechaHasta);
   const productoId = preferencia.producto_id ?? 'TODOS';
-  const setPeriodo = periodo => setPreferencia(p => ({ ...p, periodo }));
+  const setPeriodo = periodo => setPreferencia(p => ({
+    ...p, periodo,
+    ...(periodo === 'personalizado' ? {
+      fecha_desde: p.fecha_desde || `${p.anio}-01-01`,
+      fecha_hasta: p.fecha_hasta || `${p.anio}-12-31`,
+    } : {}),
+  }));
   const setMes = mes => setPreferencia(p => ({ ...p, mes }));
   const setAnio = anio => setPreferencia(p => ({ ...p, anio }));
   const setProductoId = producto_id => setPreferencia(p => ({ ...p, producto_id }));
@@ -1403,11 +1412,14 @@ export default function MiDashboard() {
   const [loading, setLoading] = useState(true);
 
   const cargar = useCallback(async () => {
+    if (periodo === 'personalizado' && !fechasValidas) { setLoading(false); return; }
     setLoading(true);
     const filtros = {
       periodo,
       mes: periodo === 'personalizado_mes' ? mes : undefined,
       anio,
+      fecha_desde: periodo === 'personalizado' ? fechaDesde : undefined,
+      fecha_hasta: periodo === 'personalizado' ? fechaHasta : undefined,
       producto_id: productoId !== 'TODOS' ? productoId : undefined,
     };
     try {
@@ -1432,7 +1444,7 @@ export default function MiDashboard() {
     } finally {
       setLoading(false);
     }
-  }, [periodo, mes, anio, productoId]);
+  }, [periodo, mes, anio, productoId, fechaDesde, fechaHasta, fechasValidas]);
 
   useEffect(() => {
     if (preferenciaLista) cargar();
@@ -1733,9 +1745,16 @@ export default function MiDashboard() {
                 {MESES.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
               </select>
             )}
-            <select className="md-select" aria-label="Año" value={anio} onChange={e => setAnio(Number(e.target.value))} disabled={loading}>
+            {periodo === 'personalizado' && (<>
+              <label>Desde <input type="date" className="md-select" aria-label="Desde" value={fechaDesde}
+                onChange={e => setPreferencia(p => ({ ...p, fecha_desde: e.target.value }))} disabled={loading} /></label>
+              <label>Hasta <input type="date" className="md-select" aria-label="Hasta" value={fechaHasta}
+                onChange={e => setPreferencia(p => ({ ...p, fecha_hasta: e.target.value }))} disabled={loading} /></label>
+              {!fechasValidas && <span role="alert">Elegí fechas válidas; Desde debe ser anterior o igual a Hasta. El resumen conserva el último período válido.</span>}
+            </>)}
+            {periodo !== 'personalizado' && <select className="md-select" aria-label="Año" value={anio} onChange={e => setAnio(Number(e.target.value))} disabled={loading}>
               {aniosDisponibles.map(a => <option key={a} value={a}>{a}</option>)}
-            </select>
+            </select>}
             <SelectorProducto
               productos={productosDisponibles}
               value={productoId}
