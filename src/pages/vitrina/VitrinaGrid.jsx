@@ -19,6 +19,7 @@ import CurrencyInput from '../../components/CurrencyInput';
 import SensibilidadPanel from './SensibilidadPanel';
 import { verificarSesion } from '../../utils/auth';
 import { ImagenProductoHover } from '../landing-simple/templates/sections.jsx';
+import { getMediaUrl } from '../../services/api';
 import { ModalColeccion, ModalOfertaMasiva } from '../landing-simple/OrganizadorProductos';
 import './vitrina.css';
 
@@ -308,12 +309,14 @@ function VitrinaCard({ item, onGuardarPrecio, onVerSensibilidad, seleccionado, o
           imagenes={item.imagenes}
           imagen={item.imagen}
           alt={item.nombre}
-          fallback={
-            <div className={`vit-card-media-placeholder ${esCombo ? 'combo' : ''}`}>
-              {esCombo ? <Layers size={32} /> : <ImageOff size={28} />}
-              <span>{esCombo ? 'Combo' : 'Sin imagen'}</span>
-            </div>
-          }
+          fallback={item.medio_portada
+            ? <MedioPortadaTarjeta medio={item.medio_portada} nombre={item.nombre} />
+            : (
+              <div className={`vit-card-media-placeholder ${esCombo ? 'combo' : ''}`}>
+                {esCombo ? <Layers size={32} /> : <ImageOff size={28} />}
+                <span>{esCombo ? 'Combo' : 'Sin imagen'}</span>
+              </div>
+            )}
         />
 
         {/* De qué proveedor es. Los productos que carga un proveedor por su
@@ -433,6 +436,30 @@ function VitrinaCard({ item, onGuardarPrecio, onVerSensibilidad, seleccionado, o
 }
 
 /* ─── Componente principal ────────────────────────────────────────────── */
+/**
+ * Producto sin fotos pero con video o GIF en la ficha (medio_portada, lo
+ * manda /vitrina/precios/buscar): se muestra eso en vez de "Sin imagen".
+ * El video carga solo los metadatos (primer cuadro) y se reproduce al pasar
+ * el mouse, para no bajar todos los videos de la página a la vez.
+ */
+function MedioPortadaTarjeta({ medio, nombre }) {
+  const video = useRef(null);
+  const src = getMediaUrl(medio.url);
+  const etiqueta = medio.tipo === 'gif' ? 'GIF' : 'Video';
+  return (
+    <div
+      className="vit-card-media-medio"
+      onMouseEnter={() => video.current?.play().catch(() => {})}
+      onMouseLeave={() => { if (video.current) { video.current.pause(); video.current.currentTime = 0.1; } }}
+    >
+      {medio.tipo === 'gif'
+        ? <img src={src} alt={nombre} loading="lazy" />
+        : <video ref={video} src={`${src}#t=0.1`} muted loop playsInline preload="metadata" aria-label={`Video de ${nombre}`} />}
+      <span className="vit-card-medio-etiqueta">{etiqueta}</span>
+    </div>
+  );
+}
+
 export default function VitrinaGrid() {
   const [items, setItems] = useState([]);
   const [cargando, setCargando]   = useState(true);
