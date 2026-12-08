@@ -16,12 +16,12 @@ import OfertasProductoTab from './OfertasProductoTab';
 import ProductLandingPreview from './ProductLandingPreview';
 import ProductContentBlocks from './ProductContentBlocks';
 import VideosFichaEditor from './VideosFichaEditor';
-import { MAX_VIDEOS_FICHA } from '../landing-simple/datosRuntime';
+import { MAX_VIDEOS_FICHA, tipoMedioFicha } from '../landing-simple/datosRuntime';
 import FaqPanel from '../landing-simple/panels/FaqPanel';
 import { estiloVisualMedio } from '../landing-simple/templates/mediaGaleria';
 import { CATALOGO_ICONOS_BENEFICIOS } from '../landing-simple/templates/iconosBeneficios';
 import { calcularRecorteInteligente } from './imagenRecorte';
-import { ImagenCardCompacta, EditorEncuadreModal } from './ImagenEncuadreCards';
+import { ImagenCardCompacta, MedioCardCompacta, EditorEncuadreModal } from './ImagenEncuadreCards';
 import { erroresDelProducto, PRODUCTO_NUEVO, ofertaBorradorPayload } from './productoFormValidation';
 import { subirImagenPendiente } from '../../components/OfertaImagenPicker';
 import {
@@ -1880,6 +1880,10 @@ export default function ProductForm() {
     }
   };
 
+  const mediosFicha = (watch('ficha_datos')?.videos || [])
+    .map(v => (typeof v === 'string' ? { url: v } : v))
+    .filter(v => v?.url && tipoMedioFicha(v.url, v.tipo));
+
   const handleImageUpload = async (e) => {
     const todos = Array.from(e.target.files);
     if (!todos.length) return;
@@ -3445,7 +3449,7 @@ export default function ProductForm() {
           </div>
 
           <p className="imagen-flujo-pasos">
-            Agregá fotos y elegí cuál querés mostrar como principal.
+            Agregá fotos y elegí cuál querés mostrar como principal. Los videos y GIFs aparecen acá marcados aparte.
           </p>
 
           <div className="imagenes-grid">
@@ -3467,6 +3471,18 @@ export default function ProductForm() {
                 esNueva
                 onEditarEncuadre={() => abrirEditorEncuadre(img.id, true)}
                 onEliminar={() => eliminarImagen(img.id, true)}
+              />
+            ))}
+
+            {mediosFicha.map((medio, idx) => (
+              <MedioCardCompacta
+                key={`${medio.url}-${idx}`}
+                medio={medio}
+                tipo={tipoMedioFicha(medio.url, medio.tipo)}
+                onEliminar={() => {
+                  const datos = getValues('ficha_datos') || {};
+                  setValue('ficha_datos', { ...datos, videos: (datos.videos || []).filter(v => (typeof v === 'string' ? v : v?.url) !== medio.url) }, { shouldDirty: true });
+                }}
               />
             ))}
 

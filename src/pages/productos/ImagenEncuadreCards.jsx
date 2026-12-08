@@ -57,6 +57,34 @@ export function ImagenCardCompacta({ img, esNueva = false, onEditarEncuadre, onM
 }
 
 /**
+ * Video o GIF de la ficha (ficha_datos.videos) dentro de "Fotos del
+ * producto": se ve junto a las fotos para que el comercio note que se subió,
+ * pero se marca aparte porque en la tienda va en su propia sección, no en la
+ * galería. Sin encuadre ni "principal": no aplican a un video.
+ */
+export function MedioCardCompacta({ medio, tipo, onEliminar }) {
+  const src = getMediaUrl(medio.url);
+  const nombre = tipo === 'video' ? 'Video' : 'GIF';
+  return (
+    <div className="imagen-card-compacta">
+      <div className="imagen-card-stage">
+        {tipo === 'video'
+          ? <video src={src} muted loop playsInline controls preload="metadata" aria-label={medio.titulo || 'Video del producto'} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+          : <img src={src} alt={medio.titulo || 'GIF del producto'} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />}
+      </div>
+      <div className="imagen-card-estados">
+        <span className="imagen-card-estado">{nombre} · sección propia</span>
+      </div>
+      <div className="imagen-card-compacta-acciones">
+        <button type="button" className="imagen-card-accion imagen-card-eliminar" aria-label={`Quitar ${nombre.toLowerCase()} del producto`} onClick={onEliminar}>
+          <Trash2 size={16} aria-hidden="true" /> Quitar
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Panel de edición de encuadre: vista previa grande + controles, con estado
  * propio (borrador) que solo se aplica de verdad al tocar "Aplicar
  * cambios" — así arrastrar o mover un slider nunca deja la imagen a medio
