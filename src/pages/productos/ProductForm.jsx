@@ -16,6 +16,7 @@ import OfertasProductoTab from './OfertasProductoTab';
 import ProductLandingPreview from './ProductLandingPreview';
 import ProductContentBlocks from './ProductContentBlocks';
 import VideosFichaEditor from './VideosFichaEditor';
+import { MAX_VIDEOS_FICHA } from '../landing-simple/datosRuntime';
 import FaqPanel from '../landing-simple/panels/FaqPanel';
 import { estiloVisualMedio } from '../landing-simple/templates/mediaGaleria';
 import { CATALOGO_ICONOS_BENEFICIOS } from '../landing-simple/templates/iconosBeneficios';
@@ -40,6 +41,8 @@ function fmtPct(n) { return n !== null && n !== undefined ? (Number(n) * 100).to
 
 const MAX_IMAGEN_MB = 5;
 const MAX_IMAGEN_BYTES = MAX_IMAGEN_MB * 1024 * 1024;
+// Igual que MAX_MEDIO_MB del backend (utils/medioSubido.js).
+const MAX_MEDIO_MB = 25;
 
 function prepararImagenFormData(img) {
   const fd = new FormData();
@@ -1130,6 +1133,7 @@ export default function ProductForm() {
   const [faq, setFaq] = useState([]);
   const [imagenesNuevas, setImagenesNuevas] = useState([]); // Para imágenes en cola (nuevo prod)
   const [subiendoImg, setSubiendoImg] = useState(false);
+  const [subiendoMedio, setSubiendoMedio] = useState(false);
   const [previewSubida, setPreviewSubida] = useState([]);
   const [previewContexto, setPreviewContexto] = useState(null); // 'galeria' | { tipo: 'variante', rhfKey }
   // Imagen elegida para cada variante, indexada por su _rhfKey. Se sube
@@ -1833,9 +1837,65 @@ export default function ProductForm() {
   };
 
   // ── Imágenes ──────────────────────────────────────────────
+  // Videos y GIFs elegidos desde "Agregar fotos": no son fotos de la
+  // galería (sharp rompe la animación y un video no se recorta). Se suben
+  // tal cual a ficha_datos.videos, la misma lista de Vista del producto →
+  // Videos, que se muestra en su propia sección de la ficha.
+  const TIPOS_MEDIO_FICHA = ['video/mp4', 'video/webm', 'image/gif'];
+  const subirMediosDesdeGaleria = async (medios) => {
+    if (!esEdicion) {
+      setError('Para subir videos o GIFs, primero guardá el producto. Después podés agregarlos desde aquí o desde Vista del producto → Videos.');
+      return;
+    }
+    const actuales = getValues('ficha_datos')?.videos || [];
+    if (actuales.length + medios.length > MAX_VIDEOS_FICHA) {
+      setError(`Solo se permiten hasta ${MAX_VIDEOS_FICHA} videos o GIFs por producto. Tenés ${actuales.length}.`);
+      return;
+    }
+    const pesados = medios.filter(f => f.size > MAX_MEDIO_MB * 1024 * 1024);
+    if (pesados.length) {
+      setError(pesados.map(f => `"${f.name}" pesa ${(f.size / (1024 * 1024)).toFixed(1)} MB. El máximo para videos y GIFs es ${MAX_MEDIO_MB} MB.`).join('\n'));
+      return;
+    }
+    setSubiendoMedio(true);
+    const subidos = [];
+    try {
+      for (const archivo of medios) {
+        const fd = new FormData();
+        fd.append('archivo', archivo);
+        const { url, tipo } = await productService.subirMedioFicha(id, fd);
+        subidos.push({ url, tipo, titulo: '' });
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'No pudimos subir el video. Intentá nuevamente.');
+    } finally {
+      setSubiendoMedio(false);
+    }
+    if (subidos.length) {
+      const datos = getValues('ficha_datos') || {};
+      setValue('ficha_datos', { ...datos, videos: [...(datos.videos || []), ...subidos] }, { shouldDirty: true });
+      toast.success(subidos.length === 1
+        ? 'Video subido. Se va a ver en su propia sección de la ficha, no en la galería de fotos. Guardá los cambios para publicarlo.'
+        : `${subidos.length} videos subidos. Se van a ver en su propia sección de la ficha. Guardá los cambios para publicarlos.`);
+    }
+  };
+
   const handleImageUpload = async (e) => {
-    const files = Array.from(e.target.files);
-    if (!files.length) return;
+    const todos = Array.from(e.target.files);
+    if (!todos.length) return;
+    const medios = todos.filter(f => TIPOS_MEDIO_FICHA.includes(f.type));
+    const files = todos.filter(f => !TIPOS_MEDIO_FICHA.includes(f.type));
+    const noSoportados = files.filter(f => !['image/jpeg', 'image/png', 'image/webp'].includes(f.type));
+    if (noSoportados.length) {
+      setError(noSoportados.map(f => `"${f.name}" no es un formato admitido. Usá JPG, PNG o WEBP para fotos, y MP4, WebM o GIF para videos.`).join('\n'));
+      e.target.value = '';
+      return;
+    }
+    if (medios.length) {
+      e.target.value = '';
+      await subirMediosDesdeGaleria(medios);
+      if (!files.length) return;
+    }
 
     const totalActual = imagenes.length + imagenesNuevas.length;
     if (totalActual + files.length > 6) {
@@ -3411,23 +3471,25 @@ export default function ProductForm() {
             ))}
 
             <label className="imagen-upload-btn">
-              {subiendoImg
-                ? <div className="spinner-sm" />
-                : <><Upload size={20} /><span>Agregar fotos</span></>
+              {subiendoImg || subiendoMedio
+                ? <><div className="spinner-sm" />{subiendoMedio && <span>Subiendo video…</span>}</>
+                : <><Upload size={20} /><span>Agregar fotos o videos</span></>
               }
               <input
                 type="file"
-                aria-label="Agregar fotos"
+                aria-label="Agregar fotos o videos"
                 multiple
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,image/gif"
                 onChange={handleImageUpload}
-                disabled={subiendoImg}
+                disabled={subiendoImg || subiendoMedio}
               />
             </label>
           </div>
           <p className="field-hint">
-            JPG, PNG o WEBP. Se conserva el original y se genera una versión optimizada para la galería.
-            Tamaño recomendado: hasta 1-2 MB. Máximo permitido: {MAX_IMAGEN_MB} MB por imagen.
+            Fotos: JPG, PNG o WEBP, hasta {MAX_IMAGEN_MB} MB (recomendado 1-2 MB). Se conserva el original y se genera una versión optimizada para la galería.
+          </p>
+          <p className="field-hint">
+            Videos y GIFs: MP4, WebM o GIF, hasta {MAX_MEDIO_MB} MB. No entran en la galería de fotos: se muestran en su propia sección de la ficha y los ves en Vista del producto → Videos.
           </p>
         </div>
 
