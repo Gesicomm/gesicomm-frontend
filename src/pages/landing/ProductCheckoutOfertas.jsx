@@ -78,6 +78,8 @@ function formVacio() {
     condicion_tipo: 'siempre',
     condicion_oferta_ids: [],
     condicion_valor: '',
+    // Tope de unidades por pedido (Oferta.max_unidades). Vacío = sin límite.
+    max_unidades: '',
     descripcion: '',
     beneficios: [],
     // Archivo elegido antes de que la oferta exista: todavía no hay id al
@@ -140,6 +142,7 @@ export default function ProductCheckoutOfertas({ producto, config, onChange, cat
       condicion_tipo: !esPaq ? (oferta.condicion_tipo || 'siempre') : 'siempre',
       condicion_oferta_ids: !esPaq ? (oferta.condicion_oferta_ids || []).map(Number) : [],
       condicion_valor: !esPaq ? (oferta.condicion_valor ?? '') : '',
+      max_unidades: !esPaq ? (oferta.max_unidades ?? '') : '',
       descripcion: oferta.descripcion || '',
       beneficios: beneficiosParaForm(oferta),
       imagen_archivo: null,
@@ -337,6 +340,12 @@ export default function ProductCheckoutOfertas({ producto, config, onChange, cat
       if (['cantidad_min', 'monto_min'].includes(form.condicion_tipo) && !(Number(form.condicion_valor) > 0)) {
         return setErrorOferta('Indicá a partir de qué cantidad o monto se ofrece.');
       }
+      if (form.max_unidades !== '' && form.max_unidades !== null) {
+        const tope = Number(form.max_unidades);
+        if (!Number.isInteger(tope) || tope < 1 || tope > 999) {
+          return setErrorOferta('El máximo por pedido tiene que ser un número entero entre 1 y 999, o quedar vacío.');
+        }
+      }
       if (tienePrecioPromocional && precioFinal >= precioBumpNormal) return setErrorOferta('El precio promocional tiene que ser menor al precio normal para mostrar Antes / Hoy / Ahorrás.');
       if (!imagenLista) return setErrorOferta('La oferta necesita una imagen del producto antes de mostrarse al comprador.');
     }
@@ -376,6 +385,7 @@ export default function ProductCheckoutOfertas({ producto, config, onChange, cat
           condicion_oferta_ids: form.condicion_tipo === 'oferta' ? form.condicion_oferta_ids.map(Number) : [],
           condicion_valor: ['cantidad_min', 'monto_min'].includes(form.condicion_tipo)
             ? Number(form.condicion_valor) || 0 : null,
+          max_unidades: form.max_unidades === '' || form.max_unidades === null ? null : Number(form.max_unidades),
           componentes: [{ producto_id: Number(form.bumpProductoId), cantidad: 1 }],
         };
 
@@ -734,6 +744,31 @@ export default function ProductCheckoutOfertas({ producto, config, onChange, cat
                     : descuentoBump !== null
                       ? <span className="text-emerald-400 font-semibold">-{descuentoBump}% sobre {formatPrecio(precioBumpNormal)}</span>
                       : <span className="text-[var(--vit-muted-2)]">Vacío = se cobra su precio normal. 0 = de regalo.</span>}
+                </p>
+              </div>
+
+              {/* Tope por pedido: mismo campo que Productos → Ofertas
+                  (Oferta.max_unidades). El backend recorta igual. */}
+              <div className="mb-3">
+                <label className={ETIQUETA} htmlFor="oferta-max-unidades">Máximo por pedido</label>
+                <input
+                  id="oferta-max-unidades"
+                  type="number"
+                  min="1"
+                  max="999"
+                  step="1"
+                  inputMode="numeric"
+                  className={CAMPO}
+                  placeholder="Sin límite"
+                  value={form.max_unidades}
+                  onChange={e => setForm({ ...form, max_unidades: e.target.value })}
+                />
+                <p className="text-[13px] mt-1 leading-snug text-[var(--vit-muted-2)]">
+                  {Number(form.max_unidades) === 1
+                    ? 'El cliente puede sumarla una sola vez; en el carrito no se puede cambiar la cantidad.'
+                    : Number(form.max_unidades) > 1
+                      ? `El cliente puede sumar hasta ${Number(form.max_unidades)} unidades.`
+                      : 'Vacío = sin límite. Poné 1 para que se pueda sumar una sola vez.'}
                 </p>
               </div>
 

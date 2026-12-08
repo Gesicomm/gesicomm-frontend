@@ -734,6 +734,9 @@ const cargarOfertasTienda = () => ofertaService.listarTodas({ estrategias: ['ord
 export default function ConfigurarVentaCodigo({
   catalogo, inicial, onConfirmar, onCambiarModo, guardando, cargarOfertas = cargarOfertasTienda,
   tienda = null, landing = null, codigos = null, onCambiarCodigo = null, onRestaurarCodigo = null, onSubirImagen = null,
+  // Videos MP4/WebM y GIFs: se suben sin reprocesar (sharp mata la animación
+  // del GIF). (archivo) => Promise<{ url, tipo }>.
+  onSubirMedio = null,
   disenoPendienteIA = false,
   onDesbloquearInicio = null,
   // Error del guardado (viene del editor): sin esto, si el servidor
@@ -765,7 +768,17 @@ export default function ConfigurarVentaCodigo({
   const [subidasPendientes, setSubidasPendientes] = useState(0);
   async function subirImagenLanding(archivo) {
     setSubidasPendientes(n => n + 1);
-    try { return await onSubirImagen(archivo); }
+    try {
+      // Video o GIF (banners con video, por ejemplo): el endpoint de imágenes
+      // solo acepta JPG/PNG/WEBP, así que van por el de medios.
+      if (onSubirMedio && tipoMedioDeArchivo(archivo) !== 'imagen') return (await onSubirMedio(archivo)).url;
+      return await onSubirImagen(archivo);
+    }
+    finally { setSubidasPendientes(n => n - 1); }
+  }
+  async function subirMedioLanding(archivo) {
+    setSubidasPendientes(n => n + 1);
+    try { return await onSubirMedio(archivo); }
     finally { setSubidasPendientes(n => n - 1); }
   }
   const [abrirEn] = useState(ventaInicial.abrir_en || (ventaInicial.tipo === 'producto_unico' ? 'producto' : 'tienda'));
@@ -1927,6 +1940,7 @@ export default function ConfigurarVentaCodigo({
       ...(Array.isArray(value.textos_ocultos) ? { textos_ocultos: value.textos_ocultos } : {}),
       ...(Array.isArray(value.ficha_orden_mobile) ? { ficha_orden_mobile: value.ficha_orden_mobile } : {}),
       ...(Array.isArray(value.imagenes_landing) ? { imagenes_landing: value.imagenes_landing } : {}),
+      ...(Array.isArray(value.videos_landing) ? { videos_landing: value.videos_landing } : {}),
       ...(Array.isArray(value.beneficios) ? { beneficios: value.beneficios.filter(b => b && (b.titulo || b.texto)).slice(0, 8) } : {}),
       ...(Array.isArray(value.confianza) ? { confianza: value.confianza.filter(c => c && (c.icono || c.titulo || c.texto)).slice(0, 6) } : {}),
       ...(Array.isArray(value.botones_pago) ? { botones_pago: value.botones_pago.filter(b => b && (b.label || b.tipo || b.valor)).slice(0, 4) } : {}),
@@ -2840,6 +2854,7 @@ export default function ConfigurarVentaCodigo({
                       /> : <PresentacionProducto item={productoConfigActual} ancla={anclas[claveItem(productoConfigActual)] ?? ''}
                         onAncla={v => setAnclas(prev => ({ ...prev, [claveItem(productoConfigActual)]: v }))}
                         onCambiar={cambiarFichaSeleccionada}
+                        onSubirMedio={onSubirMedio ? subirMedioLanding : null}
                         propio={combinarFichaCompartida(productoConfigActual.tipo === 'producto' ? fichaCompartida : null, presentacion[claveItem(productoConfigActual)] || {})}
                         codigoFicha={codigoFichaPreview}
                         cantidadSeleccionada={1}

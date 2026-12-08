@@ -971,6 +971,13 @@ export default function LandingCodigoEditor({ landingInicial, onEliminada }) {
           if (!url) throw new Error('No se recibió la imagen subida.');
           return url;
         }}
+        onSubirMedio={async archivo => {
+          const form = new FormData();
+          form.append('archivo', archivo);
+          const medio = await landingSimpleService.subirMedioFicha(idParam, form);
+          if (!medio?.url) throw new Error('No se recibió el archivo subido.');
+          return medio;
+        }}
       />
       {confirmacionPublicacionIA && (
         <ConfirmacionPublicacionIAModal

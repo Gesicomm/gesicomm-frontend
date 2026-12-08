@@ -586,7 +586,9 @@ export function presentacionComercial(item, venta) {
     pago_logos_activo: paymentLogos.length > 0,
     payment_logos: paymentLogos,
     // Sección propia debajo de la ficha (ver asegurarSeccionVideos en el runtime).
-    videos_producto: videosDeFicha(fichaDatos),
+    // Lista propia de esta landing (Vista producto → Galería), también vacía
+    // ("acá no van"); sin ella, los cargados en el producto.
+    videos_producto: videosDeFicha(Array.isArray(fuente.videos_landing) ? { videos: fuente.videos_landing } : fichaDatos),
   };
 }
 

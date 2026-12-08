@@ -28,4 +28,15 @@ describe('videos y GIFs de la ficha', () => {
     expect(presentacionComercial(item, null).videos_producto).toHaveLength(1);
     expect(presentacionComercial({ tipo: 'producto', id: 2 }, null).videos_producto).toEqual([]);
   });
+
+  test('la lista propia de la landing manda, también vacía', () => {
+    const item = { tipo: 'producto', id: 1, ficha_datos: { videos: [{ url: 'https://cdn.x.com/demo.webm' }] } };
+    const conPropia = { v: 2, videos_landing: [{ url: 'https://cdn.x.com/otro.gif', tipo: 'gif' }] };
+    const r = presentacionComercial(item, { presentacion_productos: { 'producto:1': conPropia } });
+    expect(r.videos_producto.map(v => v.imagen)).toEqual(['https://cdn.x.com/otro.gif']);
+    const vacia = presentacionComercial(item, { presentacion_productos: { 'producto:1': { v: 2, videos_landing: [] } } });
+    expect(vacia.videos_producto).toEqual([]);
+    const sinTocar = presentacionComercial(item, { presentacion_productos: { 'producto:1': { v: 2, titulo_comercial: 'X' } } });
+    expect(sinTocar.videos_producto).toHaveLength(1);
+  });
 });

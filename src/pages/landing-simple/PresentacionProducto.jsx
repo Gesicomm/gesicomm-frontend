@@ -13,6 +13,7 @@ import { getMediaUrl } from '../../services/api';
 import { claveItem, precioDeVenta } from './PrecioAnclaItem';
 import { contenidoFicha, presentacionComercial } from './datosRuntime';
 import ImagenesProductoLanding from './ImagenesProductoLanding';
+import VideosProductoLanding from './VideosProductoLanding';
 import { GripVertical, Lock, Upload } from 'lucide-react';
 
 export const INSIGNIAS_COMERCIALES = ['Sale', 'Oferta', 'Flash Deal', 'Más vendido', 'Nuevo', 'Envío gratis', 'Últimas unidades', 'Combo'];
@@ -622,6 +623,7 @@ export default function PresentacionProducto({
   onAncla,
   onCambiar,
   onSubirImagen,
+  onSubirMedio = null,
   pagoLogos = null,
   paymentLogosCatalogo = [],
   onPagoLogosChange = null,
@@ -782,6 +784,7 @@ export default function PresentacionProducto({
         <BloqueFicha numero="1" titulo="Galería del producto" resumen={resumenPortada} abierto={inicialmenteAbierto} visible={visibleBloque('galeria')} onVisible={v => cambiarBloque('galeria', v)} bloqueClave="galeria" ordenIndice={ordenVisible.indexOf('galeria')}>
           <datalist id={insigniasListId}>{INSIGNIAS_COMERCIALES.map(i => <option key={i} value={i} />)}</datalist>
           <ImagenesProductoLanding item={item} onCambiar={onCambiar} onSubirImagen={onSubirImagen} />
+          <VideosProductoLanding item={item} onCambiar={onCambiar} onSubir={onSubirMedio} />
         </BloqueFicha>
         <BloqueFicha numero="2" titulo="Encabezado" resumen={resumenEncabezado} abierto={inicialmenteAbierto} visible={visibleBloque('encabezado')} onVisible={v => cambiarBloque('encabezado', v)} bloqueClave="encabezado" ordenIndice={ordenVisible.indexOf('encabezado')}>
           <label className="block text-xs text-fg-muted">Encabezado<input className={campo} value={encabezado} list={insigniasListId} maxLength={40} placeholder="Vacío: no se muestra" onChange={e => onCambiar('insignia_principal', e.target.value)} /></label>

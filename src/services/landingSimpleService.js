@@ -71,6 +71,12 @@ export const landingSimpleService = {
   // endpoint de imágenes de sección de /mis-landings: chequea que la landing
   // sea de la tienda, sube a R2 y devuelve { url } sin atarla a ninguna
   // columna — la URL queda guardada dentro de Landing.content.
+  // Video MP4/WebM o GIF, sin reprocesar. FormData con el campo 'archivo'.
+  // Devuelve { url, tipo: 'video'|'gif' }.
+  subirMedioFicha: (id, formData) =>
+    API.post(`/mis-landings/${id}/seccion-medio`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }).then(r => r.data),
   subirImagenFicha: (id, formData) =>
     API.post(`/mis-landings/${id}/seccion-imagen`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },

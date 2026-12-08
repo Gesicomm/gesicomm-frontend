@@ -1815,6 +1815,8 @@ export function ofertaAFormaPublica(o, productoAnclaId) {
     precio_efectivo: esCheckout ? (bump ?? precioNormal) : precioNormal,
     beneficios: Array.isArray(o.beneficios) ? o.beneficios : null,
     unidades,
+    // Tope por pedido, igual que el DTO público (landing.service.js).
+    max_unidades: esCheckout && Number(o.max_unidades) >= 1 ? Number(o.max_unidades) : null,
     producto_complementario: productos_incluidos[0] || null,
     productos_incluidos,
   };
