@@ -5,6 +5,7 @@ import { planesService } from '../../services/planesService';
 import { trackearEvento, generarEventId } from '../../lib/metaPixel';
 import { formatearMontoMoneda } from '../../utils/monedaPagos';
 import CorreoActivacionPendiente from './CorreoActivacionPendiente';
+import GrupoSoporteWhatsapp from './GrupoSoporteWhatsapp';
 import './planes.css';
 
 /**
@@ -155,6 +156,8 @@ export default function ResultadoPago() {
             </button>
           </>
         )}
+
+        <GrupoSoporteWhatsapp />
 
         <p className="pl-referencia">Referencia: <code>{identificador}</code></p>
       </div>

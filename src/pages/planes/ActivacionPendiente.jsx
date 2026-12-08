@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { planesService } from '../../services/planesService';
 import Logo from '../../components/public/Logo';
 import CorreoActivacionPendiente from './CorreoActivacionPendiente';
+import GrupoSoporteWhatsapp from './GrupoSoporteWhatsapp';
 import './planes.css';
 
 export default function ActivacionPendiente() {
@@ -29,8 +30,12 @@ export default function ActivacionPendiente() {
     <div className="pl-estado ok">
       <h1>Tu acceso está listo</h1>
       <p>Un último paso para comenzar a usar Gesicom.</p>
-      {error ? <><p role="alert">{error}</p><Link to="/login">Iniciar sesión</Link></> : cuenta ?
-        <CorreoActivacionPendiente email={cuenta.email} token={token} onActualizar={actualizar} /> : <p role="status">Verificando tu compra…</p>}
+      {error ? <><p role="alert">{error}</p><Link to="/login">Iniciar sesión</Link></> : cuenta ? (
+        <>
+          <CorreoActivacionPendiente email={cuenta.email} token={token} onActualizar={actualizar} />
+          <GrupoSoporteWhatsapp />
+        </>
+      ) : <p role="status">Verificando tu compra…</p>}
     </div>
   </main>;
 }
