@@ -1,3 +1,4 @@
+import { rangoPersonalizadoValido } from './rangoPersonalizado.js';
 import { leerPreferenciaDashboard } from '../../utils/preferenciasDashboard';
 import { getMetricasDashboardPedidos } from '../../services/courierApi';
 import { landingService } from '../../services/landingService';
@@ -21,20 +22,23 @@ let precarga = null;
 /** Los mismos filtros con los que MiDashboard se dibuja al abrirse. */
 export function filtrosInicialesDashboard() {
   const guardado = leerPreferenciaDashboard('general');
-  const periodos = ['hoy', 'ayer', '7d', '30d', 'este_mes', 'mes_anterior', 'este_anio', 'personalizado_mes'];
-  const periodo = periodos.includes(guardado.periodo) ? guardado.periodo : 'este_mes';
+  const periodos = ['hoy', 'ayer', '7d', '30d', 'este_mes', 'mes_anterior', 'este_anio', 'personalizado_mes', 'personalizado'];
+  const personalizadoValido = rangoPersonalizadoValido(guardado.fecha_desde, guardado.fecha_hasta);
+  const periodo = periodos.includes(guardado.periodo) && (guardado.periodo !== 'personalizado' || personalizadoValido) ? guardado.periodo : 'este_mes';
   const mes = Number(guardado.mes);
   const anio = Number(guardado.anio);
   return {
     periodo,
     mes: periodo === 'personalizado_mes' && mes >= 1 && mes <= 12 ? mes : undefined,
     anio: Number.isInteger(anio) && anio >= 1900 && anio <= 2200 ? anio : new Date().getFullYear(),
+    fecha_desde: periodo === 'personalizado' ? guardado.fecha_desde : undefined,
+    fecha_hasta: periodo === 'personalizado' ? guardado.fecha_hasta : undefined,
     producto_id: Number(guardado.producto_id) > 0 ? String(guardado.producto_id) : undefined,
   };
 }
 
 const mismosFiltros = (uno = {}, otro = {}) =>
-  ['periodo', 'mes', 'anio', 'producto_id'].every(c => uno[c] === otro[c]);
+  ['periodo', 'mes', 'anio', 'producto_id', 'fecha_desde', 'fecha_hasta'].every(c => uno[c] === otro[c]);
 
 export function precargarDashboard() {
   const filtros = filtrosInicialesDashboard();
