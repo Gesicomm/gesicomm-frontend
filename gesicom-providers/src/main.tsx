@@ -4,7 +4,7 @@ import './styles.css';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
-import { Boxes, ChevronDown, ClipboardList, House, KeyRound, LogOut, Menu, Settings, Sheet } from 'lucide-react';
+import { Bot, Boxes, ChevronDown, ClipboardList, Code2, House, LogOut, Menu, Settings, Sheet } from 'lucide-react';
 import { Access, Brand } from './access';
 import { ApiError, auth, usePortal } from './api';
 import { Products } from './catalog';
@@ -13,6 +13,7 @@ import { ProfilePage, type Account } from './profile';
 import { Feedback, Loading } from './ui';
 import { Imports } from './imports';
 import { Integrations } from './integrations';
+import { Developer } from './developer';
 import { Orders } from './orders';
 import { BuyerTracking } from './tracking';
 
@@ -21,7 +22,8 @@ const navigation = [
   { path: '/productos', title: 'Mis productos', icon: Boxes },
   { path: '/importaciones', title: 'Cargar con Excel', icon: Sheet },
   { path: '/pedidos', title: 'Pedidos', icon: ClipboardList },
-  { path: '/integraciones', title: 'Integraciones', icon: KeyRound },
+  { path: '/integraciones', title: 'Conectar mi IA', icon: Bot },
+  { path: '/api-gesicom', title: 'API de Gesicom', icon: Code2 },
   { path: '/configuracion', title: 'Configuración', icon: Settings },
 ];
 
@@ -63,6 +65,7 @@ function App() {
         <Route path="/importaciones" element={<Imports />} />
         <Route path="/pedidos" element={<Orders />} />
         <Route path="/integraciones" element={<Integrations />} />
+        <Route path="/api-gesicom" element={<Developer />} />
         <Route path="/configuracion" element={<ProfilePage account={account} done={setChanged} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>}

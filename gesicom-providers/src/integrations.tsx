@@ -1,12 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { Bot, Check, ChevronDown, Code2, Copy, MessageSquareText, Plus, ShieldCheck, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { fecha, json, portal, usePortal } from './api';
-import { Dialog, Empty, Feedback, Loading, Section } from './ui';
+import { json, portal, usePortal } from './api';
+import { type Credential } from './developer';
+import { Feedback, Loading, RouteCard, Section } from './ui';
 
-type Credential = { id: number; nombre: string; api_key_prefix: string; activo: boolean; scopes: string[] | null; created_at: string; ultima_actividad_at?: string; api_key?: string };
-type Connection = { mcp_url: string | null; api_url?: string };
-const scopes = { 'products:read': 'Consultar productos', 'products:write': 'Actualizar catálogo', 'orders:read': 'Consultar pedidos', 'orders:write': 'Preparar y despachar pedidos' };
+type Connection = { mcp_url: string | null };
 
 type Assistant = { id: string; name: string; hint: string; setup: (url: string, key: string) => string };
 
@@ -66,18 +65,6 @@ const prompts = [
   'Subí estos productos a Gesicom: (pegá tu lista o adjuntá tu archivo).',
   'Subí 10% el precio de todos mis productos de Papelería.',
 ];
-
-function CopyBlock({ text, label }: { text: string; label: string }) {
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    try { await navigator.clipboard.writeText(text); setCopied(true); window.setTimeout(() => setCopied(false), 1800); }
-    catch { /* el texto queda seleccionable */ }
-  }
-  return <div className="copy-block">
-    <pre tabIndex={0} aria-label={label}><code>{text}</code></pre>
-    <button type="button" className="button secondary copy-button" onClick={copy}>{copied ? <><Check size={15} />Copiado</> : <><Copy size={15} />Copiar</>}</button>
-  </div>;
-}
 
 function McpGuide({ url, onCreated }: { url: string; onCreated: () => void }) {
   const [key, setKey] = useState('');
@@ -154,60 +141,9 @@ function McpGuide({ url, onCreated }: { url: string; onCreated: () => void }) {
 export function Integrations() {
   const connection = usePortal<Connection>('/conexion');
   const keys = usePortal<Credential[]>('/credenciales');
-  const [modal, setModal] = useState<'create' | 'rotate' | 'revoke' | 'secret' | null>(null);
-  const [credential, setCredential] = useState<Credential | null>(null);
-  const [error, setError] = useState<Error | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState('');
-  function close() { if (!busy) { setModal(null); setCredential(null); setError(null); } }
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    setBusy(true);
-    setError(null);
-    try {
-      const action = modal === 'create' ? '/credenciales' : '/credenciales/' + credential?.id + (modal === 'rotate' ? '/rotar' : '');
-      const init = modal === 'revoke' ? { method: 'DELETE' } : json('POST', { nombre: form.get('nombre'), scopes: form.getAll('scopes') });
-      const result = await portal<Credential>(action, init);
-      if (result.api_key) { setCredential(result); setModal('secret'); }
-      else { setModal(null); setCredential(null); setNotice('Clave revocada.'); }
-      keys.refresh();
-    } catch (failure) { setError(failure as Error); }
-    finally { setBusy(false); }
-  }
-
-  const apiUrl = connection.data?.api_url || '/api/integraciones/productos/v1';
   return <>
-    <Section title="Integraciones" description="Conectá un asistente de IA o tu propio sistema para mantener tu catálogo al día sin cargarlo a mano." />
-    {notice && <p className="success" role="status">{notice}</p>}
+    <Section title="Conectar mi IA" description="Cargá y actualizá tus productos conversando con tu asistente de inteligencia artificial." />
     {connection.loading ? <Loading /> : connection.error ? <Feedback error={connection.error} retry={connection.refresh} /> : connection.data?.mcp_url && <McpGuide url={connection.data.mcp_url} onCreated={keys.refresh} />}
-
-    <section className="panel content-panel integration-doc">
-      <div className="import-title"><span className="tile-icon"><Code2 size={21} /></span><div><h2>API para tu sistema</h2><p>Para programadores: sincronizá productos, precios, stock y pedidos desde tu ERP o tienda.</p></div></div>
-      <CopyBlock label="Ejemplo de solicitud" text={'curl ' + apiUrl + '/productos \\\n  -H "Authorization: Bearer TU_CLAVE"'} />
-      <div className="actions"><button className="button primary" onClick={() => { setNotice(''); setModal('create'); }}><Plus size={17} />Crear clave de API</button><a className="button secondary" href="/api/portal-proveedores/documentacion" download="api-catalogo-gesicom.md">Descargar documentación</a><a className="button secondary" href="/api/portal-proveedores/openapi.json" download>Descargar OpenAPI</a></div>
-    </section>
-
-    <section><h2 className="history-title">Tus claves</h2>
-      {keys.loading && !keys.data ? <Loading /> : keys.error ? <Feedback error={keys.error} retry={keys.refresh} /> : <div className="panel">
-        {keys.data?.length ? <div className="table-scroll" tabIndex={0} aria-label="Claves"><table><thead><tr><th>Nombre</th><th>Permisos</th><th>Creada</th><th>Último uso</th><th>Estado</th><th><span className="sr-only">Acciones</span></th></tr></thead>
-          <tbody>{keys.data.map(key => <tr key={key.id}><td><strong>{key.nombre}</strong><br /><small>{key.api_key_prefix}…</small></td><td>{(key.scopes || Object.keys(scopes)).map(scope => scopes[scope as keyof typeof scopes] || scope).join(', ')}</td><td>{fecha.format(new Date(key.created_at))}</td><td>{key.ultima_actividad_at ? fecha.format(new Date(key.ultima_actividad_at)) : 'Sin uso'}</td><td><span className={'badge ' + (key.activo ? 'green' : '')}>{key.activo ? 'Activa' : 'Revocada'}</span></td>
-            <td><div className="actions">{key.activo && <><button className="button subtle" onClick={() => { setCredential(key); setModal('rotate'); }}>Cambiar</button><button className="button subtle" onClick={() => { setCredential(key); setModal('revoke'); }}>Revocar</button></>}</div></td></tr>)}</tbody>
-        </table></div> : <Empty title="Todavía no tenés claves" description="Generá una en el paso 1 del asistente o creá una clave de API para tu sistema." />}
-      </div>}
-    </section>
-    {modal && <Dialog title={{ create: 'Crear clave de API', rotate: 'Cambiar clave', revoke: 'Revocar clave', secret: 'Tu clave' }[modal]} close={close}>
-      {error && <Feedback error={error} />}
-      {modal === 'secret' && credential?.api_key ? <div className="form">
-        <p>Guardala en un lugar seguro. Solo aparece en este momento.</p>
-        <CopyBlock text={credential.api_key} label="Clave" />
-        <div className="actions"><button className="button primary" onClick={close}>Listo</button></div>
-      </div> : <form className="form" onSubmit={submit}>
-        {modal === 'create' ? <><label>¿Para qué la vas a usar?<input name="nombre" placeholder="Ej.: Sistema de inventario" maxLength={150} required /></label><fieldset><legend>Permisos</legend>{Object.entries(scopes).map(([scope, label]) => <label className="checkbox-label" key={scope}><input name="scopes" type="checkbox" value={scope} defaultChecked={scope.startsWith('products')} />{label}</label>)}</fieldset></> :
-        <p>{modal === 'rotate' ? 'Se genera una clave nueva y la anterior deja de funcionar de inmediato. Vas a tener que actualizarla donde la uses.' : 'Lo que esté conectado con esta clave pierde acceso en cuanto confirmes.'}</p>}
-        <div className="actions"><button type="button" className="button secondary" disabled={busy} onClick={close}>Cancelar</button><button className="button primary" disabled={busy}>{busy ? 'Guardando…' : 'Confirmar'}</button></div>
-      </form>}
-    </Dialog>}
+    <RouteCard to="/api-gesicom" icon={<Code2 size={20} />} title="¿Tenés un sistema propio?" description="Conectalo con la API de Gesicom: claves, ejemplos de código y documentación para tu programador." />
   </>;
 }

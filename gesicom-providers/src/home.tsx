@@ -1,4 +1,4 @@
-import { ArrowUpRight, Boxes, ClipboardCheck, KeyRound, PackageCheck, PackageMinus, Plus, Sheet } from 'lucide-react';
+import { ArrowUpRight, Boxes, ClipboardCheck, Code2, KeyRound, PackageCheck, PackageMinus, Plus, Sheet } from 'lucide-react';
 import { usePortal } from './api';
 import { Action, Feedback, Loading, RouteCard, Section } from './ui';
 import type { Profile } from './profile';
@@ -44,7 +44,8 @@ export function Home({ profile }: { profile: Profile }) {
     <section className="quick-links"><h2>Acciones rápidas</h2><div className="quick-grid">
       <RouteCard to="/productos?nuevo=1" icon={<Plus size={20} />} title="Cargar un producto" description="Ingresá sus datos de forma manual." />
       <RouteCard to="/importaciones" icon={<Sheet size={20} />} title="Cargar con Excel" description="Descargá la plantilla, completala y subila." />
-      <RouteCard to="/integraciones" icon={<KeyRound size={20} />} title="Conectar un asistente de IA" description="Cargá productos conversando con Claude o Cursor." />
+      <RouteCard to="/integraciones" icon={<KeyRound size={20} />} title="Conectar mi IA" description="Cargá productos conversando con Claude, Codex o Antigravity." />
+      <RouteCard to="/api-gesicom" icon={<Code2 size={20} />} title="API de Gesicom" description="Conectá tu propio sistema (ERP, inventario o tienda)." />
     </div></section>
     <Notices />
   </>;
