@@ -137,10 +137,10 @@ test("las etapas incluyen Seguimiento de envío y cada una pide solo sus estados
   expect(encabezados()).toEqual(["Registro", "Origen", "Fecha", "Cliente", "Teléfono", "Producto / Interés", "Total", "Método de pago", "Estado comercial", "Seguimiento", "Acción"]);
 
   irAEtapa("Seguimiento de envío");
-  await waitFor(() => expect(ultimoPedido().estados).toEqual(["Preparado", "Despachado", "Reprogramado"]));
+  await waitFor(() => expect(ultimoPedido().estados).toEqual(["Confirmado", "Preparado", "Despachado", "Reprogramado"]));
   expect(chips()).toEqual([]);
-  expect(within(screen.getByRole("region", { name: "Estados de seguimiento de envío" })).getAllByText(/Preparado|Despachado|Reprogramado/).map((chip) => chip.textContent))
-    .toEqual(["Preparado", "Despachado", "Reprogramado"]);
+  expect(within(screen.getByRole("region", { name: "Estados de seguimiento de envío" })).getAllByText(/Confirmado|Preparado|Despachado|Reprogramado/).map((chip) => chip.textContent))
+    .toEqual(["Confirmado", "Preparado", "Despachado", "Reprogramado"]);
   expect(ultimoPedido()).toMatchObject({ incluir_seguimiento: true });
   expect(ultimoPedido()).not.toHaveProperty("excluir_logistica_raha");
   expect(encabezados()).toEqual(["Pedido", "Tipo", "Fecha", "Cliente", "Teléfono", "Producto / Oferta", "Total", "Método de pago", "Estado logístico", "Mensaje de seguimiento", "Acción"]);
@@ -558,7 +558,7 @@ test('una orden RAHA creada está confirmada y ofrece seguimiento sin una confir
   expect(screen.getByRole('region', { name: 'Estados de seguimiento de envío' })).toHaveTextContent('Confirmado1');
   expect(screen.queryByText(/Pendiente de confirmación/)).not.toBeInTheDocument();
   expect(screen.queryByText('Pendiente de confirmación RAHA')).not.toBeInTheDocument();
-  expect(ultimoPedido()).toMatchObject({ seguimiento_comercial: true, incluir_confirmados_raha: true, estados: ['Preparado', 'Despachado', 'Reprogramado'] });
+  expect(ultimoPedido()).toMatchObject({ seguimiento_comercial: true, incluir_confirmados_raha: true, estados: ['Confirmado', 'Preparado', 'Despachado', 'Reprogramado'] });
   expect(ultimoPedido()).not.toHaveProperty('excluir_logistica_raha');
   expect(getConteoPorEstado.mock.calls.at(-1)[0]).toMatchObject({ seguimiento_comercial: true });
   fireEvent.click(within(fila).getByRole('button', { name: 'Seguimiento', exact: true }));
@@ -601,7 +601,7 @@ test.each([['cargado', 'Preparado', 'info'], ['en_camino', 'Despachado', 'violet
   expect(fila).toHaveAttribute('data-followup-tone', tone);
   expect(within(fila).getByText(label)).toBeInTheDocument();
   const leyenda = screen.getByRole('region', { name: 'Estados de seguimiento de envío' });
-  expect(leyenda.querySelectorAll('.pt-status-chip')).toHaveLength(3);
+  expect(leyenda.querySelectorAll('.pt-status-chip')).toHaveLength(4);
   expect(leyenda).not.toHaveTextContent('RAHA');
 });
 
@@ -614,28 +614,24 @@ test('Recompra RAHA ofrece seguimiento aunque todavía quede una acción local d
   expect(ultimoPedido()).toMatchObject({ estados: ['Entregado'], seguimiento_comercial: true });
 });
 
-test("seguimiento bloquea pedidos pendientes antiguos y su Kanban comienza en Preparado", async () => {
+test("seguimiento habilita pedidos confirmados y su Kanban comienza en Confirmados", async () => {
   getEnviosPaginados.mockResolvedValue({ data: [pedido(1, "Confirmado", { seguimiento: SEGUIMIENTO_ENVIO })], total: 1, totalPages: 1 });
   const { onAbrirSeguimiento } = await montar({ etapasDisponibles: ETAPAS_COMERCIALES, initialEtapa: "seguimiento_envio", initialEstado: "Confirmado" });
-  await waitFor(() => expect(ultimoPedido().estados).toEqual(["Preparado", "Despachado", "Reprogramado"]));
+  await waitFor(() => expect(ultimoPedido().estados).toEqual(["Confirmado", "Preparado", "Despachado", "Reprogramado"]));
   const fila = within(screen.getByText("Cliente 1").closest("tr"));
-  for (const boton of fila.getAllByRole("button", { name: /Seguimiento/ })) {
-    expect(boton).toBeDisabled();
-    fireEvent.click(boton);
-  }
-  expect(onAbrirSeguimiento).not.toHaveBeenCalled();
-  expect(within(screen.getByRole("region", { name: "Estados de seguimiento de envío" })).getAllByText(/Preparado|Despachado|Reprogramado/).map((chip) => chip.textContent))
-    .toEqual(["Preparado", "Despachado", "Reprogramado"]);
+  fireEvent.click(fila.getByRole("button", { name: "Seguimiento", exact: true }));
+  expect(onAbrirSeguimiento).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
+  expect(within(screen.getByRole("region", { name: "Estados de seguimiento de envío" })).getAllByText(/Confirmado|Preparado|Despachado|Reprogramado/).map((chip) => chip.textContent))
+    .toEqual(["Confirmado", "Preparado", "Despachado", "Reprogramado"]);
   fireEvent.click(screen.getByRole("button", { name: /Kanban/ }));
-  await screen.findByRole("region", { name: "Columna Preparados" });
-  expect(screen.queryByRole("region", { name: "Columna Pendientes de preparación" })).not.toBeInTheDocument();
-  expect(screen.queryByText("Cliente 1")).not.toBeInTheDocument();
+  const confirmados = await screen.findByRole("region", { name: "Columna Confirmados" });
+  expect(within(confirmados).getByText("Cliente 1")).toBeInTheDocument();
 });
 
-test("al confirmar sale de comercial y recién al prepararse aparece en Seguimiento de envío", async () => {
+test("al confirmar sale de comercial y aparece inmediatamente en Seguimiento de envío", async () => {
   let estado = "Pendiente";
   getEnviosPaginados.mockImplementation(async ({ estados }) => {
-    const data = estados.includes(estado) ? [pedido(1, estado, { seguimiento: estado === "Preparado" ? SEGUIMIENTO_ENVIO : null })] : [];
+    const data = estados.includes(estado) ? [pedido(1, estado, { seguimiento: ["Confirmado", "Preparado"].includes(estado) ? SEGUIMIENTO_ENVIO : null })] : [];
     return { data, total: data.length, totalPages: 1 };
   });
   const props = { couriers: [], etapasDisponibles: ETAPAS_COMERCIALES };
@@ -646,10 +642,7 @@ test("al confirmar sale de comercial y recién al prepararse aparece en Seguimie
   rerender(<PedidosTable {...props} refrescarKey={1} onAbrirSeguimiento={onAbrirSeguimiento} />);
   await waitFor(() => expect(screen.queryByText("Cliente 1")).not.toBeInTheDocument());
   irAEtapa("Seguimiento de envío");
-  await waitFor(() => expect(ultimoPedido().estados).toEqual(["Preparado", "Despachado", "Reprogramado"]));
-  expect(screen.queryByText("Cliente 1")).not.toBeInTheDocument();
-  estado = "Preparado";
-  rerender(<PedidosTable {...props} refrescarKey={2} onAbrirSeguimiento={onAbrirSeguimiento} />);
+  await waitFor(() => expect(ultimoPedido().estados).toEqual(["Confirmado", "Preparado", "Despachado", "Reprogramado"]));
   const fila = within((await screen.findByText("Cliente 1")).closest("tr"));
   expect(fila.getByText("1/3 · Pedido confirmado")).toBeInTheDocument();
 

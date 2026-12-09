@@ -1311,7 +1311,6 @@ export function PedidosTable({
   const estadosEtapaActiva = STAGE_TO_ESTADOS[etapaActiva] || [];
   const totalEstadosEtapaActiva = sumarConteos(estadosEtapaActiva);
   const chipsEtapaActiva = etapaActiva === "recuperacion" ? [] : [
-    ...(etapaActiva === "seguimiento_envio" && Number(conteos.Confirmado) > 0 ? ['Confirmado'] : []),
     ...estadosEtapaActiva.filter((st) => !ESTADOS_SIN_CHIP.has(st)),
   ];
   // Ya no existe el filtro "Todos" en las etapas con varios subfiltros:

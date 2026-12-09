@@ -57,7 +57,7 @@ test("el editor conserva los activadores logísticos y permite insertar el telé
   render(<FlujosWhatsapp servicio={servicio} />);
   const seccion = await screen.findByRole("region", { name: "Seguimiento de envío" });
   fireEvent.click(within(seccion).getByRole("button", { name: /Agregar flujo/ }));
-  expect(screen.getAllByRole("combobox", { name: "Estado activador" }).map((select) => select.value)).toEqual(["Preparado", "Despachado", "Despachado"]);
+  expect(screen.getAllByRole("combobox", { name: "Estado activador" }).map((select) => select.value)).toEqual(["Confirmado", "Preparado", "Despachado", "Reprogramado"]);
   expect(screen.queryByRole("combobox", { name: "Estado desde" })).not.toBeInTheDocument();
   expect(screen.queryByRole("combobox", { name: "Estado hasta" })).not.toBeInTheDocument();
   fireEvent.click(screen.getAllByRole("button", { name: /Insertar variable/ })[0]);
@@ -67,8 +67,8 @@ test("el editor conserva los activadores logísticos y permite insertar el telé
   fireEvent.click(screen.getByRole("button", { name: /Guardar cambios/ }));
   await waitFor(() => expect(servicio.createFlujo).toHaveBeenCalled());
   const payload = servicio.createFlujo.mock.calls[0][0];
-  expect(payload.fases[0]).toMatchObject({ estado_activador: "Preparado", transicion_estado_desde: null, transicion_estado_hasta: null });
+  expect(payload.fases[0]).toMatchObject({ estado_activador: "Confirmado", transicion_estado_desde: null, transicion_estado_hasta: null });
   expect(payload.fases[0].mensaje).toContain("{courier_telefono}");
-  expect(payload.fases[1].mensaje).toContain("{courier_nombre}");
-  expect(payload.fases[1].mensaje).toContain("{courier_telefono}");
+  expect(payload.fases[2].mensaje).toContain("{courier_nombre}");
+  expect(payload.fases[2].mensaje).toContain("{courier_telefono}");
 });

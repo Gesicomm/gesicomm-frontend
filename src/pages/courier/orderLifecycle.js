@@ -27,12 +27,12 @@ export const FLOW_TYPES = {
   SEGUIMIENTO_ENVIO: {
     label: "Seguimiento de envío",
     stage: "seguimiento_envio",
-    hint: "El pedido entra cuando logística lo marca Preparado. Ahí se habilita el primer mensaje; al pasar a Despachado, el aviso de despacho.",
+    hint: "El pedido entra apenas se confirma (Pendiente de preparación) y habilita un mensaje en cada cambio de estado logístico: Confirmado, Preparado, Despachado y Reprogramado.",
   },
   ESCALAMIENTO_VENTAS: {
     label: "Escalamiento de ventas",
     stage: "recompra",
-    hint: "Pedidos entregados. Entran solos; el primer mensaje espera los días que definas desde la entrega.",
+    hint: "Pedidos entregados. Entran solos al marcar Entregado para confirmar la recepción, consultar cómo le fue al cliente e invitar a una nueva compra.",
   },
   RECUPERACION_CLIENTES: {
     label: "Recuperación de clientes",
@@ -58,12 +58,12 @@ export const STAGE_FILTERS = [
 
 export const STAGE_LABELS = { comercial: "Proceso de confirmación", seguimiento_envio: "Seguimiento de envío", logistica: "Logística", recompra: "Recompra", recuperacion: "Recuperación" };
 
-// Al confirmar, el pedido queda pendiente de preparación en Gestión Logística.
-// Recién al marcarlo Preparado entra al seguimiento de envío comercial.
+// Al confirmar, el pedido queda pendiente de preparación en Gestión Logística
+// y entra al seguimiento de envío comercial para avisar en cada cambio de estado.
 // Las dos bandejas comparten el estado operativo; Comercial gestiona mensajes.
 // Al entregar, termina el seguimiento de envío y empieza Recompra.
 export const COMMERCIAL_STATUSES = ["Pendiente", "EnSeguimiento", "Cancelado"];
-export const SHIPPING_FOLLOWUP_STATUSES = ["Preparado", "Despachado", "Reprogramado"];
+export const SHIPPING_FOLLOWUP_STATUSES = ["Confirmado", "Preparado", "Despachado", "Reprogramado"];
 export const RAHA_STATUS_META = {
   pendiente_confirmacion: { label: 'Confirmado', tone: 'success' },
   cargado: { label: 'Preparado', tone: 'info' },
@@ -128,11 +128,13 @@ export function esRahaConfirmado(envio) {
 }
 
 export function puedeEnviarSeguimiento(envio) {
-  return SHIPPING_FOLLOWUP_STATUSES.includes(estadoParaSeguimiento(envio)) || esRahaConfirmado(envio);
+  return SHIPPING_FOLLOWUP_STATUSES.includes(estadoParaSeguimiento(envio));
 }
 export const LOGISTIC_STATUSES = ["Confirmado", "Preparado", "Despachado", "Reprogramado", "Entregado", "Devuelto", "Perdido"];
 export const RECOMPRA_STATUSES = ["Entregado"];
 export const RECOVERY_STATUSES = ["Devuelto", "Perdido"];
+
+const ORDEN_ESTADO_ENVIO = { Confirmado: 1, Preparado: 2, Despachado: 3, Reprogramado: 4 };
 
 /** Compatibilidad con los avisos base anteriores al estado activador. */
 export function estadoActivadorEnvio(fase) {
@@ -141,7 +143,9 @@ export function estadoActivadorEnvio(fase) {
       : ["DESPACHAR_PEDIDO", "AVISO_EN_CAMINO"].includes(fase?.accion_operativa) ? "Despachado" : null);
   if (configurado) return configurado;
   const nombre = String(fase?.nombre || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  if (/confirm|prepar/.test(nombre)) return "Preparado";
+  if (/confirm/.test(nombre)) return "Confirmado";
+  if (/prepar/.test(nombre)) return "Preparado";
+  if (/reprogram/.test(nombre)) return "Reprogramado";
   if (/despach|camino/.test(nombre)) return "Despachado";
   return null;
 }
@@ -149,12 +153,12 @@ export function estadoActivadorEnvio(fase) {
 export function fasesDeSeguimientoParaPedido(flujo, envio) {
   if (flujo?.tipo !== "SEGUIMIENTO_ENVIO") return flujo?.fases || [];
   const estado = estadoParaSeguimiento(envio);
+  const ordenActual = ORDEN_ESTADO_ENVIO[estado] || 0;
   return (flujo.fases || []).map((fase) => {
     const activador = estadoActivadorEnvio(fase);
-    const superada = fase.superada || (activador === "Preparado" && ["Despachado", "Reprogramado"].includes(estado));
-    const coincide = !activador || (activador === "Despachado"
-      ? ["Despachado", "Reprogramado"].includes(estado)
-      : activador === estado || (activador === 'Preparado' && esRahaConfirmado(envio)));
+    const ordenFase = ORDEN_ESTADO_ENVIO[activador] || 0;
+    const superada = fase.superada || (ordenFase > 0 && ordenActual > ordenFase);
+    const coincide = !activador || activador === estado;
     return { ...fase, estado_activador: activador, superada,
       disponible: fase.disponible !== false && puedeEnviarSeguimiento(envio) && coincide };
   });
@@ -239,7 +243,7 @@ export const KANBAN_CONTEXTS = {
   seguimiento_envio: {
     label: "Seguimiento de envío",
     lanes: [
-      { id: 'Confirmado', label: 'Confirmados', columnBar: 'bg-emerald-400', operational: true, match: esRahaConfirmado },
+      { id: 'Confirmado', label: 'Confirmados', columnBar: 'bg-emerald-400', operational: true, match: (envio) => estadoParaSeguimiento(envio) === 'Confirmado' },
       ...[LANES.preparados, LANES.despachados].map((lane) => ({ ...lane, operational: true,
         match: (envio) => lane.match({ ...envio, estado: estadoParaSeguimiento(envio) }) })),
     ],

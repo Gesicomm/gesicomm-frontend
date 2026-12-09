@@ -38,6 +38,7 @@ const faseNueva = (indice) => ({
   etiqueta_id: null,
   accion_operativa: null,
   estado_activador: null,
+  incluir_imagen_producto: false,
   transicion_estado_desde: null,
   transicion_estado_hasta: null,
 });
@@ -278,30 +279,70 @@ function fasesInicialesPorTipo(tipo) {
       {
         ...faseNueva(0),
         nombre: "Pedido confirmado",
-        mensaje: "Hola {cliente_nombre}, tu pedido #{pedido_id} ha sido confirmado y ahora lo estamos preparando.",
-        estado_activador: "Preparado",
+        mensaje: "¡Hola {cliente_nombre}! ✅ Tu pedido #{pedido_id} ya fue confirmado.\n\nProductos: {productos}\nTotal: {total_gs}\n\nNuestro equipo ya lo recibió y en breve comenzaremos a prepararlo. Te iremos avisando por acá en cada avance.",
+        espera_sugerida_minutos: 2,
+        estado_activador: "Confirmado",
+        incluir_imagen_producto: true,
       },
       {
         ...faseNueva(1),
-        nombre: "Pedido despachado",
-        mensaje: "Hola {cliente_nombre}, tu pedido #{pedido_id} ha sido despachado. Por favor, mantenete atento a tu courier: {courier_nombre}, teléfono {courier_telefono}. Dirección de entrega: {direccion_entrega}.",
-        espera_sugerida_minutos: 0,
-        estado_activador: "Despachado",
+        nombre: "Pedido preparado",
+        mensaje: "¡Hola {cliente_nombre}! 📦 Tu pedido #{pedido_id} ya está preparado y embalado, listo para el despacho hacia {direccion_entrega}.\n\nApenas el courier lo retire, te enviamos sus datos para que puedas seguir la entrega.",
+        espera_sugerida_minutos: 2,
+        estado_activador: "Preparado",
+        incluir_imagen_producto: true,
       },
       {
         ...faseNueva(2),
-        nombre: "Pedido en camino",
-        mensaje: "Hola {cliente_nombre}, tu pedido #{pedido_id} está en camino. Tu courier es {courier_nombre}, teléfono {courier_telefono}. Por favor tené el teléfono a mano para coordinar la entrega.",
-        espera_sugerida_minutos: 0,
+        nombre: "Pedido despachado",
+        mensaje: "¡Hola {cliente_nombre}! 🚚 Tu pedido #{pedido_id} ya fue despachado y está en camino hacia {direccion_entrega}.\n\nCourier asignado: {courier_nombre}\nTeléfono del courier: {courier_telefono}\nModalidad de pago: {pago_modalidad} · Total: {total_gs}\n\nPor favor tené tu teléfono a mano para coordinar la entrega.",
+        espera_sugerida_minutos: 2,
         estado_activador: "Despachado",
+        incluir_imagen_producto: true,
+      },
+      {
+        ...faseNueva(3),
+        nombre: "Entrega reprogramada",
+        mensaje: "Hola {cliente_nombre}, te avisamos que la entrega de tu pedido #{pedido_id} fue reprogramada para poder coordinarla mejor con vos.\n\nSi querés confirmar una franja horaria o agregar alguna referencia para llegar a {direccion_entrega}, respondé este mensaje y se lo pasamos al courier.",
+        espera_sugerida_minutos: 2,
+        estado_activador: "Reprogramado",
+        incluir_imagen_producto: true,
+      },
+    ];
+  }
+  if (tipo === "ESCALAMIENTO_VENTAS") {
+    return [
+      {
+        ...faseNueva(0),
+        nombre: "Pedido entregado",
+        mensaje: "¡Hola {cliente_nombre}! 🎉 Vemos que tu pedido #{pedido_id} ({productos}) ya fue entregado.\n\n¡Muchas gracias por tu compra! Contanos qué tal te llegó todo y si tenés alguna duda o consulta, estamos acá para ayudarte.",
+        espera_sugerida_minutos: 15,
+        estado_activador: "Entregado",
+        incluir_imagen_producto: true,
+      },
+      {
+        ...faseNueva(1),
+        nombre: "¿Cómo te fue?",
+        mensaje: "Hola {cliente_nombre}, pasaron unos días desde que recibiste tu pedido #{pedido_id} ({productos}). ¿Cómo te fue con tu compra? Nos encantaría saber tu opinión.",
+        espera_sugerida_minutos: 3 * 1440,
+        estado_activador: "Entregado",
+        incluir_imagen_producto: false,
+      },
+      {
+        ...faseNueva(2),
+        nombre: "Nueva compra",
+        mensaje: "Hola {cliente_nombre}, ¡esperamos que estés disfrutando tu pedido #{pedido_id}! 🙌 Cuando quieras volver a pedir {productos} o conocer otras opciones disponibles, escribinos por acá y te lo preparamos rápido.",
+        espera_sugerida_minutos: 7 * 1440,
+        estado_activador: "Entregado",
+        incluir_imagen_producto: true,
       },
     ];
   }
   if (tipo === "RECUPERACION_CLIENTES") {
     return [
-      { ...faseNueva(0), nombre: "Contacto tras incidencia", mensaje: "Hola {cliente_nombre}, vimos que hubo un inconveniente con tu pedido #{pedido_id}. ¿Podés contarnos qué pasó para ayudarte?" },
-      { ...faseNueva(1), nombre: "Buscar una solución", espera_sugerida_minutos: 1440, mensaje: "Hola {cliente_nombre}, queremos ayudarte a resolver el inconveniente con tu pedido #{pedido_id}. ¿Cómo te gustaría que sigamos?" },
-      { ...faseNueva(2), nombre: "Retomar la compra", espera_sugerida_minutos: 4320, mensaje: "Hola {cliente_nombre}, si querés retomar tu compra de {productos}, escribinos y revisamos juntos las opciones disponibles." },
+      { ...faseNueva(0), nombre: "Contacto tras incidencia", mensaje: "Hola {cliente_nombre}, vimos que hubo un inconveniente con la entrega de tu pedido #{pedido_id} ({productos}).\n\nQueremos ayudarte a resolverlo cuanto antes: ¿podés contarnos qué ocurrió para coordinar una solución?" },
+      { ...faseNueva(1), nombre: "Buscar una solución", espera_sugerida_minutos: 1440, mensaje: "Hola {cliente_nombre}, seguimos atentos por tu pedido #{pedido_id}. Si querés coordinar un nuevo envío o revisar otra opción que te quede más cómoda, escribinos por acá y lo resolvemos juntos." },
+      { ...faseNueva(2), nombre: "Retomar la compra", espera_sugerida_minutos: 4320, mensaje: "Hola {cliente_nombre}, si todavía te interesa recibir {productos}, avisanos y te ayudamos a retomar tu pedido #{pedido_id} de forma rápida." },
     ];
   }
   return [faseNueva(0)];
@@ -675,6 +716,7 @@ export function FlujosWhatsapp({ onModoEdicion, servicio = seguimientoService })
         espera_sugerida_minutos: Number(f.espera_sugerida_minutos) || 0,
         etiqueta_id: f.etiqueta_id || null,
         estado_activador: f.estado_activador || null,
+        incluir_imagen_producto: Boolean(f.incluir_imagen_producto),
         accion_operativa: null,
         transicion_estado_desde: null,
         transicion_estado_hasta: null,
@@ -1357,6 +1399,18 @@ const FaseCard = React.forwardRef(function FaseCard({
               {STATUS_ORDER.map((estado) => <option key={estado} value={estado}>{STATUS[estado]?.label || estado}</option>)}
             </select>
             <p className="gw-transition-help">El estado del pedido habilita este mensaje. Enviarlo conserva el estado logístico; los avisos de preparación se omiten si el pedido ya está despachado.</p>
+          </div>
+
+          <div className="gw-cfg-field gw-cfg-field--transition">
+            <label className="gw-cfg-label" style={{ cursor: "pointer" }}>
+              <input
+                type="checkbox"
+                checked={!!fase.incluir_imagen_producto}
+                onChange={(e) => onCampo(idx, "incluir_imagen_producto", e.target.checked)}
+                aria-label="Enviar con imagen del producto"
+              />
+              Enviar con la imagen del producto del pedido
+            </label>
           </div>
       </div>
     </div>

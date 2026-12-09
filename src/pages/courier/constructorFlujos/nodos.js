@@ -64,7 +64,7 @@ export function idNuevo(definicion) {
 
 export function configInicial(tipo) {
   switch (tipo) {
-    case 'enviar_mensaje': return { formato: 'texto', texto: '', url: '', nombre: '', etiqueta_id: null, estado_activador: '' };
+    case 'enviar_mensaje': return { formato: 'texto', texto: '', url: '', nombre: '', etiqueta_id: null, estado_activador: '', incluir_imagen_producto: false };
     case 'enviar_plantilla': return { plantilla: '', idioma: '', parametros: [] };
     case 'esperar': return { cantidad: 1, unidad: 'horas' };
     case 'esperar_respuesta': return { guardar_en: 'respuesta', cantidad: 24, unidad: 'horas' };
@@ -121,7 +121,10 @@ export function resumenNodo(nodo, catalogo) {
       if (c.evento === 'nuevo_pedido') return c.solo_pedidos ? 'Solo pedidos (no leads)' : 'Pedidos y leads';
       return catalogo?.disparadores?.find((d) => d.evento === c.evento)?.descripcion || '';
     case 'enviar_mensaje':
-      if (c.formato === 'texto') return recortar(c.texto) || 'Mensaje vacío';
+      if (c.formato === 'texto') {
+        const prefijo = c.incluir_imagen_producto ? 'Imagen del producto · ' : '';
+        return `${prefijo}${recortar(c.texto, c.incluir_imagen_producto ? 48 : 70) || 'Mensaje vacío'}`;
+      }
       return `${{ imagen: 'Imagen', video: 'Video', audio: 'Audio' }[c.formato]}${c.url ? '' : ' sin archivo'}${c.texto ? ` · ${recortar(c.texto, 40)}` : ''}`;
     case 'enviar_plantilla': return c.plantilla ? `${c.plantilla} (${c.idioma || '—'})` : 'Elegí la plantilla';
     case 'esperar': return `Esperar ${formatoTiempo(c.cantidad, c.unidad)}`;

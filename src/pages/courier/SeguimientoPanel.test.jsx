@@ -94,10 +94,10 @@ const FLUJO_ENVIO = {
   ],
 };
 
-test.each([['cargado', 301, 'Pedido confirmado'], ['en_camino', 302, 'Pedido despachado']])('RAHA %s abre y completa la fase común correspondiente', async (status, faseId, nombre) => {
+test.each([['cargado', 301, 'Pedido preparado'], ['en_camino', 302, 'Pedido despachado']])('RAHA %s abre y completa la fase común correspondiente', async (status, faseId, nombre) => {
   seguimientoService.getFlujosPedido.mockResolvedValue([{
     ...FLUJO_ENVIO, envios_totales: 0, fases: [
-      { id: 301, orden: 1, nombre: 'Pedido confirmado', disponible: faseId === 301, envios: 0, completada: false },
+      { id: 301, orden: 1, nombre: 'Pedido preparado', disponible: faseId === 301, envios: 0, completada: false },
       { id: 302, orden: 2, nombre: 'Pedido despachado', disponible: faseId === 302, envios: 0, completada: false },
     ],
   }]);
@@ -248,21 +248,25 @@ test("marcar enviada una fase antigua de despacho conserva el estado logístico"
   expect(onDespacharPedido).not.toHaveBeenCalled();
 });
 
-test.each(["Despachado", "Reprogramado"])("un pedido %s abre despacho aunque la sugerencia antigua sea confirmación", async estado => {
+test.each([
+  ["Despachado", 302, 2, "Pedido despachado", /Tu pedido ya ha sido despachado/],
+  ["Reprogramado", 303, 3, "Entrega reprogramada", /entrega de tu pedido fue reprogramada/],
+])("un pedido %s abre su aviso correspondiente aunque la sugerencia antigua sea confirmación", async (estado, faseId, faseOrden, faseNombre, textoEsperado) => {
   const flujo = { ...FLUJO_ENVIO, envios_totales: 0, fases: [
     { id: 301, orden: 1, nombre: "Pedido confirmado", disponible: true, envios: 0, completada: false, mensaje_resuelto: "Confirmá tu pedido" },
     { id: 302, orden: 2, nombre: "Pedido despachado", disponible: true, envios: 0, completada: false, mensaje_resuelto: "Tu pedido ya ha sido despachado. Atento a tu courier Express, teléfono 0982 333 444." },
+    { id: 303, orden: 3, nombre: "Entrega reprogramada", disponible: true, envios: 0, completada: false, mensaje_resuelto: "La entrega de tu pedido fue reprogramada." },
   ] };
   seguimientoService.getFlujosPedido.mockResolvedValue([{ ...FLUJO_CONFIRMACION, tipo: "CONFIRMACION_PEDIDO_WEB" }, flujo]);
   seguimientoService.crearContacto.mockResolvedValue({});
   render(<SeguimientoPanel open envio={pedido({ estado })} faseSugeridaId={301} onClose={() => {}} />);
-  await screen.findByText(/Fase 2 — Pedido despachado/);
+  await screen.findByText(new RegExp(`Fase ${faseOrden} — ${faseNombre}`));
   expect(screen.queryByText(/Fase 1 — Pedido confirmado/)).not.toBeInTheDocument();
   expect(screen.queryByText("Confirmá tu pedido")).not.toBeInTheDocument();
-  expect(screen.getByText(/Tu pedido ya ha sido despachado/)).toBeInTheDocument();
+  expect(screen.getByText(textoEsperado)).toBeInTheDocument();
   expect(screen.getByText("Toca ahora")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Abrir en WhatsApp" }));
-  await waitFor(() => expect(seguimientoService.crearContacto).toHaveBeenCalledWith(50, expect.objectContaining({ fase_id: 302 })));
+  fireEvent.click(screen.getAllByRole("button", { name: "Abrir en WhatsApp" }).find((b) => !b.disabled));
+  await waitFor(() => expect(seguimientoService.crearContacto).toHaveBeenCalledWith(50, expect.objectContaining({ fase_id: faseId })));
 });
 
 test("marcar enviada la fase Pedido en camino es solo aviso y no cambia estado", async () => {

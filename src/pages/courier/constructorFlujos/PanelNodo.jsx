@@ -12,7 +12,19 @@ const NOMBRE_OP = {
   si: "sí", no: "no", incluye: "incluye", no_incluye: "no incluye",
 };
 const SIN_VALOR = ["existe", "no_existe", "si", "no"];
-const ACEPTA = { imagen: "image/jpeg,image/png", video: "video/mp4,video/3gpp", audio: "audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/amr" };
+const ACEPTA = {
+  imagen: "image/jpeg,image/png,.jpg,.jpeg,.png",
+  video: "video/mp4,video/quicktime,video/webm,video/3gpp,.mp4,.mov,.webm,.3gp",
+  audio: "audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/wav,audio/webm,audio/amr,.mp3,.m4a,.aac,.ogg,.wav,.webm,.amr",
+};
+
+function VistaPreviaMedia({ formato, url }) {
+  if (!/^https:\/\//.test(url || "")) return null;
+  if (formato === "imagen") return <img className="cf-miniatura" src={url} alt="Vista previa de la imagen" />;
+  if (formato === "video") return <video className="cf-miniatura" src={url} controls playsInline preload="metadata" style={{ maxHeight: 200, width: "100%" }} />;
+  if (formato === "audio") return <audio src={url} controls preload="metadata" style={{ width: "100%", marginTop: 8 }} />;
+  return null;
+}
 
 /** Variables del flujo con el formato del selector existente: la clave entre llaves produce {{contacto.nombre}}. */
 function variablesDelFlujo(variablesPedido) {
@@ -257,7 +269,7 @@ function ConfigMensaje({ c, set, variables }) {
         </div>
       </Campo>
       {c.formato !== "texto" && (
-        <Campo etiqueta="Archivo" htmlFor="cf-url" ayuda="Subilo o pegá un enlace https al archivo. Imagen hasta 5 MB; video y audio hasta 16 MB.">
+        <Campo etiqueta="Archivo" htmlFor="cf-url" ayuda="Subilo o pegá un enlace https. Imagen hasta 5 MB; video (MP4/MOV/WebM) y audio (MP3/M4A/OGG/WAV) hasta 16 MB. Se optimizan para Android e iOS.">
           <div className="cf-fila">
             <input id="cf-url" className="gw-input" placeholder="https://…" value={c.url || ""} onChange={(e) => set({ ...c, url: e.target.value })} />
             <button type="button" className="gw-btn gw-btn--ghost" onClick={() => archivo.current?.click()} disabled={subiendo}>
@@ -265,7 +277,7 @@ function ConfigMensaje({ c, set, variables }) {
             </button>
             <input ref={archivo} type="file" hidden accept={ACEPTA[c.formato]} onChange={(e) => subir(e.target.files?.[0])} />
           </div>
-          {c.formato === "imagen" && /^https:\/\//.test(c.url || "") && <img className="cf-miniatura" src={c.url} alt="Vista previa de la imagen" />}
+          <VistaPreviaMedia formato={c.formato} url={c.url} />
           {error && <p className="cf-error-linea">{error}</p>}
         </Campo>
       )}
@@ -282,19 +294,63 @@ function ConfigMensaje({ c, set, variables }) {
 /** Mensaje de un flujo de etapa: lo que el Tablero muestra como columna. */
 function ConfigMensajeEtapa({ c, set, variables, opciones, onEtiquetaCreada }) {
   const estados = [...(opciones.estados?.comercial || []), ...(opciones.estados?.logistica || [])];
+  const archivo = useRef(null);
+  const [subiendo, setSubiendo] = useState(false);
+  const [error, setError] = useState(null);
+  const formato = c.formato || "texto";
+  const subir = async (f) => {
+    if (!f) return;
+    setSubiendo(true);
+    setError(null);
+    try {
+      const r = await flujosConstructorService.subirArchivo(f);
+      set({ ...c, url: r.url });
+    } catch (e) {
+      setError(mensajeDeError(e, "No se pudo subir el archivo."));
+    } finally {
+      setSubiendo(false);
+      if (archivo.current) archivo.current.value = "";
+    }
+  };
   return (
     <>
       <Campo etiqueta="Nombre del mensaje" htmlFor="cf-msg-nombre" ayuda="Así aparece en el Tablero.">
         <input id="cf-msg-nombre" className="gw-input" maxLength={120} placeholder="Recordatorio" value={c.nombre || ""} onChange={(e) => set({ ...c, nombre: e.target.value })} />
       </Campo>
-      <Campo etiqueta="Mensaje">
-        <EditorMensaje value={c.texto || ""} variables={variables} onChange={(texto) => set({ ...c, texto, formato: "texto" })} />
-      </Campo>
-      <Campo etiqueta="Vista previa" ayuda="Datos ficticios con el mismo formato que usa el mensaje real.">
-        <div className="cf-vista-previa">
-          <BurbujaWhatsapp mensaje={c.texto} variables={variables} modo="ejemplo" quien={variables.find((v) => v.key === "cliente_nombre")?.ejemplo || "Cliente"} />
+      <Campo etiqueta="Tipo de mensaje">
+        <div className="cf-segmentado" role="radiogroup" aria-label="Tipo de mensaje">
+          {["texto", "imagen", "video", "audio"].map((f) => (
+            <button key={f} type="button" role="radio" aria-checked={formato === f} className={formato === f ? "is-on" : ""}
+              onClick={() => set({ ...c, formato: f, ...(f === "texto" ? { url: "" } : { incluir_imagen_producto: false }) })}>
+              {{ texto: "Texto", imagen: "Imagen", video: "Video", audio: "Audio" }[f]}
+            </button>
+          ))}
         </div>
       </Campo>
+      {formato !== "texto" && (
+        <Campo etiqueta="Archivo" htmlFor="cf-etapa-url" ayuda="Subilo o pegá un enlace https. Imagen hasta 5 MB; video (MP4/MOV/WebM) y audio (MP3/M4A/OGG/WAV) hasta 16 MB. Compatible con WhatsApp en Android e iOS.">
+          <div className="cf-fila">
+            <input id="cf-etapa-url" className="gw-input" placeholder="https://…" value={c.url || ""} onChange={(e) => set({ ...c, url: e.target.value })} />
+            <button type="button" className="gw-btn gw-btn--ghost" onClick={() => archivo.current?.click()} disabled={subiendo}>
+              {subiendo ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />} Subir
+            </button>
+            <input ref={archivo} type="file" hidden accept={ACEPTA[formato]} onChange={(e) => subir(e.target.files?.[0])} />
+          </div>
+          <VistaPreviaMedia formato={formato} url={c.url} />
+          {error && <p className="cf-error-linea">{error}</p>}
+        </Campo>
+      )}
+      <Campo etiqueta={formato === "texto" ? "Mensaje" : formato === "audio" ? "Mensaje complementario (opcional)" : "Texto que acompaña (opcional)"}
+        ayuda={formato === "audio" ? "WhatsApp envía el audio por separado; si escribís un texto, sale justo después." : undefined}>
+        <EditorMensaje value={c.texto || ""} variables={variables} onChange={(texto) => set({ ...c, texto, formato })} />
+      </Campo>
+      {c.texto && (
+        <Campo etiqueta="Vista previa" ayuda="Datos ficticios con el mismo formato que usa el mensaje real.">
+          <div className="cf-vista-previa">
+            <BurbujaWhatsapp mensaje={c.texto} variables={variables} modo="ejemplo" quien={variables.find((v) => v.key === "cliente_nombre")?.ejemplo || "Cliente"} />
+          </div>
+        </Campo>
+      )}
       <Campo etiqueta="Etiqueta al abrir" htmlFor="cf-msg-etq" ayuda="Se le pone al pedido cuando el operador abre este mensaje.">
         <SelectorEtiqueta id="cf-msg-etq" vacio="Ninguna" valor={c.etiqueta_id} etiquetas={opciones.etiquetas} onEtiquetaCreada={onEtiquetaCreada} onCambiar={(v) => set({ ...c, etiqueta_id: v })} />
       </Campo>
@@ -304,6 +360,15 @@ function ConfigMensajeEtapa({ c, set, variables, opciones, onEtiquetaCreada }) {
           {estados.map((e) => <option key={e.valor} value={e.valor}>{e.nombre}</option>)}
         </select>
       </Campo>
+      {formato === "texto" && (
+        <>
+          <label className="cf-check">
+            <input type="checkbox" checked={!!c.incluir_imagen_producto} onChange={(e) => set({ ...c, incluir_imagen_producto: e.target.checked })} />
+            <span>Enviar con la imagen del producto del pedido</span>
+          </label>
+          <p className="cf-ayuda">Si el pedido tiene foto del producto u oferta y la ventana de 24 h está abierta, se envía como imagen con este texto.</p>
+        </>
+      )}
     </>
   );
 }
