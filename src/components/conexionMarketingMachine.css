@@ -1,0 +1,358 @@
+/* Animaciones vivas para Tutor de Edición y Conectar tu IA (Marketing Machine + Meta Ads) */
+
+@keyframes cmm-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cmm-shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+@keyframes cmm-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes cmm-float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(3deg);
+  }
+}
+
+@keyframes cmm-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cmm-orbit-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes cmm-pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(250, 180, 60, 0.45), 0 8px 24px -6px rgba(250, 180, 60, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(250, 180, 60, 0), 0 12px 30px -4px rgba(118, 228, 255, 0.45);
+  }
+}
+
+@keyframes cmm-pulse-glow-green {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes cmm-aurora {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes cmm-radar {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes cmm-pop {
+  0% {
+    transform: scale(0.85);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cmm-wiggle {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes cmm-bounce-x {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+/* Clases utilitarias */
+.cmm-enter {
+  animation: cmm-fade-up 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cmm-delay-1 { animation-delay: 0.06s; }
+.cmm-delay-2 { animation-delay: 0.14s; }
+.cmm-delay-3 { animation-delay: 0.22s; }
+.cmm-delay-4 { animation-delay: 0.3s; }
+.cmm-delay-5 { animation-delay: 0.38s; }
+
+.cmm-aurora-bg {
+  background: linear-gradient(
+    125deg,
+    rgba(250, 180, 60, 0.16),
+    rgba(118, 228, 255, 0.18),
+    rgba(247, 23, 53, 0.09),
+    rgba(250, 180, 60, 0.16)
+  );
+  background-size: 260% 260%;
+  animation: cmm-aurora 9s ease infinite;
+}
+
+.cmm-cta-vibrant {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(115deg, #ffb74d 0%, #ff9800 45%, #ff6f61 100%);
+  color: #080436;
+  animation: cmm-pulse-glow 2.6s ease-in-out infinite;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+}
+
+.cmm-cta-vibrant:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.05);
+}
+
+.cmm-cta-vibrant:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.cmm-cta-vibrant::after,
+.cmm-shimmer-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.48),
+    transparent
+  );
+  animation: cmm-shimmer 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.cmm-shimmer-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.cmm-tab-mcp-pending {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(115deg, #ffb74d 0%, #ff9f43 50%, #76e4ff 120%);
+  color: #080436;
+  box-shadow: 0 6px 20px -6px rgba(255, 159, 67, 0.55);
+  animation: cmm-pulse-glow 2.8s ease-in-out infinite;
+}
+
+.cmm-tab-mcp-pending::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: cmm-shimmer 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.cmm-tab-mcp-connected {
+  animation: cmm-pulse-glow-green 3s ease-in-out infinite;
+}
+
+.cmm-float {
+  animation: cmm-float 3.2s ease-in-out infinite;
+}
+
+.cmm-float-slow {
+  animation: cmm-float-slow 4.2s ease-in-out infinite;
+}
+
+.cmm-wiggle {
+  animation: cmm-wiggle 2.4s ease-in-out infinite;
+}
+
+.cmm-bounce-x {
+  animation: cmm-bounce-x 1.4s ease-in-out infinite;
+}
+
+.cmm-pop {
+  animation: cmm-pop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Órbita de especialistas en el hero */
+.cmm-orbit-stage {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  flex-shrink: 0;
+}
+
+.cmm-orbit-ring {
+  position: absolute;
+  inset: 8px;
+  border-radius: 9999px;
+  border: 1.5px dashed rgba(118, 228, 255, 0.6);
+  animation: cmm-orbit 22s linear infinite;
+}
+
+.cmm-orbit-node {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  box-shadow: 0 6px 14px -4px rgba(8, 4, 54, 0.18);
+  font-size: 16px;
+  animation: cmm-orbit-reverse 22s linear infinite;
+}
+
+.cmm-orbit-core {
+  position: absolute;
+  inset: 50%;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #ffb74d, #76e4ff);
+  color: #080436;
+  box-shadow: 0 0 0 8px rgba(118, 228, 255, 0.18), 0 10px 24px -6px rgba(8, 4, 54, 0.3);
+  animation: cmm-float 3s ease-in-out infinite;
+}
+
+/* Radar de estado en vivo */
+.cmm-radar-wrap {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cmm-radar-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid #f59e0b;
+  animation: cmm-radar 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.cmm-radar-ring-2 {
+  animation-delay: 0.95s;
+}
+
+/* Tarjetas interactivas con elevación y brillo */
+.cmm-card-interactive {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.cmm-card-interactive:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px -10px rgba(8, 4, 54, 0.16);
+}
+
+.cmm-card-interactive:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+/* Borde animado para la caja de mensaje fácil */
+.cmm-glow-box {
+  background:
+    linear-gradient(var(--color-canvas), var(--color-canvas)) padding-box,
+    linear-gradient(125deg, #ffb74d, #76e4ff, #ff6f61, #ffb74d) border-box;
+  border: 2px solid transparent;
+  background-size: 100% 100%, 240% 240%;
+  animation: cmm-aurora 6s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmm-enter,
+  .cmm-aurora-bg,
+  .cmm-cta-vibrant,
+  .cmm-cta-vibrant::after,
+  .cmm-shimmer-btn::after,
+  .cmm-tab-mcp-pending,
+  .cmm-tab-mcp-pending::after,
+  .cmm-tab-mcp-connected,
+  .cmm-float,
+  .cmm-float-slow,
+  .cmm-wiggle,
+  .cmm-bounce-x,
+  .cmm-pop,
+  .cmm-orbit-ring,
+  .cmm-orbit-node,
+  .cmm-orbit-core,
+  .cmm-radar-ring,
+  .cmm-glow-box {
+    animation: none !important;
+  }
+  .cmm-card-interactive:hover,
+  .cmm-cta-vibrant:hover {
+    transform: none !important;
+  }
+}
