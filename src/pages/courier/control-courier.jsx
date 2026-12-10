@@ -427,6 +427,7 @@ export function ControlCourier({ etapaFija } = {}) {
         open={openNuevoPedido || !!envioParaCompletar}
         envio={envioParaCompletar}
         clienteBase={clienteParaRepetir}
+        origenFijo={openVentaWhatsApp ? "WHATSAPP" : null}
         onClose={() => { setOpenNuevoPedido(false); setEnvioParaCompletar(null); setClienteParaRepetir(null); claveNuevoPedido.current = null; }}
         onSubmit={handleModalSubmit}
         deliveryZonas={deliveryZonas}

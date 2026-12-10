@@ -39,3 +39,35 @@ test('le pasa al panel el tema de Gesicom al abrir y cuando cambia', async () =>
   await act(async () => { document.documentElement.setAttribute('data-theme', 'light'); });
   expect(enviar).toHaveBeenLastCalledWith({ tipo: 'gesicom:tema', tema: 'light' }, ORIGEN);
 });
+
+test('"Crear pedido" usa el chat que avisó el panel; el panel también puede pedirlo con su propio cliente', async () => {
+  const onCrearPedido = vi.fn();
+  render(<VentaWhatsApp onVolver={vi.fn()} onCrearPedido={onCrearPedido} />);
+  const marco = screen.getByTitle('Bandeja de Venta por WhatsApp');
+  act(() => { marco.dispatchEvent(new Event('load')); });
+  desdeElPanel(marco, { tipo: 'gesicom:chat', contacto: { nombre: 'Ana', telefono: '+595 981 123456' } });
+  act(() => { screen.getByRole('button', { name: /crear pedido/i }).click(); });
+  expect(onCrearPedido).toHaveBeenLastCalledWith({ nombre_cliente: 'Ana', telefono: '+595981123456', ciudad: '', direccion: '' });
+  desdeElPanel(marco, { tipo: 'gesicom:crear-pedido', cliente: { nombre: 'Luis', telefono: '0981111222', ciudad: 'Luque' } });
+  expect(onCrearPedido).toHaveBeenLastCalledWith({ nombre_cliente: 'Luis', telefono: '0981111222', ciudad: 'Luque', direccion: '' });
+  desdeElPanel(marco, { tipo: 'gesicom:crear-pedido' }, 'https://otro.example');
+  expect(onCrearPedido).toHaveBeenCalledTimes(2);
+});
+
+test('al estar listo le avisa al panel que puede crear y abrir pedidos', () => {
+  render(<VentaWhatsApp onVolver={vi.fn()} onCrearPedido={vi.fn()} onAbrirPedido={vi.fn()} />);
+  const marco = screen.getByTitle('Bandeja de Venta por WhatsApp');
+  const enviar = vi.spyOn(marco.contentWindow, 'postMessage').mockImplementation(() => {});
+  desdeElPanel(marco, { tipo: 'gesicom:listo' });
+  expect(enviar).toHaveBeenCalledWith({ tipo: 'gesicom:capacidades', crear_pedido: true, abrir_pedido: true }, ORIGEN);
+});
+
+test('abre un pedido existente que pide el panel', () => {
+  const onAbrirPedido = vi.fn(async () => {});
+  render(<VentaWhatsApp onVolver={vi.fn()} onAbrirPedido={onAbrirPedido} />);
+  const marco = screen.getByTitle('Bandeja de Venta por WhatsApp');
+  desdeElPanel(marco, { tipo: 'gesicom:abrir-pedido', pedido: { id: 'x' } });
+  expect(onAbrirPedido).not.toHaveBeenCalled();
+  desdeElPanel(marco, { tipo: 'gesicom:abrir-pedido', pedido: { id: 55, numero: 'AND-55' } });
+  expect(onAbrirPedido).toHaveBeenCalledWith({ id: 55, numero: 'AND-55' });
+});

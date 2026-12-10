@@ -222,7 +222,9 @@ function buildFormFromEnvio(envio) {
  * "completar" los ítems y la fecha/hora original no son editables (ya
  * comprometieron stock/registro), todo lo demás sí.
  */
-export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, clienteBase = null, deliveryZonas = [], onPrecioItemActualizado, onAbrirSeguimiento }) {
+// origenFijo: el origen con que se crea un pedido nuevo cargado desde otro
+// módulo (Venta por WhatsApp → "WHATSAPP"). No se puede cambiar en el form.
+export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, clienteBase = null, origenFijo = null, deliveryZonas = [], onPrecioItemActualizado, onAbrirSeguimiento }) {
   const modoCompletar = !!envio;
   // Confirmar solo aplica a un pedido por confirmar: Pendiente, o En
   // seguimiento (un pendiente al que ya se le escribió). Sobre uno que ya
@@ -230,7 +232,7 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
   // título y el botón lo dicen, para no prometer una acción que el backend
   // va a rechazar.
   const vaAConfirmar = modoCompletar && ["Pendiente", "EnSeguimiento"].includes(envio.estado);
-  const esWhatsapp = String(envio?.origen || '').toUpperCase().includes('WHATSAPP');
+  const esWhatsapp = String((modoCompletar ? envio?.origen : origenFijo) || '').toUpperCase().includes('WHATSAPP');
   const editaProductosExistentes = vaAConfirmar && !envio.stock_descontado && !envio.raha_logistica?.gestionado;
   const puedeSeleccionarProductos = !modoCompletar || editaProductosExistentes;
   // Un pedido viejo pagado online ya llegó pago: el
@@ -303,7 +305,7 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
 
   useEffect(() => {
     if (open) {
-      const inicial = { ...buildFormFromEnvio(envio), ...(!envio ? datosClienteParaRepetir(clienteBase) : {}) };
+      const inicial = { ...buildFormFromEnvio(envio), ...(!envio ? datosClienteParaRepetir(clienteBase) : {}), ...(!envio && origenFijo ? { origen: origenFijo } : {}) };
       setForm(inicial);
       precioAlAbrirRef.current = envio
         ? {
@@ -1444,7 +1446,7 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
             <h2 id="nuevo-pedido-title">
               {modoCompletar
                 ? (envio.es_lead ? `Confirmar compra · ${numeroPedidoVisible(envio)}` : `${vaAConfirmar ? "Completar" : "Editar"} pedido #${numeroPedidoVisible(envio)}`)
-                : "Nuevo pedido"}
+                : (esWhatsapp ? "Nuevo pedido de WhatsApp" : "Nuevo pedido")}
             </h2>
           </div>
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -1634,7 +1636,7 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
                   lo contaban como canales separados. */}
               <div className="np-row">
                 <label htmlFor="np-canal-venta">Canal / Origen</label>
-                {modoCompletar && esWhatsapp ? <div className="form-input">WhatsApp · Cargado desde Venta por WhatsApp</div> : <select
+                {esWhatsapp ? <div className="form-input">WhatsApp · Cargado desde Venta por WhatsApp</div> : <select
                   id="np-canal-venta"
                   className="form-input"
                   value={form.canal_venta_id}
