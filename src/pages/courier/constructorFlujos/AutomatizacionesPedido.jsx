@@ -1,16 +1,14 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Workflow, Loader2, Play, Square, AlertCircle, CheckCircle2 } from "lucide-react";
 import { flujosConstructorService, mensajeDeError } from "../../../services/flujosConstructor.service";
 import { ESTADOS_EJECUCION, fechaCorta } from "./nodos";
 import "./constructor-flujos.css";
 
 /**
- * Ejecutar un flujo (de los que corren solos) sobre un pedido desde su panel de seguimiento
- * (Gestión Comercial o Logística) y ver/detener las que están corriendo.
- * Cerrado por defecto: no pide nada al servidor hasta que se abre.
+ * Enviar un flujo manual por WhatsApp (Meta) sobre un pedido desde su panel de
+ * seguimiento y ver/detener los que están en curso. Visible por defecto.
  */
 export function AutomatizacionesPedido({ envioId }) {
-  const [abierto, setAbierto] = useState(false);
   const [flujos, setFlujos] = useState(null);
   const [activas, setActivas] = useState([]);
   const [flujoId, setFlujoId] = useState("");
@@ -18,30 +16,31 @@ export function AutomatizacionesPedido({ envioId }) {
   const [aviso, setAviso] = useState(null);
 
   const cargar = useCallback(async () => {
+    if (!envioId) return;
     try {
       const [lista, ejecuciones] = await Promise.all([
         flujosConstructorService.listar({ tipo: "constructor", porPagina: 100 }),
         flujosConstructorService.ejecuciones({ envioId, estado: "activas", porPagina: 20 }),
       ]);
-      setFlujos(lista.items);
-      setActivas(ejecuciones.items);
+      setFlujos(lista?.items || []);
+      setActivas(ejecuciones?.items || []);
     } catch (e) {
+      setFlujos([]);
       setAviso({ ok: false, texto: mensajeDeError(e, "No se pudieron cargar los flujos.") });
     }
   }, [envioId]);
 
-  const alternar = (e) => {
-    const abrir = e.currentTarget.open;
-    setAbierto(abrir);
-    if (abrir && !flujos) cargar();
-  };
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
 
   const ejecutar = async () => {
+    if (!flujoId) return;
     setOcupado(true);
     setAviso(null);
     try {
       await flujosConstructorService.ejecutar(Number(flujoId), { envioId });
-      setAviso({ ok: true, texto: "Flujo iniciado para este pedido." });
+      setAviso({ ok: true, texto: "Flujo enviado por WhatsApp (Meta) para este pedido." });
       setFlujoId("");
       await cargar();
     } catch (e) {
@@ -65,29 +64,49 @@ export function AutomatizacionesPedido({ envioId }) {
   };
 
   return (
-    <details className="cf-pedido" open={abierto} onToggle={alternar}>
-      <summary><Workflow size={16} aria-hidden="true" /> Flujos automáticos{activas.length ? ` · ${activas.length} en curso` : ""}</summary>
-      <div className="cf-pedido-cuerpo">
+    <section
+      className="cf-pedido"
+      aria-label="Enviar flujo manual"
+      style={{ background: "var(--color-surface-2)", padding: "1rem", borderRadius: "8px", border: "1px solid color-mix(in srgb, var(--color-fg) 8%, transparent)" }}
+    >
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "0.5rem" }}>
+        <h3 style={{ margin: 0, fontSize: "0.9rem", color: "var(--color-fg)", display: "flex", alignItems: "center", gap: "6px" }}>
+          <Workflow size={15} aria-hidden="true" /> Enviar flujo manual
+          {activas.length > 0 && (
+            <span style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--color-primary-text)" }}>
+              · {activas.length} en curso
+            </span>
+          )}
+        </h3>
+      </div>
+      <p className="cf-ayuda" style={{ margin: "0 0 0.75rem 0" }}>
+        Elegí un flujo para enviárselo manualmente a este pedido a través de WhatsApp (Meta).
+      </p>
+      <div className="cf-pedido-cuerpo" style={{ padding: 0 }}>
         {!flujos && !aviso && <Loader2 size={18} className="animate-spin" />}
-        {flujos && flujos.length === 0 && <p className="cf-ayuda">Todavía no hay flujos que se puedan ejecutar a mano. Se crean en Flujos de WhatsApp eligiendo un disparador que no sea una etapa del pedido.</p>}
+        {flujos && flujos.length === 0 && (
+          <p className="cf-ayuda" style={{ margin: 0 }}>
+            Todavía no hay flujos manuales creados. Podés crear uno en Flujos de WhatsApp eligiendo un disparador manual o personalizado.
+          </p>
+        )}
         {flujos && flujos.length > 0 && (
           <div className="cf-fila">
-            <select className="gw-select" aria-label="Flujo a ejecutar" value={flujoId} onChange={(e) => setFlujoId(e.target.value)} disabled={ocupado}>
+            <select className="gw-select" aria-label="Flujo manual a enviar" value={flujoId} onChange={(e) => setFlujoId(e.target.value)} disabled={ocupado}>
               <option value="">Elegí un flujo…</option>
-              {flujos.map((f) => <option key={f.id} value={f.id}>{f.nombre}{f.activo ? "" : " (inactiva)"}</option>)}
+              {flujos.map((f) => <option key={f.id} value={f.id}>{f.nombre}{f.activo ? "" : " (inactivo)"}</option>)}
             </select>
             <button type="button" className="gw-btn gw-btn--primary" onClick={ejecutar} disabled={!flujoId || ocupado}>
-              {ocupado ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />} Ejecutar
+              {ocupado ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />} Enviar flujo
             </button>
           </div>
         )}
         {aviso && (
-          <p className={`cf-nota ${aviso.ok ? "cf-nota--ok" : "cf-nota--alerta"}`}>
+          <p className={`cf-nota ${aviso.ok ? "cf-nota--ok" : "cf-nota--alerta"}`} style={{ marginTop: "0.65rem" }}>
             {aviso.ok ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />} <span className="cf-pre">{aviso.texto}</span>
           </p>
         )}
         {activas.length > 0 && (
-          <ul className="cf-pedido-activas">
+          <ul className="cf-pedido-activas" style={{ marginTop: "0.75rem" }}>
             {activas.map((e) => (
               <li key={e.id}>
                 <span>
@@ -100,6 +119,6 @@ export function AutomatizacionesPedido({ envioId }) {
           </ul>
         )}
       </div>
-    </details>
+    </section>
   );
 }

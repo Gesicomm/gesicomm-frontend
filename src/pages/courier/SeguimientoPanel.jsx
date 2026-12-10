@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { X, MessageCircle, Check, Tag, Loader2, Circle, CheckCircle2, RotateCcw, Send, ChevronRight, ChevronLeft, Eye, EyeOff } from "lucide-react";
+import { X, MessageCircle, Tag, Loader2, Circle, CheckCircle2, ChevronRight, ChevronLeft, Eye, EyeOff } from "lucide-react";
 import Select, { components } from "react-select";
 import { seguimientoService } from "../../services/seguimiento.service";
 import { formatEspera } from "./variablesWhatsapp";
@@ -434,7 +434,10 @@ export function SeguimientoPanel({ open, envio, onClose, onRefreshPedido, onConf
                 </div>
               </div>
 
-              {/* Flujo de WhatsApp */}
+              {/* Enviar flujo manual por Meta */}
+              <AutomatizacionesPedido key={envio.id} envioId={envio.id} />
+
+              {/* Seguimiento automático por Meta */}
               <div className="sp-flow" style={{ background: "var(--color-surface-2)", padding: "1rem", borderRadius: "8px", border: "1px solid color-mix(in srgb, var(--color-fg) 8%, transparent)" }}>
                 {flujos.length === 0 ? (
                   <div style={{ background: 'color-mix(in srgb, var(--color-warning) 10%, transparent)', color: 'var(--color-warning)', padding: '0.75rem', borderRadius: '6px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -443,36 +446,16 @@ export function SeguimientoPanel({ open, envio, onClose, onRefreshPedido, onConf
                   </div>
                 ) : (
                   <>
-                    <button type="button" className="sp-settings-toggle" aria-expanded={ajustesMobile} onClick={() => setAjustesMobile(value => !value)}><MessageCircle size={15} />{telefonoPersonalizado || "Sin teléfono"}<span>{ajustesMobile ? "Cerrar ajustes" : "Flujo y teléfono"}</span></button>
-                    <div className={`sp-message-settings${ajustesMobile ? " is-open" : ""}`}>
-                    <label style={{ display: "block", fontSize: "0.8rem", marginBottom: "4px", color: "var(--color-fg-subtle)" }}>Flujo</label>
-                    <Select
-                      styles={selectStyles}
-                      placeholder="Seleccionar flujo..."
-                      value={opcionesFlujo.find(o => o.value === flujoId) || null}
-                      onChange={opt => setFlujoId(opt ? opt.value : null)}
-                      options={opcionesFlujo}
-                      isDisabled={!!faseEnviando}
-                      isSearchable={false}
-                    />
-
-                    <label style={{ display: "block", fontSize: "0.8rem", margin: "12px 0 4px", color: "var(--color-fg-subtle)" }}>Teléfono</label>
-                    <input type="text" className="form-input" style={{ width: "100%" }} value={telefonoPersonalizado} onChange={e => setTelefonoPersonalizado(e.target.value)} disabled={!!faseEnviando} />
-
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "8px" }}>
+                      <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--color-fg)" }}>
+                        Flujo automático · {nombreVisibleDelFlujo(flujo)}
+                      </span>
+                      <span style={{ fontSize: "0.72rem", fontWeight: 600, padding: "2px 8px", borderRadius: "999px", background: "color-mix(in srgb, var(--color-success) 16%, transparent)", color: "var(--color-success)" }}>
+                        Meta automático
+                      </span>
                     </div>
-                    <div className="sp-confirm-action">{confirmarPedidoCta}</div>
 
-                    {envio.es_lead && flujo?.tipo === 'SEGUIMIENTO_PRODUCTO_WHATSAPP' && envio.items?.length > 1 && <fieldset style={{ marginTop: '14px', padding: '10px', border: '1px solid var(--color-border)', borderRadius: '8px' }} disabled={!!faseEnviando}>
-                      <legend style={{ fontSize: '0.8rem' }}>Productos para este mensaje</legend>
-                      {[...new Map(envio.items.map(item => [Number(item.producto_id), item])).values()].map(item => <label key={item.producto_id} style={{ display: 'flex', gap: '8px', alignItems: 'center', margin: '8px 0', fontSize: '0.8rem' }}>
-                        <input type="checkbox" checked={productosMensaje === null || productosMensaje.includes(Number(item.producto_id))} onChange={() => cambiarProductoMensaje(Number(item.producto_id))} />
-                        {item.nombre_producto}
-                      </label>)}
-                      <p style={{ fontSize: '0.72rem', color: 'var(--color-fg-muted)', margin: '6px 0' }}>Elegí de cuáles hablar. Los demás siguen como productos de interés.</p>
-                      {actualizandoMensaje && <span role="status">Actualizando mensaje…</span>}
-                      {productosMensaje?.length === 0 && <span role="alert">Elegí al menos un producto para enviar el mensaje.</span>}
-                      {errorMensaje && <span role="alert">{errorMensaje}</span>}
-                    </fieldset>}
+                    <div className="sp-confirm-action">{confirmarPedidoCta}</div>
 
                     <div className="sp-phases" style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "14px" }}>
                       {fases.filter(fase => !fase.superada || fase.completada).map(fase => (
@@ -484,12 +467,7 @@ export function SeguimientoPanel({ open, envio, onClose, onRefreshPedido, onConf
                           sugerida={fase.id === faseActualId}
                           vistaAbierta={fase.id === faseVista}
                           onVerMensaje={() => setFaseVista(v => (v === fase.id ? null : fase.id))}
-                          enviando={faseEnviando === fase.id}
-                          deshabilitado={!!faseEnviando || actualizandoMensaje || !!errorMensaje || productosMensaje?.length === 0}
                           bloqueadaPorEstado={seguimientoBloqueado || fase.disponible === false}
-                          onAbrir={() => abrirFase(fase)}
-                          onCompletar={() => completarFase(fase)}
-                          onDescompletar={() => descompletarFase(fase)}
                         />
                       ))}
                       {fases.length === 0 && (
@@ -498,15 +476,11 @@ export function SeguimientoPanel({ open, envio, onClose, onRefreshPedido, onConf
                     </div>
 
                     <p style={{ fontSize: "0.72rem", color: "var(--color-fg-muted)", margin: "12px 0 0 0" }}>
-                      El pedido pasa a la fase siguiente cuando marcás el mensaje como enviado.
-                      Abrir WhatsApp solo no lo mueve.
+                      Los mensajes de esta etapa se envían automáticamente por WhatsApp (Meta) cuando el pedido entra o cambia de estado.
                     </p>
-
                   </>
                 )}
               </div>
-
-              <AutomatizacionesPedido key={envio.id} envioId={envio.id} />
 
             </div>
           )}
@@ -533,32 +507,27 @@ export function SeguimientoPanel({ open, envio, onClose, onRefreshPedido, onConf
 }
 
 /**
- * Una fase del flujo dentro del pedido. Tres estados:
- *  - sin abrir: "Abrir en WhatsApp" (y "Ya lo envié" si se mandó por fuera);
- *  - abierta sin completar: "Marcar como enviado" pasa a ser el botón
- *    principal — es lo que mueve al pedido a la fase siguiente;
- *  - completada: se puede reabrir igual, y desmarcar si fue un error.
+ * Estado de una fase del flujo automático dentro del pedido.
+ * Todo se envía automáticamente por Meta; acá el operador ve el avance y
+ * puede previsualizar el mensaje configurado.
  */
-function FaseFila({ fase, envioId, servicio, sugerida = false, vistaAbierta = false, onVerMensaje, enviando, deshabilitado, bloqueadaPorEstado = false, onAbrir, onCompletar, onDescompletar }) {
+function FaseFila({ fase, envioId, servicio, sugerida = false, vistaAbierta = false, onVerMensaje, bloqueadaPorEstado = false }) {
   const imagenes = fase.imagenes_productos || [];
-  const abierta = (fase.envios || 0) > 0;
   const completada = !!fase.completada;
-  const faltaMarcar = abierta && !completada;
+  const fallida = !completada && fase.ultimo_estado === "FALLIDO";
   const borde = sugerida
     ? "color-mix(in srgb, var(--color-primary) 55%, transparent)"
     : completada
       ? "color-mix(in srgb, var(--color-success) 35%, transparent)"
-      : faltaMarcar
+      : fallida
         ? "color-mix(in srgb, var(--color-warning) 45%, transparent)"
         : "color-mix(in srgb, var(--color-fg) 10%, transparent)";
-  const botonChico = { padding: "5px 10px", fontSize: "0.75rem", whiteSpace: "nowrap", display: "flex", alignItems: "center", justifyContent: "center", gap: "5px" };
-  const verde = { background: "var(--color-success)", borderColor: "var(--color-success)", color: "#fff" };
   const enlace = { padding: 0, background: "none", border: "none", cursor: "pointer", color: "var(--color-primary-text)", fontSize: "0.75rem", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "4px" };
 
   return (
     <div className="sp-phase" data-current={sugerida} data-completed={completada} style={{ borderRadius: "8px", background: "var(--color-canvas)", border: `1px solid ${borde}` }}>
       <div className="sp-phase-row" style={{ display: "flex", alignItems: "flex-start", gap: "10px", padding: "10px 12px" }}>
-        <div style={{ paddingTop: "2px", color: completada ? "var(--color-success)" : faltaMarcar ? "var(--color-warning)" : "var(--color-fg-subtle)", flexShrink: 0 }}>
+        <div style={{ paddingTop: "2px", color: completada ? "var(--color-success)" : fallida ? "var(--color-warning)" : "var(--color-fg-subtle)", flexShrink: 0 }}>
           {completada ? <CheckCircle2 size={16} /> : <Circle size={16} />}
         </div>
 
@@ -567,23 +536,21 @@ function FaseFila({ fase, envioId, servicio, sugerida = false, vistaAbierta = fa
             Fase {fase.orden} — {fase.nombre}
             {sugerida && !bloqueadaPorEstado && (
               <span style={{ fontSize: "0.68rem", fontWeight: 700, padding: "1px 7px", borderRadius: "999px", background: "color-mix(in srgb, var(--color-primary) 18%, transparent)", color: "var(--color-primary-text)" }}>
-                Toca ahora
+                Siguiente envío
               </span>
             )}
           </div>
-          <div style={{ fontSize: "0.75rem", color: faltaMarcar ? "var(--color-warning)" : "var(--color-fg-muted)", marginTop: "2px" }}>
-            {bloqueadaPorEstado && <span>Espera que logística marque {fase.estado_requerido || fase.estado_activador || "Preparado"}. </span>}
+          <div style={{ fontSize: "0.75rem", color: fallida ? "var(--color-warning)" : "var(--color-fg-muted)", marginTop: "2px" }}>
+            {bloqueadaPorEstado && <span>Se habilita cuando logística marque {fase.estado_requerido || fase.estado_activador || "Preparado"}. </span>}
             {completada
               ? `${fase.enviada_automaticamente ? "Enviado automáticamente" : "Enviado"} ${formatMomento(fase.ultimo_envio_en)}`
               : fase.ultimo_estado === "ENVIANDO"
                 ? "Enviándose por WhatsApp…"
-              : faltaMarcar && fase.ultimo_estado === "FALLIDO"
-                ? `No salió automáticamente ${formatMomento(fase.ultimo_envio_en)} · mandalo desde acá y marcalo como enviado`
-              : faltaMarcar
-                ? `Abriste WhatsApp ${formatMomento(fase.ultimo_envio_en)} · falta marcarlo como enviado`
-                : fase.espera_sugerida_minutos > 0
-                  ? `Sugerida ${formatEspera(fase.espera_sugerida_minutos)} después de la anterior`
-                  : "Sin enviar"}
+              : fallida
+                ? `No se pudo enviar automáticamente ${formatMomento(fase.ultimo_envio_en)}`
+              : fase.espera_sugerida_minutos > 0
+                ? `Programado ${formatEspera(fase.espera_sugerida_minutos)} después`
+                : "Pendiente de envío automático"}
           </div>
           <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", marginTop: "6px" }}>
             {(fase.mensaje_resuelto || imagenes.length > 0) && onVerMensaje && (
@@ -592,38 +559,7 @@ function FaseFila({ fase, envioId, servicio, sugerida = false, vistaAbierta = fa
                 {vistaAbierta ? "Ocultar mensaje" : "Ver mensaje"}
               </button>
             )}
-            {completada && onDescompletar && (
-              <button type="button" onClick={onDescompletar} disabled={deshabilitado} style={{ ...enlace, color: "var(--color-fg-muted)" }}>
-                Desmarcar
-              </button>
-            )}
-            {!abierta && onCompletar && (
-              <button type="button" onClick={onCompletar} disabled={deshabilitado || bloqueadaPorEstado} style={{ ...enlace, color: "var(--color-fg-muted)" }} title="Si lo mandaste por fuera del sistema">
-                Ya lo envié
-              </button>
-            )}
           </div>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: "6px", flexShrink: 0 }}>
-          {faltaMarcar && onCompletar && (
-            <button className="btn-secondary" style={{ ...botonChico, ...verde }} onClick={onCompletar} disabled={deshabilitado || bloqueadaPorEstado} title="Confirmar que mandaste el mensaje: el pedido pasa a la fase siguiente">
-              {enviando ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
-              Marcar como enviado
-            </button>
-          )}
-          <button
-            className="btn-secondary"
-            style={{ ...botonChico, ...(!abierta ? verde : {}) }}
-            onClick={onAbrir}
-            disabled={deshabilitado || bloqueadaPorEstado}
-            title={abierta ? "Volver a abrir esta fase en WhatsApp" : "Abrir esta fase en WhatsApp"}
-          >
-            {enviando && !faltaMarcar
-              ? <Loader2 size={13} className="animate-spin" />
-              : abierta ? <RotateCcw size={13} /> : <Send size={13} />}
-            {abierta ? "Abrir otra vez" : "Abrir en WhatsApp"}
-          </button>
         </div>
       </div>
 

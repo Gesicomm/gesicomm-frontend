@@ -260,18 +260,32 @@ const flujoNuevo = (tipo = "CONFIRMACION_PEDIDO_WEB") => ({
 });
 
 function fasesInicialesPorTipo(tipo) {
+  if (tipo === 'CONFIRMACION_PEDIDO_WEB') {
+    return [
+      { ...faseNueva(0), nombre: 'Confirmación', incluir_imagen_producto: true, mensaje: '¡Hola {cliente_nombre}! 👋 Recibimos tu pedido #{pedido_id} desde nuestra tienda.\n\n🛍️ Productos: {productos}\n💵 Total: {total_gs} ({pago_modalidad})\n📍 Dirección: {direccion_entrega}\n\n¿Nos confirmás si los datos están correctos para empezar a prepararlo?' },
+      { ...faseNueva(1), nombre: 'Recordatorio', espera_sugerida_minutos: 240, mensaje: 'Hola {cliente_nombre}, pasamos a recordarte sobre tu pedido #{pedido_id} ({productos}).\n\nApenas nos confirmes por acá, lo enviamos directo a preparación para que te llegue cuanto antes 🙌' },
+      { ...faseNueva(2), nombre: 'Último intento', espera_sugerida_minutos: 1440, mensaje: 'Hola {cliente_nombre}, este es nuestro último aviso para confirmar tu pedido #{pedido_id} antes de liberar el stock.\n\nSi todavía lo querés recibir, respondé este mensaje y lo preparamos enseguida.' },
+    ];
+  }
+  if (tipo === 'VENTA_WHATSAPP') {
+    return [
+      { ...faseNueva(0), nombre: 'Resumen del pedido', incluir_imagen_producto: true, mensaje: '¡Hola {cliente_nombre}! Te paso el resumen de tu pedido #{pedido_id} para dejarlo confirmado:\n\n🛍️ {productos}\n💵 Total: {total_gs} ({pago_modalidad})\n📍 Entrega: {direccion_entrega}\n\n¿Lo confirmamos para pasar a preparación?' },
+      { ...faseNueva(1), nombre: 'Recordatorio', espera_sugerida_minutos: 240, mensaje: 'Hola {cliente_nombre}, ¿pudiste revisar el resumen de tu pedido #{pedido_id} ({productos})? Apenas nos des el ok, lo preparamos 🙌' },
+      { ...faseNueva(2), nombre: 'Último aviso', espera_sugerida_minutos: 1440, mensaje: 'Hola {cliente_nombre}, queríamos saber si seguimos adelante con tu pedido #{pedido_id}. Respondé este mensaje y coordinamos el envío.' },
+    ];
+  }
   if (tipo === 'CONSULTA_GENERAL_WHATSAPP') {
     return [
-      { ...faseNueva(0), nombre: 'Bienvenida', mensaje: 'Hola {cliente_nombre}, ¡gracias por escribirnos! ¿En qué podemos ayudarte hoy?' },
-      { ...faseNueva(1), nombre: 'Ayuda para elegir', espera_sugerida_minutos: 240, mensaje: 'Hola {cliente_nombre}, contanos qué estás buscando y te ayudamos a elegir.' },
-      { ...faseNueva(2), nombre: 'Retomar la consulta', espera_sugerida_minutos: 1440, mensaje: 'Hola {cliente_nombre}, ¿seguís buscando algo? Estamos para orientarte.' },
+      { ...faseNueva(0), nombre: 'Bienvenida', mensaje: '¡Hola {cliente_nombre}! 👋 Gracias por escribirnos. ¿En qué producto o consulta podemos ayudarte hoy?' },
+      { ...faseNueva(1), nombre: 'Ayuda para elegir', espera_sugerida_minutos: 240, mensaje: 'Hola {cliente_nombre}, si todavía estás viendo opciones, contanos qué estás buscando y te recomendamos lo mejor para vos.' },
+      { ...faseNueva(2), nombre: 'Retomar la consulta', espera_sugerida_minutos: 1440, mensaje: 'Hola {cliente_nombre}, ¿seguís buscando algún producto? Quedamos por acá para asesorarte cuando quieras 🙌' },
     ];
   }
   if (tipo === 'SEGUIMIENTO_PRODUCTO_WHATSAPP') {
     return [
-      { ...faseNueva(0), nombre: 'Presentación del producto', mensaje: 'Hola {cliente_nombre}, te cuento sobre {productos}:\n\n{producto_descripcion}\n\n{producto_beneficios}\n\n¿Qué te gustaría saber?' },
-      { ...faseNueva(1), nombre: 'Resolver dudas', espera_sugerida_minutos: 240, mensaje: 'Hola {cliente_nombre}, ¿tenés alguna duda sobre {productos}?' },
-      { ...faseNueva(2), nombre: 'Decisión de compra', espera_sugerida_minutos: 1440, mensaje: 'Hola {cliente_nombre}, ¿te gustaría avanzar con {productos}? Si querés comprar, armamos tu pedido.' },
+      { ...faseNueva(0), nombre: 'Presentación del producto', incluir_imagen_producto: true, mensaje: '¡Hola {cliente_nombre}! Te comparto los detalles de {productos}:\n\n{producto_descripcion}\n\n{producto_beneficios}\n\n¿Tenés alguna consulta o te gustaría que te pasemos el precio con envío?' },
+      { ...faseNueva(1), nombre: 'Resolver dudas', espera_sugerida_minutos: 240, mensaje: 'Hola {cliente_nombre}, ¿te quedó alguna duda sobre {productos}? Si querés te ayudamos a ver si es justo lo que necesitás.' },
+      { ...faseNueva(2), nombre: 'Decisión de compra', espera_sugerida_minutos: 1440, mensaje: 'Hola {cliente_nombre}, ¿te gustaría avanzar con {productos}? Si querés, armamos tu pedido ahora y coordinamos la entrega rápida 🚚' },
     ];
   }
   if (tipo === ETAPA_ENVIO) {
