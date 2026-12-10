@@ -156,8 +156,8 @@ export const seguimientoService = {
     const { data } = await api.get('/seguimiento/whatsapp/canales');
     return data;
   },
-  prepararCanales: async () => {
-    const { data } = await api.post('/seguimiento/whatsapp/canales/preparar');
+  prepararCanales: async (payload = {}) => {
+    const { data } = await api.post('/seguimiento/whatsapp/canales/preparar', payload);
     return data;
   },
   conectarCanales: async (payload) => {

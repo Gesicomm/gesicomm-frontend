@@ -42,7 +42,26 @@ export function ConexionCanalesMeta({ servicio, onCambio }) {
     }
   }, [servicio]);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  useEffect(() => {
+    cargar();
+    const params = new URLSearchParams(window.location.search);
+    const igError = params.get("ig_error");
+    const igAviso = params.get("ig_aviso");
+    const igElegir = params.get("ig_elegir");
+    const igConectado = params.get("ig_conectado");
+    if (!igError && !igAviso && !igElegir && !igConectado) return;
+    ["ig_error", "ig_aviso", "ig_elegir", "ig_conectado"].forEach((k) => params.delete(k));
+    const limpia = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`;
+    window.history.replaceState({}, "", limpia);
+    if (igError) setError(igError);
+    if (igAviso) setAviso(igAviso);
+    if (igConectado === "1") onCambio?.();
+    if (igElegir === "1") {
+      servicio.conectarCanales({ pendientes: true })
+        .then((r) => { if (r?.elegir?.length) setPaginas(r.elegir); })
+        .catch((e) => setError(mensajeDe(e, "La selección venció. Volvé a conectar con Facebook.")));
+    }
+  }, [cargar, onCambio, servicio]);
 
   const terminar = async (r) => {
     if (r.elegir) {
@@ -72,13 +91,18 @@ export function ConexionCanalesMeta({ servicio, onCambio }) {
     setAviso("");
     setOcupado("conectar");
     try {
-      const cfg = await servicio.prepararCanales();
+      const retorno = `${window.location.origin}${window.location.pathname}${window.location.search}`;
+      const cfg = await servicio.prepararCanales({ retorno });
       if (!cfg.listo) throw new Error(cfg.aviso || "La conexión con Facebook todavía no está lista en Gesicom.");
+      if (cfg.auth_url) {
+        window.location.href = cfg.auth_url;
+        return;
+      }
       const { code } = await abrirLoginPaginas(cfg);
       await terminar(await servicio.conectarCanales({ code }));
+      setOcupado("");
     } catch (e) {
       setError(mensajeDe(e, "No se pudo conectar con Facebook."));
-    } finally {
       setOcupado("");
     }
   };
