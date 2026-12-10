@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Calendar, Check, ImageOff, PackageSearch, RefreshCw, Search, X } from 'lucide-react';
+import { Calendar, Check, CheckCheck, ImageOff, PackageSearch, RefreshCw, Search, X } from 'lucide-react';
 import API from '../../services/api';
 import './catalogoProveedorRevision.css';
 
@@ -64,6 +64,16 @@ export default function CatalogoProveedorRevision() {
     return () => clearTimeout(timer);
   }, [texto, busqueda]);
 
+  // Los filtros de la pantalla, sin paginación: los mismos sirven para
+  // listar y para "Aprobar todos", así se aprueba exactamente lo que se ve.
+  const filtrosActivos = {
+    ...(proveedorId ? { proveedorId: Number(proveedorId) } : {}),
+    ...(categoriaId ? { categoriaId: Number(categoriaId) } : {}),
+    ...(busqueda ? { busqueda } : {}),
+    ...(fechaDesde ? { fechaDesde } : {}),
+    ...(fechaHasta ? { fechaHasta } : {}),
+  };
+
   useEffect(() => {
     let vigente = true;
     setCargando(true); setError('');
@@ -121,9 +131,14 @@ export default function CatalogoProveedorRevision() {
   const todos = () => setElegidos(elegidos.length === resultado.productos.length ? [] : resultado.productos.map(p => p.id));
 
   const empezar = siguiente => {
-    if (!elegidos.length) return;
+    if (!elegidos.length && siguiente !== 'todos') return;
     setDecision(siguiente); setNota(''); setErrorDecision(''); setAviso('');
   };
+
+  const nombreProveedor = proveedorId ? resultado.proveedores.find(p => String(p.id) === String(proveedorId))?.nombre : null;
+  const alcanceTodos = (resultado.total === 1 ? 'el único producto pendiente' : `los ${resultado.total} productos pendientes`)
+    + (nombreProveedor ? ` de ${nombreProveedor}` : '')
+    + (Object.keys(filtrosActivos).some(k => k !== 'proveedorId') ? ' que coinciden con los filtros' : '');
 
   const guardar = async event => {
     event.preventDefault();
@@ -135,14 +150,21 @@ export default function CatalogoProveedorRevision() {
     }
     setGuardando(true); setErrorDecision('');
     try {
-      const { data } = await API.patch('/publico/admin/solicitudes-proveedores/catalogo', {
-        ids: elegidos, estado: decision, nota: nota.trim(),
-      });
+      const { data } = decision === 'todos'
+        ? await API.patch('/publico/admin/solicitudes-proveedores/catalogo/aprobar-todos', {
+          filtros: filtrosActivos, total_esperado: resultado.total, nota: nota.trim(),
+        })
+        : await API.patch('/publico/admin/solicitudes-proveedores/catalogo', {
+          ids: elegidos, estado: decision, nota: nota.trim(),
+        });
       setAviso(data.estado === 'aprobado'
         ? `${data.revisados} ${data.revisados === 1 ? 'producto aprobado' : 'productos aprobados'}. Ya se ven en el catálogo de todos los comercios.`
         : `${data.revisados} ${data.revisados === 1 ? 'producto rechazado' : 'productos rechazados'}. No se publican y el motivo queda guardado.`);
       setDecision(null); setNota(''); setElegidos([]); setRevision(r => r + 1);
     } catch (err) {
+      // La lista cambió mientras se decidía: se recarga para que el número
+      // del título sea el real antes de volver a confirmar.
+      if (decision === 'todos' && err.response?.status === 409) setRevision(r => r + 1);
       setErrorDecision(err.response?.data?.errores?.map(e => e.mensaje).join(' ') || err.response?.data?.message || 'No pudimos guardar la decisión. Tu nota se conserva para reintentar.');
     } finally { setGuardando(false); }
   };
@@ -311,23 +333,30 @@ export default function CatalogoProveedorRevision() {
               <button type="button" className="provider-reject" disabled={!elegidos.length || guardando} onClick={() => empezar('rechazado')}>
                 <X size={18} /> Rechazar
               </button>
+              <button type="button" className="provider-accept prov-catalogo-aprobar-todos" disabled={!resultado.total || guardando} onClick={() => empezar('todos')}>
+                <CheckCheck size={18} /> Aprobar todos ({resultado.total})
+              </button>
             </div>
           </div>}
 
           {decision && <form className="provider-decision" onSubmit={guardar} aria-label="Confirmar la decisión">
-            <h3>{decision === 'aprobado' ? 'Aprobar' : 'Rechazar'} {elegidos.length} {elegidos.length === 1 ? 'producto' : 'productos'}</h3>
+            <h3>{decision === 'todos'
+              ? `Aprobar ${alcanceTodos}`
+              : `${decision === 'aprobado' ? 'Aprobar' : 'Rechazar'} ${elegidos.length} ${elegidos.length === 1 ? 'producto' : 'productos'}`}</h3>
             <label htmlFor="prov-catalogo-nota">{decision === 'rechazado' ? 'Motivo del rechazo (obligatorio)' : 'Nota de revisión (opcional)'}</label>
             <textarea id="prov-catalogo-nota" ref={notaRef} value={nota} onChange={e => setNota(e.target.value)} maxLength={2000} rows={3}
               required={decision === 'rechazado'} disabled={guardando} aria-describedby="prov-catalogo-nota-ayuda" />
             <p id="prov-catalogo-nota-ayuda">
-              {decision === 'aprobado'
+              {decision === 'todos'
+                ? 'Incluye todas las páginas, no solo la que estás viendo. Todos quedan visibles en el catálogo de los comercios y se pueden usar en landings y páginas de venta.'
+                : decision === 'aprobado'
                 ? 'Al aprobar, el producto queda visible en el catálogo de todos los comercios y se puede usar en landings y páginas de venta.'
                 : 'El motivo queda guardado junto con la decisión y es lo que se le explica al proveedor.'}
             </p>
             {errorDecision && <p role="alert" className="provider-error">{errorDecision}</p>}
             <div className="provider-actions">
-              <button type="submit" disabled={guardando} className={decision === 'aprobado' ? 'provider-accept' : 'provider-reject'}>
-                {guardando ? 'Guardando…' : decision === 'aprobado' ? 'Confirmar aprobación' : 'Confirmar rechazo'}
+              <button type="submit" disabled={guardando} className={decision === 'rechazado' ? 'provider-reject' : 'provider-accept'}>
+                {guardando ? 'Guardando…' : decision === 'todos' ? (resultado.total === 1 ? 'Aprobar el producto' : `Aprobar los ${resultado.total}`) : decision === 'aprobado' ? 'Confirmar aprobación' : 'Confirmar rechazo'}
               </button>
               <button type="button" onClick={() => { setDecision(null); setErrorDecision(''); }} disabled={guardando}>Cancelar</button>
             </div>

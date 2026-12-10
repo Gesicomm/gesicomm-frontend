@@ -27,6 +27,9 @@
 .prov-catalogo-todos { display: inline-flex; align-items: center; gap: 10px; font-size: var(--ui-text-body, 1rem); cursor: pointer; }
 .prov-catalogo-elegidos { color: var(--color-fg-muted); font-size: var(--ui-text-help, .875rem); }
 .prov-catalogo-barra .provider-actions { margin-top: 0; margin-left: auto; }
+/* Contorneado para no confundirse con "Aprobar" (los elegidos): este
+   aprueba todas las páginas. */
+.prov-catalogo-barra .provider-accept.prov-catalogo-aprobar-todos { background: transparent; color: var(--color-primary-text); border-color: var(--color-primary); }
 
 .prov-catalogo-lista { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 16px; }
 

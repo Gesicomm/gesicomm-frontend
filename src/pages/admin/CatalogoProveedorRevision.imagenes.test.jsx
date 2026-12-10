@@ -113,3 +113,38 @@ describe('fotos en la cola de revisión', () => {
     });
   });
 });
+
+describe('Aprobar todos', () => {
+  it('aprueba todas las páginas del proveedor filtrado, mandando cuántos se veían', async () => {
+    // 115 pendientes en 6 páginas; la pantalla solo muestra la primera.
+    montar([producto()], { total: 115, total_paginas: 6 });
+    fireEvent.change(await screen.findByLabelText('Proveedor'), { target: { value: '15' } });
+    await waitFor(() => expect(API.post).toHaveBeenLastCalledWith(
+      '/publico/admin/solicitudes-proveedores/catalogo/buscar', expect.objectContaining({ proveedorId: '15' }),
+    ));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Aprobar todos (115)' }));
+    expect(screen.getByRole('heading', { name: 'Aprobar los 115 productos pendientes de Casa Paraná' })).toBeInTheDocument();
+
+    API.patch.mockResolvedValue({ data: { revisados: 115, estado: 'aprobado' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Aprobar los 115' }));
+
+    await waitFor(() => expect(API.patch).toHaveBeenCalledWith(
+      '/publico/admin/solicitudes-proveedores/catalogo/aprobar-todos',
+      { filtros: { proveedorId: 15 }, total_esperado: 115, nota: '' },
+    ));
+    expect(await screen.findByText(/115 productos aprobados/)).toBeInTheDocument();
+  });
+
+  it('si la lista cambió, muestra el aviso y recarga para ver el número real', async () => {
+    montar([producto()], { total: 115, total_paginas: 6 });
+    fireEvent.click(await screen.findByRole('button', { name: 'Aprobar todos (115)' }));
+    const cargasAntes = API.post.mock.calls.length;
+
+    API.patch.mockRejectedValue({ response: { status: 409, data: { message: 'La lista cambió: ahora hay 120 pendientes con esos filtros. Actualizá y volvé a confirmar.' } } });
+    fireEvent.click(screen.getByRole('button', { name: 'Aprobar los 115' }));
+
+    expect(await screen.findByText(/La lista cambió/)).toBeInTheDocument();
+    await waitFor(() => expect(API.post.mock.calls.length).toBeGreaterThan(cargasAntes));
+  });
+});
