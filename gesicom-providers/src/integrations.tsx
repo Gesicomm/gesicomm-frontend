@@ -25,7 +25,9 @@ const assistants: Assistant[] = [
   [mcp_servers.gesicom]
   url = "${url}"
   http_headers = { Authorization = "Bearer ${key}" }
-- Después pedime solo que reinicie Codex si hace falta.`,
+- Si ya existe una sección [mcp_servers.gesicom], reemplazala por esta. No toques las otras secciones del archivo.
+- Codex solo carga las conexiones nuevas al abrirse, así que en este chat todavía no vas a ver la herramienta "gesicom". Es normal, no es un error: no la pruebes por tu cuenta ni consultes al servidor de otra forma.
+- Cuando termines, decime exactamente esto: "Listo. Ahora cerrá Codex por completo, volvé a abrirlo y escribí en un chat nuevo: Mostrame cuántos productos tengo en Gesicom."`,
   },
   {
     id: 'antigravity', name: 'Antigravity', hint: 'El editor de Google con agentes',
@@ -56,7 +58,7 @@ ${assistant.setup(url, key)}
 
 Si no podés configurarlo vos mismo desde esta aplicación, decímelo claramente y guiame con instrucciones muy sencillas (dónde tocar y qué pegar).
 
-Cuando esté listo, probá la conexión mostrándome cuántos productos tengo cargados. Importante: los cambios que hagas quedan como borrador; yo los confirmo desde el portal de Gesicom, en "Cargar con Excel".`;
+Cuando la herramienta "gesicom" ya te aparezca, probá la conexión usándola para mostrarme cuántos productos tengo cargados. Si tengo 0, decime que es normal en una cuenta nueva y que podemos empezar a cargarlos. Si todavía no te aparece, no la reemplaces consultando al servidor por tu cuenta: decime qué tengo que hacer para que aparezca. Importante: los cambios que hagas quedan como borrador; yo los confirmo desde el portal de Gesicom, en "Cargar con Excel".`;
 }
 
 const prompts = [
