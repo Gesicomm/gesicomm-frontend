@@ -83,23 +83,27 @@ describe('Meta Pixel en páginas públicas de registro y Hotmart', () => {
     }
   });
 
-  it('inicio.html dispara Lead al enviar el formulario directo de portada', () => {
+  it('inicio.html dispara Lead al enviar el formulario directo de portada', async () => {
     const fbqSpy = vi.fn();
     window.fbq = fbqSpy;
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ prospecto: { id: 1 } }) })));
 
     montarPagina(inicioHtml, { conScriptPrincipal: 'gc-prueba-directa-script' });
 
+    fireEvent.input(document.getElementById('gc-prueba-nombre'), { target: { value: 'Ana Prueba' } });
     fireEvent.input(document.getElementById('gc-prueba-email'), { target: { value: 'ana@gesicom.test' } });
     fireEvent.input(document.getElementById('gc-prueba-whatsapp'), { target: { value: '+595981123456' } });
     fireEvent.submit(document.getElementById('gc-prueba-directa'));
 
-    expect(fbqSpy).toHaveBeenCalledWith(
-      'track',
-      'Lead',
-      { content_name: 'Prueba gratuita Gesicom', content_category: 'portada' },
-      { eventID: expect.any(String) },
-    );
+    await waitFor(() => {
+      expect(fbqSpy).toHaveBeenCalledWith(
+        'track',
+        'Lead',
+        { content_name: 'Prueba gratuita Gesicom', content_category: 'portada' },
+        { eventID: expect.any(String) },
+      );
+    });
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({ nombre: 'Ana Prueba' });
   });
 
   it('solicitar-prueba.html dispara Lead con el plan y periodicidad elegidos', async () => {
@@ -121,7 +125,7 @@ describe('Meta Pixel en páginas públicas de registro y Hotmart', () => {
         'track',
         'Lead',
         {
-          content_name: expect.stringContaining('Starter Founder'),
+          content_name: 'Prueba gratuita Gesicom',
           content_ids: ['hotmart-starter-founder-anual'],
         },
         { eventID: expect.any(String) },

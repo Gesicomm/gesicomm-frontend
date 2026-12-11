@@ -191,19 +191,23 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
    const valores = [partes.shift(), partes.join(' '), datos.correo, datos.telefono, datos.pais];
    campos.forEach((campo, i) => { campo.value = valores[i] || ''; });
  } catch {}
- const planElegido = new URLSearchParams(location.search).get('plan');
+ const parametrosRegistro = new URLSearchParams(location.search);
+ const desdePrueba = ['portada', 'solicitar-prueba'].includes(parametrosRegistro.get('origen'));
+ const planElegido = desdePrueba ? 'founder' : parametrosRegistro.get('plan');
  const planesElegibles = {founder:'Starter Founder',starter:'Starter',scaler:'Scaler'};
  const plan = Object.hasOwn(planesElegibles, planElegido) ? planElegido : null;
  const anual = new URLSearchParams(location.search).get('billing') === 'annual' && plan !== 'scaler';
  const periodicidad = anual ? 'anual' : 'mensual';
- if (plan) {
+ if (desdePrueba) {
+   document.getElementById('mensualidad').textContent = 'Gesicom · ' + (anual ? 'US$470 / año' : 'US$47 / mes');
+ } else if (plan) {
    document.querySelector('a[href="/solicitar-prueba"]').href = '/solicitar-prueba?'+new URLSearchParams({plan,billing:anual?'annual':'monthly'});
    document.getElementById('mensualidad').textContent = 'Plan seleccionado: ' + planesElegibles[plan] + ' · Facturación ' + periodicidad + '.';
  }
  let accesoDirecto;
- if (new URLSearchParams(location.search).get('origen') === 'portada') {
+ if (desdePrueba) {
    try {
-     const datos = JSON.parse(sessionStorage.getItem('gesicom:prueba:portada') || 'null');
+     const datos = JSON.parse(sessionStorage.getItem(parametrosRegistro.get('origen') === 'portada' ? 'gesicom:prueba:portada' : 'gesicom:prueba:preview') || 'null');
      if (datos?.correo && datos?.telefono) accesoDirecto = datos;
    } catch {}
  }
@@ -213,7 +217,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
    const [nombre, apellido, correoFormulario, telefonoFormulario, pais] = campos.map(campo => campo.value.trim());
    const email = accesoDirecto?.correo || correoFormulario;
    const telefono = accesoDirecto?.telefono || telefonoFormulario;
-   const nombreCompleto = accesoDirecto ? '' : (nombre + ' ' + apellido).trim();
+   const nombreCompleto = accesoDirecto ? String(accesoDirecto.nombre || '').trim() : (nombre + ' ' + apellido).trim();
    if (!email || !telefono || (!accesoDirecto && [nombre, apellido, pais].some(value => !value))) {
      estado.textContent = 'Completá todos los campos.';
      return;
@@ -228,11 +232,11 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
      let cambioAStarter = false;
      try {
        const respuesta = await fetch('/registro/oferta', {
-         method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email, periodicidad, ...(plan ? {plan} : {})})
+         method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email, periodicidad, ...(plan ? {plan} : {}), ...(desdePrueba ? {plan_publico: true} : {})})
        });
        datos = await respuesta.json();
        if (!respuesta.ok) throw Error(datos.error || 'No se pudo verificar la oferta.');
-       cambioAStarter = plan === 'founder' && datos.oferta === codigos.starter && datos.mensualidad === (anual ? 570 : 57);
+       cambioAStarter = !desdePrueba && plan === 'founder' && datos.oferta === codigos.starter && datos.mensualidad === (anual ? 570 : 57);
        if (plan && datos.oferta !== codigos[plan] && !cambioAStarter) throw Error('No se pudo confirmar el plan seleccionado.');
        if (ofertas[datos.oferta] !== datos.mensualidad || !datos.mensualidad) throw Error('No se pudo confirmar el precio.');
        if ((datos.periodicidad || 'mensual') !== periodicidad) throw Error('No se pudo confirmar el período de facturación.');
@@ -247,7 +251,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
          method: 'POST', headers: {'Content-Type': 'application/json'},
          body: JSON.stringify({
            etapa: 'checkout_iniciado',
-           origen: accesoDirecto ? 'portada' : 'crear_cuenta',
+           origen: accesoDirecto && parametrosRegistro.get('origen') === 'portada' ? 'portada' : 'crear_cuenta',
            nombre: nombreCompleto || '',
            email,
            telefono,
@@ -307,10 +311,10 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
      }
      const volver = document.createElement('button');
      volver.type = 'button';
-     volver.textContent = accesoDirecto ? 'Volver a la portada' : 'Volver a tus datos';
+     volver.textContent = accesoDirecto && parametrosRegistro.get('origen') === 'portada' ? 'Volver a la portada' : 'Volver a tus datos';
      const registro = form.closest('.checkout');
      volver.addEventListener('click', () => {
-       if (accesoDirecto) { window.location.assign('/#gc-prueba-directa'); return; }
+       if (accesoDirecto) { window.location.assign(parametrosRegistro.get('origen') === 'portada' ? '/#gc-prueba-directa' : '/solicitar-prueba' + (anual ? '?billing=annual' : '')); return; }
        ++revision;
        pago.hidden = true;
        registro.hidden = false;

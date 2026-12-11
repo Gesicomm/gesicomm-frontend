@@ -212,7 +212,12 @@ class Registro(BaseHTTPRequestHandler):
                 return self.responder(400, {"error": "El plan seleccionado no está disponible."})
             periodicidad = solicitud.get("periodicidad", "mensual")
             try:
-                oferta, monto = resolver_oferta(plan, periodicidad, fundadores_agotado() if plan in {None, "founder"} else False)
+                # El plan público usa la tarifa fija en ambos períodos.
+                if solicitud.get("plan_publico") is True:
+                    oferta, monto = resolver_oferta("founder", periodicidad)
+                else:
+                    agotado = plan in {None, "founder"} and fundadores_agotado()
+                    oferta, monto = resolver_oferta(plan, periodicidad, agotado)
             except (ValueError, TypeError):
                 return self.responder(400, {"error": "El plan o período seleccionado no está disponible."})
             desde = int(time.time())
