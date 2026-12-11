@@ -10,7 +10,7 @@ export const orderStates: Record<string, string> = {
   Confirmado: 'Para preparar', Preparado: 'Pendiente de despacho', Despachado: 'Enviado',
   Entregado: 'Entregado', Perdido: 'Perdido', Devuelto: 'Devuelto', Cancelado: 'Cancelado', Reprogramado: 'Reprogramado',
 };
-export type Order = { id: number; numero: number; comprador: string; created_at: string; updated_at: string; importe: number; estado: string; unidades: number; despacho_propio?: boolean; sale_en?: string | null };
+export type Order = { id: number; numero: number; referencia: string; comprador: string; created_at: string; updated_at: string; importe: number; estado: string; unidades: number; despacho_propio?: boolean; sale_en?: string | null };
 type Delivery = {
   puede_registrar: boolean; motivo_bloqueo: string | null; opciones: string[];
   monto_a_cobrar: number; pago_anticipado: boolean; metodo_anticipado: string | null;
@@ -123,7 +123,7 @@ function OrderDetails({ id, close, done }: { id: number; close: () => void; done
     finally { setBusy(false); }
   }
 
-  return <Dialog title={order ? 'Pedido #' + order.numero : 'Detalle del pedido'} close={close}>
+  return <Dialog title={order ? 'Pedido ' + order.referencia : 'Detalle del pedido'} close={close}>
     {result.loading ? <Loading /> : result.error ? <Feedback error={result.error} retry={result.refresh} /> : order && <>
       <div className="actions"><OrderStatus state={order.estado} /><strong>{guaranies.format(order.importe)}</strong></div>
       <section className="order-info"><h3>Datos de entrega</h3><p>{order.comprador}</p><p>{[order.direccion, order.ciudad, order.departamento].filter(Boolean).join(', ') || 'Dirección pendiente'}</p>{order.telefono && <p>{order.telefono}</p>}</section>
@@ -175,7 +175,7 @@ export function Orders() {
       </div>
       {result.loading ? <Loading /> : result.error ? <Feedback error={result.error} retry={result.refresh} /> : data?.items.length ? <>
         <div className="table-scroll" tabIndex={0} aria-label="Pedidos"><table><thead><tr><th>Número</th><th>Fecha</th><th>Comprador</th><th className="num">Unidades</th><th className="num">Importe</th><th>Estado</th><th>Actualizado</th><th><span className="sr-only">Acciones</span></th></tr></thead>
-          <tbody>{data.items.map(order => <tr key={order.id}><td><strong>#{order.numero}</strong></td><td>{fecha.format(new Date(order.created_at))}</td><td>{order.comprador}</td><td className="num">{order.unidades}</td><td className="num">{guaranies.format(order.importe)}</td><td><OrderStatus state={order.estado} />{departs(order) && <small className="order-departure">Sale {salida.format(new Date(order.sale_en!))}</small>}</td><td>{fecha.format(new Date(order.updated_at))}</td><td><button className="button subtle" onClick={() => setOpen(order.id)}>Ver detalle<ArrowRight size={17} /></button></td></tr>)}</tbody>
+          <tbody>{data.items.map(order => <tr key={order.id}><td><strong>{order.referencia}</strong></td><td>{fecha.format(new Date(order.created_at))}</td><td>{order.comprador}</td><td className="num">{order.unidades}</td><td className="num">{guaranies.format(order.importe)}</td><td><OrderStatus state={order.estado} />{departs(order) && <small className="order-departure">Sale {salida.format(new Date(order.sale_en!))}</small>}</td><td>{fecha.format(new Date(order.updated_at))}</td><td><button className="button subtle" onClick={() => setOpen(order.id)}>Ver detalle<ArrowRight size={17} /></button></td></tr>)}</tbody>
         </table></div>
         <footer className="pagination"><span>{data.total} pedidos · Página {data.pagina}</span><div className="actions"><button className="icon-button" aria-label="Página anterior" disabled={data.pagina <= 1} onClick={() => filter('pagina', String(data.pagina - 1))}><ChevronLeft size={20} /></button><button className="icon-button" aria-label="Página siguiente" disabled={data.pagina * data.limite >= data.total} onClick={() => filter('pagina', String(data.pagina + 1))}><ChevronRight size={20} /></button></div></footer>
       </> : <Empty title="Sin pedidos para mostrar" description="Los pedidos aparecerán acá al confirmarse en Gesicom." />}

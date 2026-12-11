@@ -38,7 +38,7 @@ export function Home({ profile }: { profile: Profile }) {
       {!!data.pedidos.recientes.length && <div className="panel recent-orders">
         <div className="filters"><h3>Pedidos recientes</h3></div>
         <div className="table-scroll" tabIndex={0} aria-label="Pedidos recientes"><table><thead><tr><th>Pedido</th><th>Fecha</th><th className="num">Importe</th><th>Estado</th></tr></thead>
-        <tbody>{data.pedidos.recientes.map(order => <tr key={order.id}><td><Link to={'/pedidos?id=' + order.id}>#{order.numero}</Link></td><td>{fecha.format(new Date(order.created_at))}</td><td className="num">{guaranies.format(order.importe)}</td><td><OrderStatus state={order.estado} /></td></tr>)}</tbody></table></div>
+        <tbody>{data.pedidos.recientes.map(order => <tr key={order.id}><td><Link to={'/pedidos?id=' + order.id}>{order.referencia}</Link></td><td>{fecha.format(new Date(order.created_at))}</td><td className="num">{guaranies.format(order.importe)}</td><td><OrderStatus state={order.estado} /></td></tr>)}</tbody></table></div>
       </div>}
     </section>}
     <section className="quick-links"><h2>Acciones rápidas</h2><div className="quick-grid">

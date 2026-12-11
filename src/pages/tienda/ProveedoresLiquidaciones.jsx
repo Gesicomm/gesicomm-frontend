@@ -120,7 +120,7 @@ function Detalle({ id, volver }) {
     const clave = linea.proveedor_pedido_id ? `p${linea.proveedor_pedido_id}` : `m${linea.id}`;
     grupos.set(clave, [...(grupos.get(clave) || []), linea]);
   }
-  const numero = lineas => lineas[0].concepto.match(/Pedido (#\S+?):/)?.[1] || '';
+  const numero = lineas => lineas[0].concepto.match(/Pedido (\S+?):/)?.[1] || '';
   // Desde la tienda: el signo se invierte.
   const propio = monto => -monto;
 
@@ -132,7 +132,7 @@ function Detalle({ id, volver }) {
         <h3 id="lp-detalle">Liquidación #{d.id} con {d.proveedor}</h3>
         <Estado estado={d.estado} />
         <p className="lp-saldo">{saldoTexto(d.saldo, d.proveedor)}</p>
-        <p className="lp-muted">{d.estado === 'Abierta' && d.cierre_automatico ? `Se cierra sola el ${fecha.format(new Date(d.cierre_automatico))}. Hasta entonces se siguen sumando entregas.` : `Desde el ${fecha.format(new Date(d.periodo_desde))}${d.cerrada_en ? ` hasta el ${fecha.format(new Date(d.cerrada_en))}` : ''}`}</p>
+        <p className="lp-muted">{d.estado === 'Abierta' && d.cierre_automatico ? `Se cierra sola el ${fecha.format(new Date(d.cierre_automatico))} y hasta entonces se siguen sumando entregas.` : `Desde el ${fecha.format(new Date(d.periodo_desde))}${d.cerrada_en ? ` hasta el ${fecha.format(new Date(d.cerrada_en))}` : ''}`}</p>
       </header>
 
       <dl className="lp-resumen lp-totales">
@@ -154,7 +154,7 @@ function Detalle({ id, volver }) {
       </div>}
 
       {form && <form className="lp-form raha" onSubmit={enviar}>
-        {form === 'cerrar' && <p>Al cerrar se fija el saldo ({saldoTexto(d.saldo, d.proveedor).toLowerCase()}) y las entregas nuevas van a la próxima liquidación.</p>}
+        {form === 'cerrar' && <p>Al cerrar se fija el saldo ({saldoTexto(d.saldo, d.proveedor)}) y las entregas nuevas van a la próxima liquidación.</p>}
         {form === 'pago' && <><p>Pagá {gs.format(Math.abs(d.saldo))} a {d.proveedor} y subí la foto o el PDF de la transferencia o el depósito.</p>
           <label className="raha-field">Comprobante<input type="file" name="comprobante" accept="image/jpeg,image/png,image/webp,application/pdf" required /><small className="lp-muted">Foto o PDF de hasta 8 MB. Solo lo ven vos y el proveedor.</small></label></>}
         {form === 'observar' && <label className="raha-field">¿Qué no cierra?<textarea name="motivo" rows={2} minLength={3} maxLength={300} required placeholder="Ej.: Me llegaron Gs 15.000, no 18.000" /></label>}

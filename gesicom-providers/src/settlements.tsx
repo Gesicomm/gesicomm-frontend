@@ -109,13 +109,13 @@ function SettlementDetail({ id, close, done }: { id: number; close: () => void; 
     const key = line.proveedor_pedido_id ? 'p' + line.proveedor_pedido_id : 'm' + line.id;
     groups.set(key, [...(groups.get(key) || []), line]);
   }
-  const orderNumber = (lines: Movement[]) => lines[0].concepto.match(/Pedido (#\S+?):/)?.[1] || '';
+  const orderNumber = (lines: Movement[]) => lines[0].concepto.match(/Pedido (\S+?):/)?.[1] || '';
 
   return <Dialog title={'Liquidación #' + id} close={close} wide>
     {result.loading && !detail ? <Loading /> : result.error ? <Feedback error={result.error} retry={result.refresh} /> : detail && <div className="settle-detail">
       <header className="settle-head">
         <div><SettlementStatus state={detail.estado} /><p className="settle-balance">{balance(detail.saldo, detail.tienda)}</p>
-          <p className="help">{detail.estado === 'Abierta' && detail.cierre_automatico ? `Se cierra sola el ${fecha.format(new Date(detail.cierre_automatico))}. Hasta entonces se siguen sumando entregas.` : `Desde el ${fecha.format(new Date(detail.periodo_desde))}${detail.cerrada_en ? ' hasta el ' + fecha.format(new Date(detail.cerrada_en)) : ''}`}</p></div>
+          <p className="help">{detail.estado === 'Abierta' && detail.cierre_automatico ? `Se cierra sola el ${fecha.format(new Date(detail.cierre_automatico))} y hasta entonces se siguen sumando entregas.` : `Desde el ${fecha.format(new Date(detail.periodo_desde))}${detail.cerrada_en ? ' hasta el ' + fecha.format(new Date(detail.cerrada_en)) : ''}`}</p></div>
       </header>
 
       <dl className="result-strip settle-totals">
@@ -138,7 +138,7 @@ function SettlementDetail({ id, close, done }: { id: number; close: () => void; 
       </div>}
 
       {form && <form className="form settle-form" onSubmit={submit}>
-        {form === 'cerrar' && <p>Al cerrar se fija el saldo de {balance(detail.saldo, detail.tienda).toLowerCase()} y las entregas nuevas van a la próxima liquidación.</p>}
+        {form === 'cerrar' && <p>Al cerrar se fija el saldo ({balance(detail.saldo, detail.tienda)}) y las entregas nuevas van a la próxima liquidación.</p>}
         {form === 'pago' && <><p>Pagá {guaranies.format(Math.abs(detail.saldo))} a {detail.tienda} y subí la foto o el PDF de la transferencia o el depósito.</p>
           <label>Comprobante<input type="file" name="comprobante" accept="image/jpeg,image/png,image/webp,application/pdf" required /><small>Foto o PDF de hasta 8 MB. Solo lo ven vos y la tienda.</small></label></>}
         {form === 'observar' && <label>¿Qué no cierra?<textarea name="motivo" rows={2} minLength={3} maxLength={300} required placeholder="Ej.: Me llegaron Gs 15.000, no 18.000" /></label>}

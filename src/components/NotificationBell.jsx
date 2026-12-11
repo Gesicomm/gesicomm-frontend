@@ -75,7 +75,7 @@ export default function NotificationBell({
       return;
     }
     if (notification.entidad_tipo === 'proveedor_liquidacion') {
-      navigate('/mi-tienda?tab=raha', { state: { liquidacion: notification.entidad_id } });
+      navigate('/gestion-logistica', { state: { tab: 'rendicion', liquidacion: notification.entidad_id } });
       return;
     }
     if (notification.entidad_tipo === 'raha_solicitud') {

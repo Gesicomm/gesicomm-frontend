@@ -66,12 +66,12 @@ button { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .55; }
 button, a, input, select, textarea { outline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--focus); }
-input:not([type=checkbox]), select, textarea {
+input:not([type=checkbox], [type=radio]), select, textarea {
   display: block; width: 100%; min-width: 0; padding: var(--space-2) var(--space-3);
   min-height: 2.65rem; border: 1px solid var(--control-border); border-radius: var(--radius-sm);
   background: var(--surface); font-size: var(--text-body);
 }
-input[type=checkbox] { accent-color: var(--accent-text); width: 1rem; height: 1rem; vertical-align: middle; }
+input:is([type=checkbox], [type=radio]) { flex: none; margin: 0; accent-color: var(--accent-text); width: 1rem; height: 1rem; vertical-align: middle; }
 textarea { resize: vertical; }
 .button, .icon-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); min-height: 2.65rem; border: 1px solid transparent; border-radius: var(--radius-sm); font-size: var(--text-ui); font-weight: 650; text-decoration: none; white-space: nowrap; }
 .button.primary { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow); }
@@ -198,7 +198,7 @@ dialog .form-grid { padding: 0; }
 .history-title { margin-bottom: var(--space-4); }
 .integration-doc pre { margin: 0; padding: var(--space-4); overflow: auto; font-size: var(--text-ui); background: var(--canvas); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .form fieldset { border: 1px solid var(--border); border-radius: var(--radius-sm); }
-.form .checkbox-label { display: flex; align-items: center; font-weight: 400; }
+.form .checkbox-label { display: flex; align-items: center; gap: var(--space-2); font-weight: 400; }
 @media (max-width: 43rem) { .result-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .import-drop { padding: var(--space-4); } }
 .order-filters { align-items: end; grid-template-columns: minmax(14rem, 1.4fr) repeat(4, minmax(8.5rem, 1fr)); }
 .order-filters .search input { padding-left: var(--space-3); }

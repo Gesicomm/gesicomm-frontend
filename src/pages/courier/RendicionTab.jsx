@@ -19,7 +19,7 @@ function inicioDeMes() {
  * de la bandeja operativa (ver plan Gestión de Pedidos sección 48-50): acá
  * se decide quién le debe dinero a quién, no se gestionan pedidos.
  */
-export function RendicionTab({ couriers = [] }) {
+export function RendicionTab({ couriers = [], liquidacion = null }) {
   const [courierId, setCourierId] = useState("");
   const [fechaDesde, setFechaDesde] = useState(inicioDeMes());
   const [fechaHasta, setFechaHasta] = useState(hoy());
@@ -251,11 +251,11 @@ export function RendicionTab({ couriers = [] }) {
       <MovilExpressRendiciones />
 
       {/* La plata con los proveedores de Gesicom: lo que cobraron con su
-          delivery, sus productos y envíos. Es el mismo componente que en
-          Mi tienda → Proveedor (no hay dos versiones). Los pedidos que entregó
+          delivery, sus productos y envíos. `liquidacion` llega desde la
+          campana (state de la navegación) y abre esa liquidación. Los pedidos que entregó
           el proveedor no entran en la rendición del courier: se rinden acá.
           Solo lo ve el dueño; para un colaborador no se muestra. */}
-      <ProveedoresLiquidaciones />
+      <ProveedoresLiquidaciones abrir={liquidacion} />
     </div>
   );
 }

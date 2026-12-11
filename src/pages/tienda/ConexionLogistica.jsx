@@ -4,7 +4,6 @@ import { rahaService } from '../../services/rahaService';
 import RahaConexion, { ESTADOS_RAHA } from './RahaConexion';
 import SpeedboxConfig from './SpeedboxConfig';
 import MovilExpressConfig from './MovilExpressConfig';
-import ProveedoresLiquidaciones from './ProveedoresLiquidaciones';
 import './conexion-logistica.css';
 
 // Cada proveedor declara sus propias pantallas. `Solicitud` es opcional:
@@ -97,13 +96,10 @@ function ProveedorLogistico({ proveedor, tienda, abrirValidacion = false, onEsta
   </article>;
 }
 
-// `liquidacion`: desde la campana, abre directo esa liquidación (viene en el
-// state de la navegación, no en la URL; lo lee ConfigurarTienda).
-export default function ConexionLogistica({ tienda, abrirValidacion = false, onEstadoChange, liquidacion = null }) {
+export default function ConexionLogistica({ tienda, abrirValidacion = false, onEstadoChange }) {
   return <div className="logistica"><p className="logistica-intro">Elegí un proveedor para conectar tu tienda. Cada uno revisará tu documentación antes de habilitar la validación de tu cuenta.</p>
     {/* `abrirValidacion` viene del enlace viejo ?tab=speedbox, que es de
         Rahá: no tiene que abrir la validación de los demás proveedores. */}
     <div className="logistica-providers">{PROVEEDORES.map(proveedor => <ProveedorLogistico key={`${tienda?.id || ''}-${proveedor.id}`} onEstadoChange={onEstadoChange} proveedor={proveedor} tienda={tienda} abrirValidacion={abrirValidacion && proveedor.id === 'raha'} />)}</div>
-    <ProveedoresLiquidaciones abrir={liquidacion} />
   </div>;
 }

@@ -72,6 +72,8 @@ export function ControlCourier({ etapaFija } = {}) {
   const location = useLocation();
   const navigate = useNavigate();
   const [tab, setTab] = useState(() => tabInicial(location.state?.tab, tabsDisponibles, claveTab));
+  // Desde la campana: abre esa liquidación con el proveedor en Rendición.
+  const [liquidacionAvisada] = useState(() => location.state?.liquidacion ?? null);
   const [fechaDesde, setFechaDesde] = useState(() => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Asuncion' }));
   const [fechaHasta, setFechaHasta] = useState(() => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Asuncion' }));
   const [couriers, setCouriers] = useState([]);
@@ -418,7 +420,7 @@ export function ControlCourier({ etapaFija } = {}) {
             {...etapasProps}
           />
         ) : (
-          <RendicionTab couriers={couriers} />
+          <RendicionTab couriers={couriers} liquidacion={liquidacionAvisada} />
         )}
       </div>
 
