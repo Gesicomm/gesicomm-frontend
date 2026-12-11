@@ -18,10 +18,12 @@ export function Notices() {
     {error && <Feedback error={error} />}
     {result.loading && !result.data ? <Loading /> : result.error ? <Feedback error={result.error} retry={result.refresh} /> :
       <div className="panel content-panel">
-        {!result.data?.length ? <p>Los pedidos nuevos y los resultados de importación aparecerán acá.</p> : <ul className="notice-list">
+        {!result.data?.length ? <p>Los pedidos nuevos, las liquidaciones y los resultados de importación aparecerán acá.</p> : <ul className="notice-list">
           {result.data.map(item => <li key={item.id}>
             <span className="tile-icon"><Bell size={17} /></span>
-            <div><Link to={(item.entidad_tipo === 'proveedor_pedido' ? '/pedidos' : '/importaciones') + '?id=' + item.entidad_id}>{item.titulo}</Link><p>{item.mensaje}</p><small>{fecha.format(new Date(item.created_at))}</small></div>
+            <div>{item.entidad_tipo === 'proveedor_liquidacion'
+              ? <Link to="/liquidaciones" state={{ liquidacion: item.entidad_id }}>{item.titulo}</Link>
+              : <Link to={(item.entidad_tipo === 'proveedor_pedido' ? '/pedidos' : '/importaciones') + '?id=' + item.entidad_id}>{item.titulo}</Link>}<p>{item.mensaje}</p><small>{fecha.format(new Date(item.created_at))}</small></div>
             {!item.leida && <button className="icon-button" onClick={() => mark(item.id)} aria-label="Marcar aviso como leído"><Check size={17} /></button>}
           </li>)}
         </ul>}

@@ -1,6 +1,6 @@
 import { TutorialHeaderAction } from '../../components/TutorialDock';
 import React, { useState, useEffect, useCallback, useRef, useMemo, useId } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import {
   Save, Check, X, Loader, AlertCircle, Globe, Sparkles, Crown,
@@ -202,6 +202,7 @@ function GrupoConfiguracion({ children }) {
 export default function ConfigurarTienda() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const liquidacionAvisada = useLocation().state?.liquidacion ?? null;
   const tabInicial = searchParams.get('tab');
   const [tienda, setTienda] = useState(null);
   const [mensajeAbierto, setMensajeAbierto] = useState(null);
@@ -847,7 +848,7 @@ export default function ConfigurarTienda() {
             {!estadosSecciones[tabActual.id].completo && <p className="tn-section-next-step">{estadosSecciones[tabActual.id].detalle}</p>}
             {tab !== 'ia' && <p>{tabActual.desc}</p>}
           </div>
-          {tab === 'ia' ? <ConectarMcpPanel tienda={tienda} /> : tab === 'raha' || tab === 'speedbox' ? <ConexionLogistica onEstadoChange={cargarEstados} tienda={tienda} abrirValidacion={tab === 'speedbox'} /> : <form onSubmit={handleSubmit} className="tn-form">
+          {tab === 'ia' ? <ConectarMcpPanel tienda={tienda} /> : tab === 'raha' || tab === 'speedbox' ? <ConexionLogistica onEstadoChange={cargarEstados} tienda={tienda} abrirValidacion={tab === 'speedbox'} liquidacion={liquidacionAvisada} /> : <form onSubmit={handleSubmit} className="tn-form">
             <div className="tn-body">
 
               {ok && mensajeExito && (

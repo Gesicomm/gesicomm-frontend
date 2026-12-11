@@ -9,6 +9,8 @@ vi.mock('../../services/courierApi', () => ({
   confirmarLiquidacion: vi.fn(),
   getLiquidacionesPorCourier: vi.fn().mockResolvedValue([]),
 }));
+// La sección de proveedores vive abajo; acá no importa su contenido.
+vi.mock('../../services/proveedoresLiquidacionesService', () => ({ proveedoresLiquidacionesService: { listar: async () => ({ resumen: { a_cobrar: 0, a_pagar: 0, en_curso: 0 }, items: [], pagina: 1, limite: 20, total: 0 }) } }));
 
 afterEach(() => vi.clearAllMocks());
 

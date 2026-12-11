@@ -4,6 +4,7 @@ import { formatGs } from "../../lib/courier";
 import { numeroPedidoVisible } from './pedidoNumero';
 import { previsualizarLiquidacion, confirmarLiquidacion, getLiquidacionesPorCourier, getSaldosPendientesRendicion } from "../../services/courierApi";
 import { MovilExpressRendiciones } from "./MovilExpressRendiciones";
+import ProveedoresLiquidaciones from "../tienda/ProveedoresLiquidaciones";
 
 function hoy() {
   return new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Asuncion' });
@@ -248,6 +249,13 @@ export function RendicionTab({ couriers = [] }) {
           cierra el proveedor. Van abajo, separadas de la liquidación propia,
           y no se muestran si el comercio no trabaja con ellos. */}
       <MovilExpressRendiciones />
+
+      {/* La plata con los proveedores de Gesicom: lo que cobraron con su
+          delivery, sus productos y envíos. Es el mismo componente que en
+          Mi tienda → Proveedor (no hay dos versiones). Los pedidos que entregó
+          el proveedor no entran en la rendición del courier: se rinden acá.
+          Solo lo ve el dueño; para un colaborador no se muestra. */}
+      <ProveedoresLiquidaciones />
     </div>
   );
 }

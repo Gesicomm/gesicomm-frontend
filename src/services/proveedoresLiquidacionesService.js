@@ -1,0 +1,26 @@
+import api from './api';
+
+// Rendición con los proveedores de Gesicom (backend: routes/proveedoresLiquidaciones.js).
+const base = '/proveedores-liquidaciones';
+
+export const proveedoresLiquidacionesService = {
+  listar: async ({ pagina = 1, estado } = {}) => (await api.get(base, { params: { pagina, ...(estado ? { estado } : {}) } })).data,
+  detalle: async id => (await api.get(`${base}/${id}`)).data,
+  cerrar: async id => (await api.post(`${base}/${id}/cerrar`)).data,
+  ajustar: async (id, datos) => (await api.post(`${base}/${id}/ajustes`, datos)).data,
+  observarPedido: async (id, pedidoId, motivo) => (await api.post(`${base}/${id}/pedidos/${pedidoId}/observar`, { motivo })).data,
+  subirComprobante: async (id, archivo) => {
+    const form = new FormData();
+    form.append('comprobante', archivo);
+    return (await api.post(`${base}/${id}/comprobante`, form)).data;
+  },
+  confirmar: async id => (await api.post(`${base}/${id}/confirmar`)).data,
+  observarPago: async (id, motivo) => (await api.post(`${base}/${id}/observar`, { motivo })).data,
+  descargarComprobante: async (id, indice, nombre) => {
+    const { data } = await api.get(`${base}/${id}/comprobantes/${indice}`, { responseType: 'blob' });
+    const url = URL.createObjectURL(data);
+    const link = document.createElement('a');
+    link.href = url; link.download = nombre || 'comprobante'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
+};

@@ -2,20 +2,98 @@ import { useState, type FormEvent } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { fecha, guaranies, json, portal, usePortal } from './api';
-import { Dialog, Empty, Feedback, Loading, Section } from './ui';
+import { Dialog, Empty, Feedback, Loading, NumberField, Section } from './ui';
 import { CarrierTracking, type Tracking } from './tracking';
+import { salida } from './dispatch';
 
 export const orderStates: Record<string, string> = {
   Confirmado: 'Para preparar', Preparado: 'Pendiente de despacho', Despachado: 'Enviado',
   Entregado: 'Entregado', Perdido: 'Perdido', Devuelto: 'Devuelto', Cancelado: 'Cancelado', Reprogramado: 'Reprogramado',
 };
-export type Order = { id: number; numero: number; comprador: string; created_at: string; updated_at: string; importe: number; estado: string; unidades: number };
+export type Order = { id: number; numero: number; comprador: string; created_at: string; updated_at: string; importe: number; estado: string; unidades: number; despacho_propio?: boolean; sale_en?: string | null };
+type Delivery = {
+  puede_registrar: boolean; motivo_bloqueo: string | null; opciones: string[];
+  monto_a_cobrar: number; pago_anticipado: boolean; metodo_anticipado: string | null;
+  metodos_pago: { id: number; nombre: string }[]; costo_envio_sugerido: number | null;
+};
 type Detail = Order & {
   rastreo: Tracking | null;
   direccion?: string; ciudad?: string; departamento?: string; telefono?: string;
   items: { linea: number; producto_id: number; nombre: string; sku: string; cantidad: number; variante_id?: number; costo_unitario: number }[];
   historial: { detalle: string; observaciones: string | null; created_at: string }[];
+  entrega: Delivery | null; fecha_reprogramada?: string | null; motivo_reprogramacion?: string | null;
 };
+
+// Lo que el proveedor registra después de despachar, con su delivery.
+const deliveryActions: Record<string, string> = {
+  Entregado: 'Registrar entrega', Reprogramado: 'Reprogramar', Devuelto: 'No lo recibió', Despachado: 'Volvió a salir',
+};
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Asuncion' }).format(new Date());
+const departs = (order: Order) => order.despacho_propio && order.sale_en && ['Confirmado', 'Preparado'].includes(order.estado);
+
+function OwnDelivery({ order, done }: { order: Detail; done: () => void }) {
+  const delivery = order.entrega!;
+  const [mode, setMode] = useState<string | null>(null);
+  const [error, setError] = useState<Error | null>(null);
+  const [busy, setBusy] = useState(false);
+  const retrying = order.estado === 'Reprogramado';
+
+  async function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const value = (name: string) => { const v = form.get(name); return v === null || v === '' ? undefined : String(v); };
+    const amount = (name: string) => { const v = value(name); return v === undefined ? undefined : Number(v); };
+    setBusy(true); setError(null);
+    try {
+      await portal('/pedidos/' + order.id + '/estado', json('PATCH', {
+        estado: mode,
+        metodo_pago_id: amount('metodo_pago_id'), monto_cobrado: amount('monto_cobrado'),
+        costo_envio: amount('costo_envio'), costo_intento: amount('costo_intento'), cobro_destino: value('cobro_destino'),
+        fecha_reprogramada: value('fecha_reprogramada'), motivo: value('motivo'), observaciones: value('observaciones'),
+      }));
+      setMode(null);
+      done();
+    } catch (failure) { setError(failure as Error); }
+    finally { setBusy(false); }
+  }
+
+  return <section className="delivery-box" aria-labelledby="delivery-title">
+    <h3 id="delivery-title">Entrega con tu delivery</h3>
+    {departs(order) && <p>Sale <strong>{salida.format(new Date(order.sale_en!))}</strong>.</p>}
+    {retrying && order.fecha_reprogramada && <p>Reprogramado para el <strong>{order.fecha_reprogramada.split('-').reverse().join('/')}</strong>{order.motivo_reprogramacion ? ' — ' + order.motivo_reprogramacion : ''}.</p>}
+    {delivery.motivo_bloqueo && <p className="help">{delivery.motivo_bloqueo}</p>}
+    {!departs(order) && !delivery.puede_registrar && !delivery.motivo_bloqueo && ['Confirmado', 'Preparado'].includes(order.estado) && <p className="help">Cuando lo despaches, vas a poder registrar acá la entrega.</p>}
+    {delivery.puede_registrar && !mode && <div className="delivery-choices">
+      {delivery.opciones.map(option => <button key={option} type="button" className={'button ' + (option === 'Entregado' ? 'primary' : 'secondary')} onClick={() => { setMode(option); setError(null); }}>{deliveryActions[option]}</button>)}
+    </div>}
+    {mode && <form className="form" onSubmit={send}>
+      <strong>{deliveryActions[mode]}</strong>
+      {mode === 'Entregado' && (delivery.pago_anticipado
+        ? <p>Ya estaba pagado{delivery.metodo_anticipado ? ' con ' + delivery.metodo_anticipado : ''}: no hay nada para cobrar.</p>
+        : <>
+          <label>¿Cómo cobró?<select name="metodo_pago_id" required defaultValue=""><option value="" disabled>Elegí el método</option>{delivery.metodos_pago.map(m => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select></label>
+          <NumberField name="monto_cobrado" label="Monto cobrado" prefix="Gs" defaultValue={delivery.monto_a_cobrar} required help={'El cliente paga ' + guaranies.format(delivery.monto_a_cobrar) + ' en total.'} />
+          <fieldset><legend>¿Quién recibió la plata?</legend>
+            <label className="checkbox-label"><input type="radio" name="cobro_destino" value="PROVEEDOR" defaultChecked />Yo (efectivo o a mi cuenta)</label>
+            <label className="checkbox-label"><input type="radio" name="cobro_destino" value="TIENDA" />La tienda (transferencia o POS a su cuenta)</label>
+            <small>Define quién le paga a quién en la liquidación semanal.</small>
+          </fieldset>
+        </>)}
+      {mode === 'Entregado' && <NumberField name="costo_envio" label="Costo de este envío" prefix="Gs" defaultValue={delivery.costo_envio_sugerido ?? undefined} />}
+      {mode === 'Reprogramado' && <>
+        <label>Nueva fecha de entrega<input type="date" name="fecha_reprogramada" min={today()} required /></label>
+        <label>Motivo<input name="motivo" maxLength={350} placeholder="Ej.: El cliente no estaba en su casa" /></label>
+      </>}
+      {mode === 'Devuelto'
+        ? <NumberField name="costo_intento" label="Costo del viaje en falso" prefix="Gs" defaultValue={delivery.costo_envio_sugerido ?? 0} help="Lo paga la tienda en la liquidación." />
+        : retrying && <NumberField name="costo_intento" label="Costo del viaje anterior" prefix="Gs" defaultValue={0} help="Lo que costó la salida en la que no se pudo entregar. Lo paga la tienda en la liquidación." />}
+      <label>{mode === 'Devuelto' ? '¿Qué pasó?' : 'Observaciones opcionales'}<textarea name="observaciones" rows={2} maxLength={350} required={mode === 'Devuelto'} /></label>
+      {mode === 'Devuelto' && <p className="help">La tienda recibe el aviso para registrar la devolución.</p>}
+      {error && <Feedback error={error} />}
+      <div className="actions"><button type="button" className="button secondary" onClick={() => setMode(null)} disabled={busy}>Volver</button><button className="button primary" disabled={busy}>{busy ? 'Guardando…' : 'Confirmar'}</button></div>
+    </form>}
+  </section>;
+}
 type List = { items: Order[]; pagina: number; limite: number; total: number };
 
 export function OrderStatus({ state }: { state: string }) {
@@ -49,6 +127,8 @@ function OrderDetails({ id, close, done }: { id: number; close: () => void; done
     {result.loading ? <Loading /> : result.error ? <Feedback error={result.error} retry={result.refresh} /> : order && <>
       <div className="actions"><OrderStatus state={order.estado} /><strong>{guaranies.format(order.importe)}</strong></div>
       <section className="order-info"><h3>Datos de entrega</h3><p>{order.comprador}</p><p>{[order.direccion, order.ciudad, order.departamento].filter(Boolean).join(', ') || 'Dirección pendiente'}</p>{order.telefono && <p>{order.telefono}</p>}</section>
+      {order.despacho_propio && order.entrega && <OwnDelivery order={order} done={() => { result.refresh(); done(); }} />}
+      {!order.despacho_propio && <section className="delivery-box"><h3>Entrega</h3><p>Este pedido trae productos de otros vendedores: llevá los tuyos a la tienda y la tienda se lo entrega al cliente. Tus productos te los paga en tu liquidación.</p></section>}
       <section><h3>Productos</h3><div className="table-scroll" tabIndex={0} aria-label="Productos del pedido"><table><thead><tr><th>Producto</th><th className="num">Cantidad</th><th className="num">Precio unitario</th></tr></thead>
         <tbody>{order.items.map((item, index) => <tr key={item.linea + ':' + index}><td><strong>{item.nombre}</strong><br /><small>{item.sku}{item.variante_id ? ' · Variante ' + item.variante_id : ''}</small></td><td className="num">{item.cantidad}</td><td className="num">{guaranies.format(item.costo_unitario)}</td></tr>)}</tbody>
       </table></div></section>
@@ -56,7 +136,7 @@ function OrderDetails({ id, close, done }: { id: number; close: () => void; done
       <section><h3>Historial</h3><ol className="timeline">{order.historial.map((item, idx) => <li key={idx}><strong>{item.detalle}</strong><small>{fecha.format(new Date(item.created_at))}</small>{item.observaciones && <p>{item.observaciones}</p>}</li>)}</ol></section>
       {error && <Feedback error={error} />}
       {next && (confirm ? <form className="form" onSubmit={change}><label>Observaciones opcionales<textarea rows={2} name="observaciones" maxLength={350} /></label><div className="actions"><button type="button" className="button secondary" onClick={() => setConfirm(false)} disabled={busy}>Volver</button><button className="button primary" disabled={busy}>{busy ? 'Actualizando…' : 'Confirmar cambio'}</button></div></form> :
-        <button className="button primary" onClick={() => setConfirm(true)}>{next === 'Preparado' ? 'Marcar como preparado' : 'Registrar despacho'}</button>)}
+        <button className="button primary" onClick={() => setConfirm(true)}>{next === 'Preparado' ? 'Marcar como preparado' : order.despacho_propio ? 'Registrar despacho' : 'Ya los llevé a la tienda'}</button>)}
     </>}
   </Dialog>;
 }
@@ -95,7 +175,7 @@ export function Orders() {
       </div>
       {result.loading ? <Loading /> : result.error ? <Feedback error={result.error} retry={result.refresh} /> : data?.items.length ? <>
         <div className="table-scroll" tabIndex={0} aria-label="Pedidos"><table><thead><tr><th>Número</th><th>Fecha</th><th>Comprador</th><th className="num">Unidades</th><th className="num">Importe</th><th>Estado</th><th>Actualizado</th><th><span className="sr-only">Acciones</span></th></tr></thead>
-          <tbody>{data.items.map(order => <tr key={order.id}><td><strong>#{order.numero}</strong></td><td>{fecha.format(new Date(order.created_at))}</td><td>{order.comprador}</td><td className="num">{order.unidades}</td><td className="num">{guaranies.format(order.importe)}</td><td><OrderStatus state={order.estado} /></td><td>{fecha.format(new Date(order.updated_at))}</td><td><button className="button subtle" onClick={() => setOpen(order.id)}>Ver detalle<ArrowRight size={17} /></button></td></tr>)}</tbody>
+          <tbody>{data.items.map(order => <tr key={order.id}><td><strong>#{order.numero}</strong></td><td>{fecha.format(new Date(order.created_at))}</td><td>{order.comprador}</td><td className="num">{order.unidades}</td><td className="num">{guaranies.format(order.importe)}</td><td><OrderStatus state={order.estado} />{departs(order) && <small className="order-departure">Sale {salida.format(new Date(order.sale_en!))}</small>}</td><td>{fecha.format(new Date(order.updated_at))}</td><td><button className="button subtle" onClick={() => setOpen(order.id)}>Ver detalle<ArrowRight size={17} /></button></td></tr>)}</tbody>
         </table></div>
         <footer className="pagination"><span>{data.total} pedidos · Página {data.pagina}</span><div className="actions"><button className="icon-button" aria-label="Página anterior" disabled={data.pagina <= 1} onClick={() => filter('pagina', String(data.pagina - 1))}><ChevronLeft size={20} /></button><button className="icon-button" aria-label="Página siguiente" disabled={data.pagina * data.limite >= data.total} onClick={() => filter('pagina', String(data.pagina + 1))}><ChevronRight size={20} /></button></div></footer>
       </> : <Empty title="Sin pedidos para mostrar" description="Los pedidos aparecerán acá al confirmarse en Gesicom." />}

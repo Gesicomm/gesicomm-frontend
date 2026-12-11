@@ -1,0 +1,57 @@
+/* Liquidaciones con proveedores (Mi tienda → Proveedor). Mismos tokens que la conexión logística. */
+.lp { display: grid; gap: 1rem; margin-top: 2rem; padding-top: 1.75rem; border-top: 1px solid var(--vit-border, var(--color-border, #e5e7eb)); color: var(--vit-text, var(--color-fg)); font-size: 1rem; line-height: 1.5; }
+.lp h3 { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.lp h4 { margin: .5rem 0 0; font-size: 1.05rem; font-weight: 700; }
+.lp p { margin: 0; }
+.lp-muted { color: var(--vit-muted, var(--color-fg-muted)); font-size: var(--ui-text-help, .875rem); }
+p.lp-muted { font-size: 1rem; }
+.lp-link { padding: 0; border: 0; background: none; color: var(--color-primary-text, var(--vit-accent-fg)); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; justify-self: start; }
+.lp-resumen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 0; }
+.lp-resumen > div { padding: .875rem 1rem; border: 1px solid var(--vit-border, var(--color-border, #e5e7eb)); border-radius: 10px; background: var(--vit-surface, var(--color-surface-2)); min-width: 0; }
+.lp-resumen dt { color: var(--vit-muted, var(--color-fg-muted)); font-size: var(--ui-text-help, .875rem); }
+.lp-resumen dd { margin: .25rem 0 0; font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lp-resumen small { color: var(--vit-muted, var(--color-fg-muted)); font-size: var(--ui-text-help, .875rem); }
+.lp-totales { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.lp-totales dd { font-size: 1rem; }
+.lp-filtro { display: grid; gap: .375rem; max-width: 16rem; font-weight: 600; }
+.lp-filtro select { min-height: 42px; padding: 8px 12px; border: 1px solid var(--vit-border, var(--color-border, #e5e7eb)); border-radius: 6px; background: var(--vit-bg, var(--color-canvas)); color: inherit; font: inherit; font-weight: 400; }
+.lp-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .625rem; }
+.lp-fila { width: 100%; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) auto 18px; align-items: center; gap: 1rem; padding: 1rem 1.125rem; border: 1px solid var(--vit-border, var(--color-border, #e5e7eb)); border-radius: 12px; background: var(--vit-bg, var(--color-canvas)); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.lp-fila:hover { border-color: var(--color-primary); }
+.lp-fila:focus-visible { outline: 2px solid var(--vit-accent-fg, var(--color-primary)); outline-offset: 3px; }
+.lp-fila-principal, .lp-fila-saldo { display: grid; gap: .25rem; min-width: 0; }
+.lp-fila-estado { display: flex; flex-wrap: wrap; gap: .375rem; justify-content: flex-end; }
+.lp-alerta { display: flex; align-items: center; gap: .3rem; color: var(--color-danger); font-size: var(--ui-text-help, .875rem); margin-top: .25rem; }
+.lp-paginas { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; }
+.lp > .raha-button { justify-self: start; }
+.lp-cabecera { display: grid; gap: .5rem; justify-items: start; }
+.lp .lp-saldo { font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
+.lp-acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+.lp-form { display: grid; gap: 1rem; padding: 1.125rem; border: 1px solid var(--vit-border, var(--color-border, #e5e7eb)); border-radius: 12px; background: var(--vit-surface, var(--color-surface-2)); }
+.lp-form .raha-field { font-weight: 600; }
+.lp-form .raha-field small { font-weight: 400; }
+.lp-opciones { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 0; padding: .75rem 1rem; border: 1px solid var(--vit-border, var(--color-border, #e5e7eb)); border-radius: 8px; }
+.lp-opciones legend { font-weight: 600; padding: 0 .25rem; }
+.lp-opciones label { display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; }
+.lp-grupos { display: grid; gap: .75rem; }
+.lp-grupo { padding: .875rem 1rem; border: 1px solid var(--vit-border, var(--color-border, #e5e7eb)); border-radius: 10px; display: grid; gap: .5rem; }
+.lp-grupo ul, .lp-comprobantes, .lp-historial { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.lp-grupo li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.lp-grupo li strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lp-grupo .mas { color: var(--color-success); }
+.lp-grupo .menos { color: var(--color-danger); }
+.lp-comprobantes li { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.lp-historial li { display: grid; gap: .125rem; padding: .5rem .875rem; border-left: 2px solid var(--vit-border, var(--color-border, #e5e7eb)); }
+@media (max-width: 900px) { .lp-totales { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .lp-resumen { grid-template-columns: 1fr; }
+  .lp-totales { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-fila { grid-template-columns: minmax(0, 1fr) 18px; gap: .5rem; }
+  .lp-fila-saldo, .lp-fila-estado { grid-column: 1; justify-content: flex-start; }
+  .lp-fila > svg { grid-row: 1; grid-column: 2; }
+  .lp-acciones .raha-button { flex: 1 1 100%; }
+}
+/* Dentro de Gestión logística → Rendición: mismo peso que la sección vecina
+   (Rendiciones de Móvil Express) y por debajo del título de la pestaña. */
+.courier-container .lp { margin-top: 28px; padding-top: 24px; }
+.courier-container .lp h3 { font-size: 1.125rem; font-weight: 650; }
