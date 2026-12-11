@@ -1842,7 +1842,9 @@ export function runtimeGesicomm(plantillas) {
       headers[i].classList.toggle('logo-centrado', cfg.logo_posicion === 'centro');
       headers[i].setAttribute('data-variante', cfg.variante);
       var logos = headers[i].querySelectorAll('[data-gesicomm-tienda="logo"]');
-      for (var l = 0; l < logos.length; l++) logos[l].style.display = cfg.mostrar_logo ? '' : 'none';
+      for (var l = 0; l < logos.length; l++) {
+        logos[l].style.display = cfg.mostrar_logo && logos[l].getAttribute('src') ? '' : 'none';
+      }
       var nombres = headers[i].querySelectorAll('[data-gesicomm-tienda="nombre"]');
       for (var n = 0; n < nombres.length; n++) nombres[n].style.display = cfg.mostrar_nombre ? '' : 'none';
     }

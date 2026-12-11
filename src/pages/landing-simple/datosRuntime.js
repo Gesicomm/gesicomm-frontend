@@ -821,7 +821,7 @@ function tiendaRuntime(data) {
   const t = data?.contacto || {};
   return {
     nombre: data?.tienda?.nombre || data?.titulo || '',
-    logo: media(data?.logo_imagen || data?.tienda?.logo_imagen),
+    logo: media(data?.logo_imagen) || media(data?.tienda?.logo_imagen),
     // Branding de Mi Tienda → variables --tienda-* (construirDocumentoCodigo).
     colores: data?.tienda?.colores || {
       primario: data?.tema?.primario || null,
@@ -1120,7 +1120,7 @@ export function datosRuntimePreview({ productos = [], productosCategorias = prod
       : null,
     tienda: {
       nombre: tienda?.nombre || '',
-      logo: media(tienda?.logo_imagen),
+      logo: media(landing?.logo_imagen) || media(tienda?.logo_imagen),
       colores: coloresTiendaPreview(tienda, landing),
       whatsapp: tienda?.whatsapp || tienda?.telefono || '',
       mensaje: tienda?.mensaje_contacto || '',
