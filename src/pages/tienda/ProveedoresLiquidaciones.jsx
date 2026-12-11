@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, CircleAlert, Download, Paperclip } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, Copy, Download, Paperclip } from 'lucide-react';
 import { proveedoresLiquidacionesService as servicio } from '../../services/proveedoresLiquidacionesService';
 import './raha.css';
 import './proveedores-liquidaciones.css';
@@ -22,6 +22,86 @@ function saldoTexto(saldo, proveedor) {
   if (!saldo) return 'Sin saldo';
   return saldo > 0 ? `Le pagás ${gs.format(saldo)} a ${proveedor}` : `${proveedor} te paga ${gs.format(-saldo)}`;
 }
+// Datos de cobro: la cuenta a la que le transfieren a la tienda cuando una
+// liquidación la deja con saldo a favor. Valen para todas sus liquidaciones;
+// el proveedor los ve solo cuando le toca pagar.
+const CAMPOS_COBRO = [['banco', 'Banco'], ['titular', 'Titular'], ['documento', 'CI o RUC'], ['cuenta', 'Número de cuenta'], ['alias', 'Alias']];
+
+function FormDatosCobro({ inicial, guardado, cancelar }) {
+  const [error, setError] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  async function enviar(e) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setOcupado(true); setError('');
+    try { guardado(await servicio.guardarDatosCobro(Object.fromEntries(CAMPOS_COBRO.map(([campo]) => [campo, String(f.get(campo) || '').trim()])))); }
+    catch (err) { setError(mensajeError(err)); }
+    finally { setOcupado(false); }
+  }
+  return <form className="lp-form raha" onSubmit={enviar}>
+    <div className="lp-cobro-grid">
+      <label className="raha-field">Banco<input name="banco" required minLength={2} maxLength={80} defaultValue={inicial?.banco} placeholder="Ej.: Banco Itaú" autoComplete="off" /></label>
+      <label className="raha-field">Titular de la cuenta<input name="titular" required minLength={2} maxLength={120} defaultValue={inicial?.titular} autoComplete="off" /></label>
+      <label className="raha-field">CI o RUC del titular<input name="documento" required minLength={3} maxLength={30} defaultValue={inicial?.documento} autoComplete="off" /></label>
+      <label className="raha-field">Número de cuenta<input name="cuenta" required minLength={3} maxLength={40} defaultValue={inicial?.cuenta} inputMode="numeric" autoComplete="off" /></label>
+      <label className="raha-field">Alias (opcional)<input name="alias" maxLength={80} defaultValue={inicial?.alias || ''} autoComplete="off" /><small className="lp-muted">Si tu banco usa alias para transferir (CI, teléfono o correo).</small></label>
+    </div>
+    {error && <p className="raha-alert raha-error" role="alert">{error}</p>}
+    <div className="lp-acciones">
+      {cancelar && <button type="button" className="raha-button" disabled={ocupado} onClick={cancelar}>Volver</button>}
+      <button className="raha-button raha-primary" disabled={ocupado}>{ocupado ? 'Guardando…' : 'Guardar datos de cobro'}</button>
+    </div>
+  </form>;
+}
+
+function ListaDatosCobro({ datos }) {
+  return <dl className="lp-cobro-lista">{CAMPOS_COBRO.filter(([campo]) => datos[campo]).map(([campo, texto]) => <div key={campo}><dt>{texto}</dt><dd>{datos[campo]}</dd></div>)}</dl>;
+}
+
+function CopiarDatos({ datos }) {
+  const [copiado, setCopiado] = useState(false);
+  const texto = CAMPOS_COBRO.filter(([campo]) => datos[campo]).map(([campo, etiqueta]) => `${etiqueta}: ${datos[campo]}`).join('\n');
+  async function copiar() {
+    try { await navigator.clipboard.writeText(texto); setCopiado(true); setTimeout(() => setCopiado(false), 2500); } catch { /* sin portapapeles */ }
+  }
+  return <button type="button" className="raha-button" onClick={copiar}>{copiado ? <Check size={16} /> : <Copy size={16} />}{copiado ? 'Copiado' : 'Copiar datos'}</button>;
+}
+
+/** En el listado: los datos de cobro de la tienda, para cargarlos o cambiarlos. */
+function MisDatosCobro() {
+  const [datos, setDatos] = useState(undefined);
+  const [editando, setEditando] = useState(false);
+  useEffect(() => { servicio.datosCobro().then(setDatos).catch(() => setDatos(null)); }, []);
+  if (datos === undefined) return null;
+  return <div className="lp-cobro">
+    <div className="lp-cobro-cabecera">
+      <div><strong>Tus datos de cobro</strong>
+        <p className="lp-muted">{datos ? `${datos.banco} · cuenta ${datos.cuenta} · ${datos.titular}` : 'Todavía no los cargaste. Los proveedores los necesitan para transferirte cuando una liquidación te deja saldo a favor.'}</p></div>
+      {!editando && <button type="button" className="raha-button" onClick={() => setEditando(true)}>{datos ? 'Cambiar' : 'Cargar datos de cobro'}</button>}
+    </div>
+    {editando && <FormDatosCobro inicial={datos} guardado={nuevos => { setDatos(nuevos); setEditando(false); }} cancelar={() => setEditando(false)} />}
+  </div>;
+}
+
+/** En el detalle por pagar: a qué cuenta va la plata. */
+function CuentaCobro({ cobro, proveedor, recargar }) {
+  const [editando, setEditando] = useState(false);
+  if (cobro.de === 'PROVEEDOR') {
+    return <div className="lp-cobro" aria-labelledby="lp-cobro-titulo">
+      <h4 id="lp-cobro-titulo">A dónde transferir</h4>
+      {cobro.datos ? <><p className="lp-muted">Transferile a {proveedor} a esta cuenta y después subí el comprobante.</p><ListaDatosCobro datos={cobro.datos} /><div className="lp-acciones"><CopiarDatos datos={cobro.datos} /></div></>
+        : <p className="lp-aviso"><CircleAlert size={18} /><span>{proveedor} todavía no cargó sus datos de cobro. Ya le avisamos; mientras tanto podés pedírselos por WhatsApp.</span></p>}
+    </div>;
+  }
+  return <div className="lp-cobro" aria-labelledby="lp-cobro-titulo">
+    <h4 id="lp-cobro-titulo">Tu cuenta para cobrar</h4>
+    {editando || !cobro.datos ? <>
+      {!cobro.datos && <p className="lp-aviso"><CircleAlert size={18} /><span>{proveedor} te tiene que pagar y no sabe a qué cuenta. Cargá tus datos de cobro: quedan guardados para las próximas liquidaciones.</span></p>}
+      <FormDatosCobro inicial={cobro.datos} guardado={() => { setEditando(false); recargar(); }} cancelar={cobro.datos ? () => setEditando(false) : null} />
+    </> : <><p className="lp-muted">{proveedor} ve estos datos para transferirte.</p><ListaDatosCobro datos={cobro.datos} /><div className="lp-acciones"><button type="button" className="raha-button" onClick={() => setEditando(true)}>Cambiar mis datos</button></div></>}
+  </div>;
+}
+
 function Estado({ estado }) {
   const [texto, clase] = ESTADOS[estado] || [estado, ''];
   return <span className={`raha-badge ${clase}`}>{texto}</span>;
@@ -58,6 +138,7 @@ export default function ProveedoresLiquidaciones({ abrir = null }) {
   return <section className="lp" aria-labelledby="lp-titulo">
     <h3 id="lp-titulo">Liquidaciones con proveedores</h3>
     <p className="lp-muted">Lo que cobró cada proveedor, lo que le corresponde por sus productos y envíos, y quién le paga a quién. Se cierran solas cada lunes.</p>
+    <MisDatosCobro />
     {datos && <dl className="lp-resumen">
       <div><dt>Te deben</dt><dd>{gs.format(datos.resumen.a_cobrar)}</dd></div>
       <div><dt>Debés</dt><dd>{gs.format(datos.resumen.a_pagar)}</dd></div>
@@ -144,6 +225,8 @@ function Detalle({ id, volver }) {
       </dl>
 
       {d.estado === 'Observada' && d.observacion && <p className="raha-alert raha-error" role="status">Observaste el pago: {d.observacion}</p>}
+
+      {d.cobro && !form && <CuentaCobro cobro={d.cobro} proveedor={d.proveedor} recargar={cargar} />}
 
       {!form && <div className="lp-acciones">
         {d.acciones.subir_comprobante && <button type="button" className="raha-button raha-primary" onClick={() => setForm('pago')}><Paperclip size={16} />Subir comprobante de pago</button>}

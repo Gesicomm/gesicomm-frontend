@@ -10,7 +10,6 @@ vi.mock('../../services/speedboxService', () => ({ speedboxService: { obtener: v
 // La pantalla ahora lista varios proveedores: Móvil Express tiene su propia
 // tarjeta y su propio servicio.
 vi.mock('../../services/movilExpressService', () => ({ movilExpressService: { obtener: vi.fn() } }));
-vi.mock('../../services/proveedoresLiquidacionesService', () => ({ proveedoresLiquidacionesService: { listar: vi.fn(async () => ({ resumen: { a_cobrar: 0, a_pagar: 0, en_curso: 0 }, items: [], pagina: 1, limite: 20, total: 0 })) } }));
 const solicitud = { id: 1, estado: 'borrador', version: 1, datos: {}, documentos: [], historial: [] };
 // Cada aserción se hace dentro de la tarjeta de su proveedor: los botones
 // ('Validar cuenta', 'Actualizar estado…') se repiten una vez por tarjeta.

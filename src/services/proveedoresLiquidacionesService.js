@@ -4,6 +4,8 @@ import api from './api';
 const base = '/proveedores-liquidaciones';
 
 export const proveedoresLiquidacionesService = {
+  datosCobro: async () => (await api.get(`${base}/datos-cobro`)).data.datos,
+  guardarDatosCobro: async datos => (await api.put(`${base}/datos-cobro`, datos)).data.datos,
   listar: async ({ pagina = 1, estado } = {}) => (await api.get(base, { params: { pagina, ...(estado ? { estado } : {}) } })).data,
   detalle: async id => (await api.get(`${base}/${id}`)).data,
   cerrar: async id => (await api.post(`${base}/${id}/cerrar`)).data,

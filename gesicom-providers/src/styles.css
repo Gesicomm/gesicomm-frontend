@@ -490,3 +490,16 @@ dialog.wide > .variant-stock { margin: 0 var(--space-6) var(--space-6); }
 @media (max-width: 43rem) { .settle-summary { grid-template-columns: 1fr; } .settle-actions .button { flex: 1 1 100%; } }
 .settle-cell strong, .settle-cell small { display: block; white-space: nowrap; }
 .settle-cell small { color: var(--muted); }
+
+/* Datos de cobro (Configuración y detalle de la liquidación) */
+.payout-form { display: grid; gap: var(--space-4); }
+.payout-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+@media (max-width: 43rem) { .payout-grid { grid-template-columns: 1fr; } }
+.payout-box { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--canvas); }
+.payout-box h3, .payout-box p { margin: 0; }
+.payout-box .actions { margin: 0; }
+.payout-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-3); margin: 0; }
+.payout-list dt { color: var(--muted); font-size: var(--text-help); }
+.payout-list dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.payout-missing { display: flex; gap: var(--space-2); align-items: flex-start; color: var(--amber-text, var(--text)); }
+.payout-missing svg { flex: none; margin-top: .15rem; }

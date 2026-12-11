@@ -16,6 +16,7 @@ import { Integrations } from './integrations';
 import { Developer } from './developer';
 import { Orders } from './orders';
 import { DispatchSettings } from './dispatch';
+import { PayoutSettings } from './payout';
 import { Settlements } from './settlements';
 import { BuyerTracking } from './tracking';
 
@@ -70,7 +71,7 @@ function App() {
         <Route path="/liquidaciones" element={<Settlements />} />
         <Route path="/integraciones" element={<Integrations />} />
         <Route path="/api-gesicom" element={<Developer />} />
-        <Route path="/configuracion" element={<><ProfilePage account={account} done={setChanged} /><DispatchSettings /></>} />
+        <Route path="/configuracion" element={<><ProfilePage account={account} done={setChanged} /><DispatchSettings /><PayoutSettings /></>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>}
     </main>

@@ -3,6 +3,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, CircleAlert, Download, Paperclip
 import { useLocation, useNavigate } from 'react-router-dom';
 import { fecha, guaranies, json, portal, usePortal } from './api';
 import { Dialog, Empty, Feedback, Loading, NumberField, Section } from './ui';
+import { PayoutBox, type Collect } from './payout';
 
 // Rendición con las tiendas. El saldo viene con el signo de la base:
 // positivo = la tienda le debe al proveedor; acá siempre se muestra desde el proveedor.
@@ -17,7 +18,7 @@ type Detail = {
   id: number; estado: string; periodo_desde: string; cerrada_en: string | null; observacion: string | null;
   tienda: string; saldo: number; paga: Party | null; comision_pct: number; comision_monto: number; cierre_automatico: string | null;
   totales: { cobrado_por_proveedor: number; productos: number; envios: number; viajes_en_falso: number; ajustes: number };
-  movimientos: Movement[]; comprobantes: { indice: number; nombre: string; cargado_en: string }[];
+  movimientos: Movement[]; comprobantes: { indice: number; nombre: string; cargado_en: string }[]; cobro: Collect | null;
   eventos: { fecha: string; actor: string; detalle: string }[];
   acciones: { cerrar: boolean; ajustar: boolean; observar_pedido: boolean; subir_comprobante: boolean; confirmar: boolean; observar_pago: boolean };
 };
@@ -128,6 +129,8 @@ function SettlementDetail({ id, close, done }: { id: number; close: () => void; 
 
       {detail.estado === 'Observada' && detail.observacion && <p className="feedback" role="status"><CircleAlert size={19} /><span>La tienda observó el pago: {detail.observacion}</span></p>}
       {error && <Feedback error={error} />}
+
+      {detail.cobro && !form && <PayoutBox collect={detail.cobro} store={detail.tienda} refresh={result.refresh} />}
 
       {!form && <div className="actions settle-actions">
         {detail.acciones.subir_comprobante && <button className="button primary" onClick={() => setForm('pago')}><Paperclip size={18} />Subir comprobante de pago</button>}

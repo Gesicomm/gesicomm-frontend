@@ -55,3 +55,17 @@ p.lp-muted { font-size: 1rem; }
    (Rendiciones de Móvil Express) y por debajo del título de la pestaña. */
 .courier-container .lp { margin-top: 28px; padding-top: 24px; }
 .courier-container .lp h3 { font-size: 1.125rem; font-weight: 650; }
+
+/* Datos de cobro de la tienda */
+.lp-cobro { display: grid; gap: .75rem; padding: 1rem 1.125rem; border: 1px solid var(--vit-border, var(--color-border, #e5e7eb)); border-radius: 12px; background: var(--vit-surface, var(--color-surface-2)); }
+.lp-cobro h4, .lp-cobro p { margin: 0; }
+.lp-cobro .lp-form { padding: 0; border: 0; background: none; }
+.lp-cobro-cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.lp-cobro-cabecera > div { min-width: 0; flex: 1 1 18rem; }
+.lp-cobro-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.lp-cobro-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; margin: 0; }
+.lp-cobro-lista dt { color: var(--vit-muted, var(--color-fg-muted)); font-size: var(--ui-text-help, .875rem); }
+.lp-cobro-lista dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.lp-aviso { display: flex; gap: .5rem; align-items: flex-start; }
+.lp-aviso svg { flex: none; margin-top: .15rem; color: #b45309; }
+@media (max-width: 640px) { .lp-cobro-grid { grid-template-columns: 1fr; } }
