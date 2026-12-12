@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="es-PY">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tu IA en Gesicom | Gesicom</title>
+    <link rel="icon" href="/brand/sitio/favicon.c9c1ec813559.png">
+    <meta name="description" content="Conectá tu asistente de IA una sola vez y que trabaje sobre tus tiendas, páginas, productos y videos. Agentes que no inventan y nada sale sin tu ok.">
+
+    
+    <script>
+        document.documentElement.classList.add('js');
+        window.CONFIG_PAGINA = {
+            demonstracao: 'https://gesicomm.com/solicitar-prueba', // campo link_demonstracao: registro de la prueba de 3 días
+        };
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   DESIGN SYSTEM · Site SaaS 01 (escuro grafite com laranja, painéis animados)
+   Site de uma página para SaaS ou app: cabeçalho flutuante em pílula, hero com dashboard animado deitado em perspectiva e tela de cartões levantada por cima,
+   apresentação da plataforma com print, faixa de integrações rolando, alertas da IA empilhando na rolagem,
+   dois cards de prova (tela de conferência e gráfico de dias para fechar o mês), quatro vantagens alternadas com imagem em moldura laranja,
+   carrossel de casos de uso num bloco claro, chamada final e rodapé.
+
+   Animações:   entrada desfocada ao rolar ([data-entrada], [data-entrada-grupo]), imagens das vantagens
+                ligadas à rolagem ([data-rolagem]), texto embaralhado ([data-embaralhar]), números que contam
+                ([data-contador]), listas que se preenchem em etapas ([data-sequencia]), alertas que empilham na rolagem (sticky + GSAP), telas das vantagens em etapas ([data-cena]),
+                barras do gráfico subindo, bolhas de degradê no fundo do hero (seguem o mouse), faixa de integrações em loop e anel pulsando nos
+                botões principais (.botao--pulso). Tudo parado com movimento reduzido; sem JS, tudo aparece.
+   Tokens:      cores (--cor-principal = cor_principal, --cor-destaque = cor_destaque, --cor-fundo = cor_fundo),
+                fontes, escala de texto (--fs-*), espaçamento (--esp-*, --secao-y, --gutter), larguras,
+                raios (--raio-*), sombras e brilhos, movimento (--dur-*, --ease, --deslocamento, --desfoque)
+   Componentes: .padrao-pontos (fundo de pontos fixo), .botao (--claro, --principal, --pulso, --pequeno), .rotulo (tag em fonte mono com cursor), .marca,
+                .titulo-secao, .destaque-gradiente, .card-vidro, .moldura (imagem com fundo laranja deslocado),
+                .chip (integração), .dash (dashboard do hero), .tela (tela de cartões sobreposta), .mock e .grafico (telas das provas),
+                .card-caso, .seta (botão redondo do carrossel)
+   Seções:      .cabecalho, .hero, .apresentacao, .integracoes, .alerta, .provas, .vantagens, .casos,                 .chamada, .rodape
+   ========================================================================== */
+
+/* ==================== 1. TOKENS ==================== */
+:root {
+    /* Cores (paleta laranja sobre grafite: #080436 #05022a #0b3d66 #76E4FF #A9EEFF #F3F2FF) */
+    --cor-principal: #76E4FF;        /* data-campo="cor_principal": laranja dos botões, brilhos, barras e destaques */
+    --cor-destaque: #A9EEFF;         /* data-campo="cor_destaque": laranja claro das molduras, bordas de destaque e degradês */
+    --cor-fundo: #05022a;            /* data-campo="cor_fundo": fundo geral da página */
+    --cor-principal-clara: color-mix(in srgb, var(--cor-principal) 75%, #fff);
+    --cor-principal-escura: #0b3d66; /* marrom queimado dos brilhos e fundos tingidos */
+    --cor-destaque-clara: color-mix(in srgb, var(--cor-destaque) 55%, #fff);     /* laranja pálido dos textos em degradê */
+    --cor-fundo-hero: #080436;       /* grafite do hero */
+    --cor-fundo-secao: #080436;      /* fundo da apresentação */
+    --cor-card: #120e52;             /* cards e painéis */
+    --cor-card-vidro: color-mix(in srgb, #120e52 60%, transparent);
+    --cor-borda: rgb(255 255 255 / .1);
+    --cor-borda-forte: rgb(255 255 255 / .18);
+    --cor-texto: #FFFFFF;
+    --cor-texto-suave: #c9c6e2;      /* parágrafos sobre fundo escuro */
+    --cor-texto-apagado: #8e8ab0;    /* legendas, textos dos casos no bloco claro */
+    --cor-claro: #F3F2FF;            /* bloco claro dos casos */
+    --cor-claro-2: #E4E2F7;
+    --cor-texto-escuro: #080436;     /* títulos no bloco claro */
+    --cor-sobre-principal: #080436;  /* texto em cima da cor principal */
+    --cor-botao-claro: #FEB95F;
+    --cor-sobre-botao-claro: #080436;
+    --cor-positivo: #25D366;         /* "conciliado" */
+    --cor-alerta: #FF6B5B;           /* pontos e ícones de alerta */
+    --cor-pontos: rgb(169 166 210 / 0.16); /* fundo de pontos (.padrao-pontos) */
+
+    /* Fontes */
+    --fonte-titulo: "Instrument Sans", system-ui, sans-serif;
+    --fonte-texto: "Inter", system-ui, sans-serif;
+    --fonte-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+    /* Tamanhos de texto */
+    --fs-h1: clamp(2rem, 1.4rem + 2vw, 3rem);                 /* 32 → 48   headline do hero */
+    --fs-h2: clamp(1.625rem, 1.25rem + 1.2vw, 2.25rem);      /* 26 → 36   títulos de seção */
+    --fs-h3: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);      /* 22 → 30   títulos das vantagens e dos casos */
+    --fs-lead: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);        /* 18 → 24   subtítulos */
+    --fs-corpo: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);      /* 16 → 18   texto corrido */
+    --fs-pequeno: 0.875rem;                                  /* 14        legendas, menu, itens */
+    --fs-mini: 0.75rem;                                      /* 12        rótulos mono, dados dos painéis */
+    --fs-botao: 0.875rem;                                    /* 14        botões (caixa alta) */
+    --fs-numero: clamp(3.5rem, 2.6rem + 3.6vw, 5.5rem);      /* 56 → 88   número do resultado */
+
+    /* Entrelinha e largura de leitura */
+    --lh-titulo: 1.08;
+    --lh-lead: 1.35;
+    --lh-corpo: 1.6;
+    --ls-titulo: -0.03em;
+    --ls-mono: 0.04em;
+    --medida-titulo: 26ch;
+    --medida-texto: 60ch;
+
+    /* Espaçamento (base 4 px) */
+    --esp-1: 0.25rem;  --esp-2: 0.5rem;  --esp-3: 0.75rem;  --esp-4: 1rem;   --esp-5: 1.5rem;
+    --esp-6: 2rem;     --esp-7: 3rem;    --esp-8: 4rem;     --esp-9: 6rem;   --esp-10: 8rem;
+    --secao-y: clamp(4rem, 2.8rem + 3vw, 6rem);              /* 64 → 96 em cima e embaixo de cada seção */
+    --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);           /* 16 → 40 margem lateral */
+    --container: 75rem;                                      /* 1200 */
+    --container-estreito: 50rem;                             /* 800 */
+    --altura-cabecalho: 4.5rem;                              /* 72 */
+
+    /* Raios */
+    --raio-pequeno: 0.625rem;   /* 10 */
+    --raio: 0.9375rem;          /* 15 cards, molduras */
+    --raio-grande: 1.4375rem;   /* 23 blocos */
+    --raio-bloco: 2.5rem;       /* 40 hero e chamada final */
+    --raio-pilula: 999px;
+
+    /* Sombras e brilhos */
+    --sombra-card: 0 1.5rem 3rem rgb(0 0 0 / .35);
+    --brilho-botao: 0 0.75rem 2rem rgb(254 185 95 / .35);
+    --brilho-principal: radial-gradient(closest-side, color-mix(in srgb, var(--cor-principal) 70%, transparent), transparent);
+
+    /* Botões */
+    --botao-altura: 3.25rem;    /* 52 */
+
+    /* Movimento */
+    --dur-rapida: 150ms;
+    --dur: 250ms;
+    --dur-lenta: 450ms;
+    --dur-entrada: 800ms;
+    --dur-pulso: 2.2s;
+    --dur-faixa: 38s;           /* uma volta da faixa de integrações */
+    --dur-barra: 1.2s;          /* subida das barras do gráfico */
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --deslocamento: 2.5rem;
+    --desfoque: 10px;
+    --pulso-alcance: 0.75rem;
+}
+
+/* ==================== 2. BASE ==================== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--altura-cabecalho) + var(--esp-6)); }
+body {
+    margin: 0;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: var(--fonte-texto);
+    font-size: var(--fs-corpo);
+    line-height: var(--lh-corpo);
+    -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul { margin: 0; }
+h1, h2, h3 { font-family: var(--fonte-titulo); font-weight: 700; line-height: var(--lh-titulo); letter-spacing: var(--ls-titulo); text-wrap: balance; }
+p { max-width: var(--medida-texto); text-wrap: pretty; }
+strong { font-weight: 700; color: var(--cor-texto); }
+a { color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
+ul { padding: 0; list-style: none; }
+.container { width: 100%; max-width: calc(var(--container) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
+.container--estreito { max-width: calc(var(--container-estreito) + var(--gutter) * 2); }
+.secao { position: relative; padding-block: var(--secao-y); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ==================== 3. COMPONENTES ==================== */
+
+/* --- Botão (cabeçalho, hero, chamada final, rodapé) --- */
+.botao {
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-2);
+    min-height: var(--botao-altura);
+    padding: var(--esp-3) var(--esp-6);
+    border: 0; border-radius: var(--raio-pilula);
+    font: 700 var(--fs-botao) / 1.2 var(--fonte-texto);
+    letter-spacing: 0.02em; text-transform: uppercase; text-decoration: none; text-align: center;
+    cursor: pointer;
+    transition: transform var(--dur-rapida) var(--ease), filter var(--dur-rapida) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.botao:hover { filter: brightness(1.08); transform: translateY(-2px); }
+.botao:active { transform: scale(0.98); }
+.botao:focus-visible { outline: 2px solid var(--cor-destaque); outline-offset: 3px; }
+.botao--claro { background: var(--cor-botao-claro); color: var(--cor-sobre-botao-claro); box-shadow: var(--brilho-botao); }
+.botao--principal { background: linear-gradient(to bottom, var(--cor-principal-clara), var(--cor-principal)); color: var(--cor-sobre-principal); }
+.botao--pequeno { min-height: 2.5rem; padding: var(--esp-2) var(--esp-5); font-size: var(--fs-mini); text-transform: none; letter-spacing: 0; }
+.botao--pulso { animation: pulso var(--dur-pulso) var(--ease) infinite; }
+@keyframes pulso {
+    0%   { box-shadow: var(--brilho-botao), 0 0 0 0 color-mix(in srgb, var(--cor-destaque) 60%, transparent); }
+    100% { box-shadow: var(--brilho-botao), 0 0 0 var(--pulso-alcance) transparent; }
+}
+
+/* --- Rótulo: [ texto _ ] em fonte mono com cursor piscando (hero, vantagens) --- */
+.rotulo {
+    display: inline-flex; align-items: center; gap: 0.35em;
+    padding: var(--esp-1) var(--esp-3);
+    border: 1px solid var(--cor-borda-forte); border-radius: var(--raio-pilula);
+    background: rgb(255 255 255 / .06);
+    font: 500 var(--fs-mini) / 1.4 var(--fonte-mono); letter-spacing: var(--ls-mono);
+    color: var(--cor-texto);
+}
+.rotulo::before { content: "["; color: var(--cor-destaque-clara); }
+.rotulo::after { content: "_ ]"; color: var(--cor-destaque-clara); }
+
+/* --- Marca (logo genérica: ícone em degradê + nome) --- */
+.marca { display: inline-flex; align-items: center; gap: var(--esp-2); text-decoration: none; color: var(--cor-texto); }
+.marca__icone { width: 2rem; height: 2rem; flex-shrink: 0; }
+.marca__nome { font: 700 1.125rem / 1 var(--fonte-titulo); letter-spacing: -0.02em; }
+
+/* --- Título de seção e texto em degradê (apresentação, alerta, vantagens, chamada) --- */
+.titulo-secao { font-size: var(--fs-h2); max-width: var(--medida-titulo); }
+.titulo-secao--centro { margin-inline: auto; text-align: center; }
+.destaque-gradiente {
+    background: linear-gradient(to right, var(--cor-destaque-clara), color-mix(in srgb, var(--cor-principal) 40%, #fff), var(--cor-destaque-clara));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* --- Card de vidro (cards de prova, painel do alerta) --- */
+.card-vidro {
+    position: relative;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-grande);
+    background: linear-gradient(to bottom, var(--cor-card-vidro), color-mix(in srgb, var(--cor-principal) 18%, var(--cor-fundo)));
+    box-shadow: var(--sombra-card);
+    overflow: clip;
+}
+
+/* --- Moldura: imagem com fundo laranja deslocado (vantagens) --- */
+.moldura {
+    padding: var(--esp-5) 0 0 var(--esp-5);
+    border-radius: var(--raio);
+    background: linear-gradient(135deg, var(--cor-destaque), color-mix(in srgb, var(--cor-destaque) 60%, var(--cor-principal)));
+    overflow: clip;
+}
+.moldura--direita { padding: var(--esp-5) var(--esp-5) 0 0; }
+.moldura img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--raio-pequeno) 0 0 0; }
+.moldura--direita img { border-radius: 0 var(--raio-pequeno) 0 0; }
+
+/* --- Telas animadas das vantagens (.tv), no estilo do dashboard do hero ---
+   Cada tela é uma cena em etapas ([data-cena="ms,ms,..."], ver JS): a cena recebe as classes p1, p2...
+   uma a uma e recomeça em loop enquanto está na tela. Sem JS ou com movimento reduzido, o HTML já
+   nasce com todas as classes (etapa final). Tudo é medido em em, a partir da largura da tela (cqi). */
+.tv { container-type: inline-size; position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--raio-pequeno) 0 0 0; background: var(--cor-fundo); }
+.moldura--direita .tv { border-radius: 0 var(--raio-pequeno) 0 0; }
+.tv__in { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .9em; padding: 1.5em; font-size: calc(100cqi / 38); line-height: 1.3; color: var(--cor-texto); text-align: left; }
+.tv__topo { display: flex; align-items: center; gap: .6em; }
+.tv__topo > b { margin-right: auto; font-size: 1.25em; font-weight: 600; letter-spacing: -.01em; }
+.tv__pn { border: 1px solid rgb(255 255 255 / .07); border-radius: .9em; background: #0b0740; box-shadow: inset 0 1px 0 rgb(255 255 255 / .04); }
+.tv__pilula { display: inline-flex; align-items: center; gap: .45em; padding: .3em .8em; border-radius: 99em; font: 500 .78em var(--fonte-mono); color: var(--cor-destaque); background: color-mix(in srgb, var(--cor-principal) 14%, transparent); border: 1px solid color-mix(in srgb, var(--cor-destaque) 25%, transparent); white-space: nowrap; }
+.tv__mono { font-family: var(--fonte-mono); }
+.tv__apagado { color: #8e8ab0; }
+.tv__rotulo { font: 500 .72em var(--fonte-mono); letter-spacing: .1em; text-transform: uppercase; color: #7f7ba3; }
+.tv__status { display: inline-block; padding: .25em .7em; border-radius: 99em; font-size: .78em; font-weight: 600; white-space: nowrap; }
+.tv__status--ok { color: #4ade80; background: rgb(74 222 128 / .12); }
+.tv__status--alerta { color: var(--cor-destaque); background: color-mix(in srgb, var(--cor-principal) 16%, transparent); }
+.tv__bt { display: inline-flex; align-items: center; justify-content: center; gap: .5em; height: 2.4em; padding: 0 1.1em; border-radius: 99em; font-weight: 600; white-space: nowrap; }
+.tv__bt--laranja { background: var(--cor-principal); color: #fff; box-shadow: 0 .5em 1.5em color-mix(in srgb, var(--cor-principal) 35%, transparent); }
+.tv__bt--ok { background: rgb(74 222 128 / .12); color: #4ade80; }
+.tv__bt svg { width: 1.1em; height: 1.1em; }
+/* Troca: filhos .so0, .so1... ocupam o mesmo lugar; aparece só o da etapa atual */
+.tv__troca { display: inline-grid; }
+.tv__troca > * { grid-area: 1 / 1; transition: opacity .35s var(--ease), transform .35s var(--ease); }
+/* Utilitários de etapa: .deN aparece a partir da etapa N; .ateN some na etapa N */
+.cena .de1, .cena .de2, .cena .de3, .cena .de4, .cena .de5, .cena .de6,
+.cena .ate1, .cena .ate2, .cena .ate3, .cena .ate4, .cena .ate5, .cena .ate6 { transition: opacity .4s var(--ease), transform .4s var(--ease); }
+.cena:not(.p1) .de1, .cena:not(.p2) .de2, .cena:not(.p3) .de3, .cena:not(.p4) .de4, .cena:not(.p5) .de5, .cena:not(.p6) .de6 { opacity: 0; transform: translateY(.5em); }
+.cena.p1 .ate1, .cena.p2 .ate2, .cena.p3 .ate3, .cena.p4 .ate4, .cena.p5 .ate5, .cena.p6 .ate6 { opacity: 0; transform: translateY(-.5em); }
+.cena:not(.p1) .so:not(.so0), .cena.p1:not(.p2) .so:not(.so1), .cena.p2:not(.p3) .so:not(.so2), .cena.p3:not(.p4) .so:not(.so3),
+.cena.p4:not(.p5) .so:not(.so4), .cena.p5:not(.p6) .so:not(.so5), .cena.p6 .so:not(.so6) { opacity: 0; transform: translateY(.4em); }
+
+/* 1 · Conciliação: a IA varre o extrato e liga cada linha ao lançamento; a última vira dúvida */
+.cc__cab, .cc__linha { display: grid; grid-template-columns: 1fr 3em 1fr; align-items: center; }
+.cc__linhas { position: relative; display: grid; gap: .55em; }
+.cc__cel { display: flex; justify-content: space-between; align-items: center; gap: .5em; min-width: 0; padding: .7em .8em; }
+.cc__cel small { display: block; font: 500 .72em var(--fonte-mono); color: #7f7ba3; }
+.cc__cel b { font: 500 .92em var(--fonte-mono); white-space: nowrap; }
+.cc__cel div { min-width: 0; }
+.cc__cel span:not(.tv__status) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc__fio { position: relative; height: 2px; margin: 0 .35em; border-radius: 2px; background: rgb(255 255 255 / .08); }
+.cc__fio i { position: absolute; inset: 0; border-radius: inherit; background: var(--cor-principal); transform-origin: left; transition: transform .5s var(--ease); box-shadow: 0 0 .6em var(--cor-principal); }
+.cc__l3 .cc__fio i { background: repeating-linear-gradient(90deg, var(--cor-destaque) 0 .35em, transparent .35em .6em); box-shadow: none; }
+.cc__cel--b { transition: opacity .4s var(--ease), transform .4s var(--ease); }
+.cc:not(.p2) .cc__l1 .cc__fio i, .cc:not(.p3) .cc__l2 .cc__fio i, .cc:not(.p4) .cc__l3 .cc__fio i { transform: scaleX(0); }
+.cc:not(.p2) .cc__l1 .cc__cel--b, .cc:not(.p3) .cc__l2 .cc__cel--b, .cc:not(.p4) .cc__l3 .cc__cel--b { opacity: 0; transform: translateX(.6em); }
+.cc__varredura { position: absolute; left: 0; top: 0; width: calc((100% - 3em) / 2); height: 3em; border-radius: .9em; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--cor-principal) 30%, transparent), transparent); opacity: 0; pointer-events: none; }
+.cc.p1:not(.p4) .cc__varredura { opacity: 1; animation: varrer 1.1s ease-in-out infinite alternate; }
+@keyframes varrer { to { transform: translateY(calc(var(--altura, 9em) - 3em)); } }
+.cc__rodape { margin-top: auto; display: flex; align-items: center; gap: .8em; padding: .8em 1em; }
+.cc__rodape > div { flex: 1; }
+.cc__barra { height: .45em; margin-top: .55em; border-radius: 99em; background: #1c1866; overflow: hidden; }
+.cc__barra i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cor-principal), var(--cor-destaque)); transition: width .6s var(--ease); }
+.cc:not(.p2) .cc__barra i { width: 12%; }
+.cc.p2:not(.p3) .cc__barra i { width: 48%; }
+.cc.p3:not(.p4) .cc__barra i { width: 82%; }
+.cc.p4:not(.p5) .cc__barra i { width: 96%; }
+
+/* 2 · Caixa 24 horas: movimentos chegam no topo do feed, o saldo e o gráfico se atualizam */
+.cx__vivo i { width: .55em; height: .55em; border-radius: 50%; background: #4ade80; }
+.cx__vivo { color: #4ade80; background: rgb(74 222 128 / .1); border-color: rgb(74 222 128 / .25); }
+.cx__resumo { display: grid; grid-template-columns: 1fr 1.1fr; align-items: end; gap: 1em; padding: 1em; }
+.cx__saldo { display: grid; justify-items: start; margin-top: .35em; white-space: nowrap; font-size: 1.7em; font-weight: 600; letter-spacing: -.02em; }
+.cx__barras { display: flex; align-items: flex-end; gap: .3em; height: 4.2em; }
+.cx__barras i { flex: 1; height: var(--h); border-radius: .3em .3em .1em .1em; background: linear-gradient(to bottom, #201c6c, #120e50); transform-origin: bottom; transition: transform .5s var(--ease); }
+.cx__barras i:last-child { background: linear-gradient(to bottom, var(--cor-destaque), var(--cor-principal)); box-shadow: 0 -.3em 1.2em color-mix(in srgb, var(--cor-principal) 45%, transparent); }
+.cx:not(.p1) .cx__barras .b1, .cx:not(.p2) .cx__barras .b2, .cx:not(.p3) .cx__barras .b3 { transform: scaleY(0); }
+.cx__feed { flex: 1; min-height: 0; overflow: hidden; padding: .3em .9em; }
+.cx__mov { display: flex; align-items: center; gap: .75em; max-height: 3.6em; padding: .65em 0; border-top: 1px solid rgb(255 255 255 / .06); overflow: hidden; transition: max-height .45s var(--ease), padding .45s var(--ease), opacity .45s var(--ease); }
+.cx__mov:first-child { border-top: 0; }
+.cx:not(.p1) .cx__mov.n1, .cx:not(.p2) .cx__mov.n2, .cx:not(.p3) .cx__mov.n3 { max-height: 0; padding-block: 0; opacity: 0; border-top-color: transparent; }
+.cx__sinal { flex: none; display: grid; place-items: center; width: 2em; height: 2em; border-radius: .6em; font-weight: 700; }
+.cx__sinal--mais { color: #4ade80; background: rgb(74 222 128 / .12); }
+.cx__sinal--menos { color: #ff8a7a; background: rgb(255 107 91 / .12); }
+.cx__mov div { flex: 1; min-width: 0; }
+.cx__mov div span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cx__mov small { display: block; color: #8e8ab0; font-size: .8em; }
+.cx__mov > b { font: 500 .92em var(--fonte-mono); white-space: nowrap; }
+
+/* 3 · Integrações: cada sistema se liga ao centro por uma linha que acende e passa a pulsar */
+.ig__palco { position: relative; flex: 1; }
+.ig__fios { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ig__fios path { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.ig__fio { stroke: rgb(255 255 255 / .1); stroke-dasharray: 3 4; }
+.ig__luz { stroke: var(--cor-principal); stroke-dasharray: 100; stroke-dashoffset: 0; transition: stroke-dashoffset .7s var(--ease); }
+.ig__pulso { stroke: var(--cor-claro); stroke-dasharray: 7 93; animation: pulso-fio 1.8s linear infinite; transition: opacity .4s; }
+@keyframes pulso-fio { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.ig:not(.p1) .ig__luz.n1, .ig:not(.p2) .ig__luz.n2, .ig:not(.p3) .ig__luz.n3, .ig:not(.p4) .ig__luz.n4 { stroke-dashoffset: 100; }
+.ig:not(.p1) .ig__pulso.n1, .ig:not(.p2) .ig__pulso.n2, .ig:not(.p3) .ig__pulso.n3, .ig:not(.p4) .ig__pulso.n4 { opacity: 0; }
+.ig__no { position: absolute; width: 33%; display: flex; align-items: center; gap: .65em; padding: .75em .8em; transition: border-color .4s var(--ease); }
+.ig__no:nth-of-type(1) { left: 0; top: 4%; } .ig__no:nth-of-type(2) { right: 0; top: 4%; }
+.ig__no:nth-of-type(3) { left: 0; bottom: 4%; } .ig__no:nth-of-type(4) { right: 0; bottom: 4%; }
+.ig.p1 .ig__no.n1, .ig.p2 .ig__no.n2, .ig.p3 .ig__no.n3, .ig.p4 .ig__no.n4 { border-color: color-mix(in srgb, var(--cor-principal) 55%, transparent); }
+.ig__icone { flex: none; display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: .6em; background: color-mix(in srgb, var(--cor-principal) 16%, transparent); color: var(--cor-destaque); }
+.ig__icone svg { width: 1.1em; height: 1.1em; }
+.ig__no div { min-width: 0; }
+.ig__no b { display: block; font-size: .95em; }
+.ig__no small { font-size: .78em; }
+.ig__no small .tv__apagado, .ig__no small .ig__ok { grid-area: 1 / 1; }
+.ig__ok { color: #4ade80; }
+.ig__centro { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; justify-items: center; gap: .4em; text-align: center; }
+.ig__logo { display: grid; place-items: center; width: 4.2em; height: 4.2em; border-radius: 1.2em; background: #0b0740; border: 1px solid color-mix(in srgb, var(--cor-destaque) 35%, transparent); box-shadow: 0 0 2.5em color-mix(in srgb, var(--cor-principal) 40%, transparent); }
+.ig__logo svg { width: 2.4em; height: 2.4em; }
+.ig__centro small { font: 500 .72em var(--fonte-mono); color: #8e8ab0; white-space: nowrap; }
+
+/* 4 · Contador: o relatório se preenche, os arquivos são gerados e seguem para a contabilidade */
+.ct__abas { display: inline-flex; gap: .25em; padding: .25em; border-radius: 99em; background: #0b0740; border: 1px solid rgb(255 255 255 / .07); font-size: .82em; }
+.ct__abas span { padding: .3em .85em; border-radius: 99em; color: #8e8ab0; }
+.ct__abas span:first-child { background: #1c1866; color: #fff; }
+.ct__dre { padding: .3em 1em; }
+.ct__linha { display: flex; justify-content: space-between; align-items: center; gap: 1em; padding: .7em 0; border-top: 1px solid rgb(255 255 255 / .06); }
+.ct__linha:first-child { border-top: 0; }
+.ct__linha > span:first-child { color: #a6a2c6; }
+.ct__linha b { font: 500 .95em var(--fonte-mono); text-align: right; }
+.ct__linha .tv__troca { justify-items: end; }
+.ct__esq { display: block; width: 6.5em; height: .8em; border-radius: 99em; background: linear-gradient(90deg, #16125a, #201c6c, #16125a); }
+.ct__linha--lucro { border-top-color: rgb(255 255 255 / .12); }
+.ct__linha--lucro > span:first-child { color: var(--cor-texto); font-weight: 600; }
+.ct__linha--lucro b { color: var(--cor-destaque); font-size: 1.1em; }
+.ct__arquivos { display: flex; flex-wrap: wrap; gap: .5em; }
+.ct__arquivo { display: inline-flex; align-items: center; gap: .45em; padding: .45em .75em; border-radius: .6em; background: #0b0740; border: 1px solid rgb(255 255 255 / .08); font: 500 .8em var(--fonte-mono); }
+.ct__arquivo svg { width: 1.1em; height: 1.1em; color: var(--cor-destaque); }
+.ct__arquivos .de5:nth-child(2) { transition-delay: .12s; }
+.ct__arquivos .de5:nth-child(3) { transition-delay: .24s; }
+.ct__envio { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: .75em .75em .75em 1em; }
+.ct__envio .tv__troca { justify-items: end; }
+
+/* --- Fundo de pontos (fixo sobre a página toda, decorativo; mesmo padrão da página de captura 1) --- */
+.padrao-pontos {
+    position: fixed; inset: 0; z-index: 60; pointer-events: none;
+    background-image: radial-gradient(circle at 1px 1px, var(--cor-pontos) 0.5px, transparent 0.9px);
+    background-size: 3px 3px;
+}
+
+/* --- Chip de integração (faixa de integrações) --- */
+.chip {
+    display: inline-flex; align-items: center; gap: var(--esp-2); flex-shrink: 0;
+    padding: var(--esp-2) var(--esp-4) var(--esp-2) var(--esp-2);
+    border: 1px solid var(--cor-borda); border-radius: var(--raio-pilula);
+    background: var(--cor-card-vidro);
+    font-size: var(--fs-pequeno); font-weight: 600; white-space: nowrap;
+}
+.chip__icone {
+    display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+    background: color-mix(in srgb, var(--cor-principal) 35%, transparent); color: var(--cor-destaque-clara);
+}
+.chip__icone svg { width: 1rem; height: 1rem; }
+
+
+/* --- Card de caso (carrossel de casos) --- */
+.card-caso { display: grid; gap: var(--esp-5); align-items: center; }
+.card-caso img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--raio); }
+.card-caso__codigo { font: 500 var(--fs-mini) / 1 var(--fonte-mono); letter-spacing: 0.25em; text-transform: uppercase; color: var(--cor-texto-apagado); }
+.card-caso__titulo { margin-block: var(--esp-3) var(--esp-4); font-size: var(--fs-h3); color: var(--cor-texto-escuro); }
+.card-caso__item { padding-block: var(--esp-3); border-top: 1px solid rgb(8 4 54 / .12); font-size: var(--fs-pequeno); color: var(--cor-texto-apagado); }
+.card-caso__item:first-of-type { border-top: 0; padding-top: 0; }
+.card-caso__item strong { color: var(--cor-texto-escuro); }
+.card-caso__botao {
+    display: inline-flex; align-items: center; min-height: 2.25rem; margin-top: var(--esp-3); padding: 0 var(--esp-4);
+    border-radius: var(--raio-pilula); background: var(--cor-fundo); color: #fff;
+    font-size: var(--fs-mini); font-weight: 700; text-decoration: none;
+    transition: filter var(--dur-rapida) var(--ease);
+}
+.card-caso__botao:hover { filter: brightness(1.6); }
+.card-caso__botao:focus-visible { outline: 2px solid var(--cor-texto-escuro); outline-offset: 3px; }
+
+/* --- Seta redonda (carrossel de casos) --- */
+.seta {
+    display: grid; place-items: center; width: 3rem; height: 3rem;
+    border: 1px solid rgb(8 4 54 / .12); border-radius: 50%;
+    background: #fff; color: var(--cor-texto-escuro); cursor: pointer;
+    transition: transform var(--dur-rapida) var(--ease), background var(--dur) var(--ease);
+}
+.seta:hover { background: var(--cor-texto-escuro); color: #fff; }
+.seta:active { transform: scale(0.94); }
+.seta:focus-visible { outline: 2px solid var(--cor-principal); outline-offset: 3px; }
+.seta svg { width: 1.125rem; height: 1.125rem; }
+
+/* ==================== 4. SEÇÕES ==================== */
+
+/* --- Cabeçalho: de ponta a ponta no topo; vira pílula flutuante ao rolar (.cabecalho--rolado, via JS) --- */
+.cabecalho { position: fixed; inset: 0 0 auto; z-index: 50; transition: top var(--dur-lenta, .5s) var(--ease); }
+.cabecalho > .container { max-width: 100%; transition: max-width var(--dur-lenta, .5s) var(--ease); }
+.cabecalho__barra {
+    display: flex; align-items: center; gap: var(--esp-4);
+    min-height: var(--altura-cabecalho);
+    padding: var(--esp-3) 0;
+    border: 1px solid transparent; border-radius: var(--raio-pilula);
+    background: transparent;
+    transition: padding var(--dur-lenta, .5s) var(--ease), background var(--dur-lenta, .5s) var(--ease),
+                border-color var(--dur-lenta, .5s) var(--ease), box-shadow var(--dur-lenta, .5s) var(--ease);
+}
+.cabecalho--rolado, .cabecalho--aberto { top: var(--esp-3); }
+.cabecalho--rolado > .container, .cabecalho--aberto > .container { max-width: calc(var(--container) + var(--gutter) * 2); }
+.cabecalho--rolado .cabecalho__barra, .cabecalho--aberto .cabecalho__barra {
+    padding: var(--esp-2) var(--esp-2) var(--esp-2) var(--esp-5);
+    border-color: var(--cor-borda);
+    background: color-mix(in srgb, var(--cor-card) 60%, transparent);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    box-shadow: 0 0.75rem 2rem rgb(0 0 0 / .25);
+}
+.cabecalho__menu { display: none; }
+.cabecalho__menu a { padding: var(--esp-2) var(--esp-3); border-radius: var(--raio-pilula); font-size: var(--fs-pequeno); text-decoration: none; color: var(--cor-texto-suave); transition: color var(--dur) var(--ease), background var(--dur) var(--ease); }
+.cabecalho__menu a:hover { color: var(--cor-texto); background: rgb(255 255 255 / .06); }
+.cabecalho__acoes { margin-left: auto; display: flex; align-items: center; gap: var(--esp-2); }
+.cabecalho__acoes .botao { text-transform: none; letter-spacing: 0; }
+.cabecalho__abrir {
+    display: inline-flex; align-items: center; gap: var(--esp-2); min-height: 3rem; padding: 0 var(--esp-4);
+    border: 1px solid var(--cor-borda-forte); border-radius: var(--raio-pilula); background: transparent; color: var(--cor-texto);
+    font: 600 var(--fs-pequeno) / 1 var(--fonte-texto); cursor: pointer;
+}
+.cabecalho__abrir:focus-visible { outline: 2px solid var(--cor-destaque); outline-offset: 3px; }
+.cabecalho__abrir span { display: grid; gap: 4px; }
+.cabecalho__abrir span i { width: 16px; height: 2px; border-radius: 2px; background: currentColor; transition: transform var(--dur) var(--ease); }
+.cabecalho--aberto .cabecalho__abrir span i:first-child { transform: translateY(3px) rotate(45deg); }
+.cabecalho--aberto .cabecalho__abrir span i:last-child { transform: translateY(-3px) rotate(-45deg); }
+.cabecalho__gaveta {
+    display: none; margin-top: var(--esp-2); padding: var(--esp-3);
+    border: 1px solid var(--cor-borda); border-radius: var(--raio-grande);
+    background: color-mix(in srgb, var(--cor-card) 92%, transparent);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.cabecalho--aberto .cabecalho__gaveta { display: grid; }
+.cabecalho__gaveta a { display: flex; align-items: center; min-height: 3rem; padding: 0 var(--esp-4); border-radius: var(--raio-pequeno); text-decoration: none; font-weight: 600; }
+.cabecalho__gaveta a:hover { background: rgb(255 255 255 / .06); }
+.cabecalho__acoes .botao--claro { display: none; }
+
+/* --- Hero --- */
+.hero {
+    position: relative; overflow: clip;
+    padding-top: calc(var(--altura-cabecalho) + var(--esp-4));
+    padding-bottom: var(--secao-y);
+    border-radius: 0 0 var(--raio-bloco) var(--raio-bloco);
+    background:
+        radial-gradient(60% 50% at 85% 30%, color-mix(in srgb, var(--cor-principal) 32%, transparent), transparent),
+        radial-gradient(40% 40% at 0% 100%, color-mix(in srgb, var(--cor-destaque) 18%, transparent), transparent),
+        var(--cor-fundo-hero);
+}
+/* Bolhas de degradê ao fundo do hero: cinco círculos nas cores da página girando devagar, fundidos por um
+   filtro SVG (#hero-goo) e desfoque, e um sexto que segue o mouse (.hero__bolha--mouse, via JS). Opacidade baixa. */
+.hero { isolation: isolate; }
+.hero__ondas {
+    position: absolute;
+    inset: 25% 0 0;
+    z-index: -1;
+    opacity: .24;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, transparent, #000 45%);
+}
+.hero__ondas img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+@media (max-width: 767px) {
+    .hero__ondas { inset-block-start: 20%; opacity: .20; }
+}
+.hero__bolhas { position: absolute; inset: 0; z-index: -1; overflow: hidden; opacity: .12; pointer-events: none; }
+.hero__bolhas svg { position: absolute; width: 0; height: 0; }
+.hero__bolhas-grupo { width: 100%; height: 100%; filter: url(#hero-goo) blur(40px); }
+.hero__bolha {
+    --tam: 80%; position: absolute; width: var(--tam); height: var(--tam);
+    top: calc(50% - var(--tam) / 2); left: calc(50% - var(--tam) / 2);
+    background: radial-gradient(circle at center, rgb(var(--c) / .8) 0, rgb(var(--c) / 0) 50%) no-repeat;
+    mix-blend-mode: hard-light;
+}
+.hero__bolha:nth-child(1) { --c: 231 90 3;    animation: bolha-vertical 30s ease infinite; }
+.hero__bolha:nth-child(2) { --c: 250 156 93;  transform-origin: calc(50% - 400px); animation: bolha-giro 20s reverse infinite; }
+.hero__bolha:nth-child(3) { --c: 236 220 203; top: calc(50% - var(--tam) / 2 + 200px); left: calc(50% - var(--tam) / 2 - 500px); transform-origin: calc(50% + 400px); animation: bolha-giro 40s linear infinite; }
+.hero__bolha:nth-child(4) { --c: 93 45 15;    transform-origin: calc(50% - 200px); animation: bolha-horizontal 40s ease infinite; opacity: .7; }
+.hero__bolha:nth-child(5) { --c: 231 90 3;    --tam: 160%; transform-origin: calc(50% - 800px) calc(50% + 200px); animation: bolha-giro 20s ease infinite; }
+.hero__bolha--mouse { --c: 250 156 93; width: 100%; height: 100%; top: -50%; left: -50%; opacity: .7; }
+@keyframes bolha-giro { to { transform: rotate(360deg); } }
+@keyframes bolha-vertical { 0%, 100% { transform: translateY(-50%); } 50% { transform: translateY(50%); } }
+@keyframes bolha-horizontal { 0%, 100% { transform: translateX(-50%) translateY(-10%); } 50% { transform: translateX(50%) translateY(10%); } }
+.hero::after { /* linha de luz na base */
+    content: ""; position: absolute; left: 10%; right: 10%; bottom: 0; height: 1px;
+    background: linear-gradient(to right, transparent, var(--cor-destaque), transparent);
+}
+.hero__grade { position: relative; display: grid; gap: var(--esp-8); align-items: center; }
+.hero__titulo { margin-top: var(--esp-5); font-size: var(--fs-h1); max-width: 22ch; }
+.hero__subtitulo { margin-top: var(--esp-5); font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1875rem); line-height: 1.5; color: var(--cor-texto-suave); max-width: 44ch; } /* 16 → 19 */
+.hero__acao { margin-top: var(--esp-6); }
+.hero__prova { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-4); margin-top: var(--esp-5); }
+.hero__item { display: flex; align-items: center; gap: var(--esp-3); }
+.hero__rostos { display: flex; }
+.hero__rostos i {
+    display: grid; place-items: center; width: 2.125rem; height: 2.125rem; margin-left: -.625rem; border-radius: 50%;
+    border: 2px solid var(--cor-fundo); font: normal 700 .6875rem/1 var(--fonte-texto); color: var(--cor-fundo);
+}
+.hero__rostos i:first-child { margin-left: 0; }
+.hero__numero { display: flex; align-items: center; gap: .375rem; font-size: 1.25rem; font-weight: 600; line-height: 1.1; }
+.hero__numero svg { width: 1.25rem; height: 1.25rem; }
+.hero__numero b { font-weight: 600; }
+.hero__legenda { margin-top: 2px; font-size: var(--fs-mini); color: var(--cor-texto-suave); }
+.hero__visual { position: relative; --escala: .52; --cena-x: 380px; --cena-y: -40px; --palco-h: 330px; }
+.hero__visual::before { content: ""; position: absolute; inset: -15% -10%; background: var(--brilho-principal); opacity: .45; filter: blur(40px); pointer-events: none; }
+
+/* Dashboard do hero: cena de 1180 × 720 reduzida por --escala e deitada em perspectiva (plano que desce
+   para a esquerda). A tela de cartões fica levantada à frente (translateZ). A cena passa da borda direita
+   e da base do hero, que corta o excesso. */
+.dash-palco { position: relative; height: var(--palco-h); }
+.dash-cena { position: absolute; left: 0; top: 0; width: 1180px; height: 720px; transform: scale(var(--escala)); transform-origin: 0 0; }
+.dash-3d {
+    position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 0 0;
+    transform: translate(var(--cena-x), var(--cena-y)) perspective(5000px) rotateX(50deg) rotateZ(30deg);
+}
+.dash {
+    position: absolute; left: 0; top: 0; width: 1180px; height: 720px;
+    display: grid; grid-template-columns: 210px 1fr 300px; gap: 16px; padding: 16px; box-sizing: border-box;
+    border-radius: 28px; background: var(--cor-fundo);
+    box-shadow: 0 40px 90px rgb(0 0 0 / .55);
+    font-size: 12px; color: var(--cor-texto); text-align: left;
+}
+.dash__pn { border: 1px solid rgb(255 255 255 / .07); border-radius: 16px; background: #0b0740; box-shadow: inset 0 1px 0 rgb(255 255 255 / .04); }
+.dash__bt {
+    display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / .1); background: #120e50; color: #e8e6f5; font-weight: 500; white-space: nowrap;
+}
+.dash__bt svg { width: 13px; height: 13px; }
+.dash__bt--laranja { border-color: var(--cor-principal); background: var(--cor-principal); color: #fff; box-shadow: 0 8px 24px color-mix(in srgb, var(--cor-principal) 35%, transparent); }
+.dash__apagado { color: #a6a2c6; }
+.dash__mono { font-family: var(--fonte-mono); }
+
+.dash__lado { display: flex; flex-direction: column; padding: 10px 6px; }
+.dash__marca { display: flex; align-items: center; gap: 10px; padding: 0 8px; font-size: 14px; font-weight: 700; }
+.dash__marca svg { width: 26px; height: 26px; }
+.dash__secao { margin: 22px 8px 6px; font: 500 9px var(--fonte-mono); letter-spacing: .12em; text-transform: uppercase; color: #7f7ba3; }
+.dash__nav { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 10px; color: #a6a2c6; }
+.dash__nav svg { width: 15px; height: 15px; flex: none; }
+.dash__nav--ativo { color: #fff; background: linear-gradient(90deg, color-mix(in srgb, var(--cor-principal) 24%, transparent), transparent); box-shadow: inset 2px 0 0 var(--cor-principal); }
+.dash__plano {
+    margin-top: auto; padding: 14px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--cor-destaque) 25%, transparent);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--cor-principal) 35%, transparent), color-mix(in srgb, var(--cor-principal-escura) 40%, transparent) 55%, #0f0b4a);
+}
+.dash__plano b { font-size: 13px; }
+.dash__plano p { margin: 6px 0 12px; line-height: 1.45; color: #d6d3ec; font-size: 11px; }
+
+.dash__meio { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.dash__topo { display: flex; align-items: center; gap: 8px; padding-top: 4px; }
+.dash__topo strong { margin-right: auto; font-size: 18px; font-weight: 600; }
+.dash__kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.dash__kpi { padding: 14px; }
+.dash__kpi div { display: flex; justify-content: space-between; align-items: center; }
+.dash__kpi b { display: block; margin-top: 12px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+.dash__selo { padding: 2px 8px; border-radius: 999px; font-size: 10px; color: var(--cor-destaque); background: color-mix(in srgb, var(--cor-principal) 14%, transparent); border: 1px solid color-mix(in srgb, var(--cor-destaque) 25%, transparent); }
+.dash__fluxo { padding: 16px; }
+.dash__fluxo-topo { display: flex; justify-content: space-between; align-items: flex-start; }
+.dash__fluxo-topo b { display: block; margin: 4px 0 10px; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.dash__abas { display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--cor-fundo); border: 1px solid rgb(255 255 255 / .07); }
+.dash__abas span { padding: 4px 12px; border-radius: 999px; color: #a6a2c6; }
+.dash__abas span:first-child { background: #1c1866; color: #fff; }
+.dash__barras {
+    position: relative; display: flex; align-items: flex-end; gap: 10px; height: 150px; margin-top: 16px; padding: 0 4px;
+    border-bottom: 1px solid rgb(255 255 255 / .08);
+    background: repeating-linear-gradient(to top, rgb(255 255 255 / .05) 0 1px, transparent 1px 37px);
+}
+.dash__barras i { flex: 1; height: var(--h); border-radius: 8px 8px 3px 3px; transform-origin: bottom; background: linear-gradient(to bottom, #1e1a69, #110d4d); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08); }
+.dash__barras i.dash__pico { position: relative; background: linear-gradient(to bottom, var(--cor-destaque), var(--cor-principal) 45%, transparent); box-shadow: 0 -6px 30px color-mix(in srgb, var(--cor-principal) 45%, transparent); }
+.dash__pico::before { content: ""; position: absolute; left: 50%; top: -4px; width: 8px; height: 8px; translate: -50% 0; border-radius: 50%; background: #fff; box-shadow: 0 0 12px var(--cor-destaque); }
+.dash__pico span { position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50% 0; padding: 3px 8px; border-radius: 999px; background: var(--cor-claro); color: var(--cor-fundo); font: 500 10px var(--fonte-mono); white-space: nowrap; }
+.js .dash__barras i { transform: scaleY(0); transition: transform var(--dur-barra) var(--ease); transition-delay: calc(var(--i, 0) * 60ms + 300ms); }
+.js .dash__barras.entrou i { transform: scaleY(1); }
+.dash__dias { display: flex; justify-content: space-between; margin-top: 8px; padding: 0 4px; font: 500 10px var(--fonte-mono); color: #7f7ba3; }
+.dash__tabela { padding: 6px 8px; }
+.dash__tabela table { width: 100%; border-collapse: collapse; }
+.dash__tabela th { padding: 8px 10px; font-weight: 500; text-align: left; color: #7f7ba3; }
+.dash__tabela td { padding: 10px; border-top: 1px solid rgb(255 255 255 / .06); white-space: nowrap; }
+.dash__cliente { display: inline-flex; align-items: center; gap: 8px; }
+.dash__av { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 9px; font-weight: 700; color: var(--cor-fundo); }
+.dash__status { padding: 3px 10px; border-radius: 999px; font-size: 10px; font-weight: 600; }
+.dash__status--ok { color: #4ade80; background: rgb(74 222 128 / .12); }
+.dash__status--erro { color: #ff8a7a; background: rgb(255 107 91 / .12); }
+.dash__status--proc { color: var(--cor-destaque); background: color-mix(in srgb, var(--cor-principal) 14%, transparent); }
+
+.dash__dir { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.dash__busca { display: flex; align-items: center; gap: 8px; padding-top: 4px; }
+.dash__busca span:first-child { flex: 1; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 999px; background: #0b0740; border: 1px solid rgb(255 255 255 / .07); color: #7f7ba3; }
+.dash__busca svg { width: 13px; height: 13px; }
+.dash__eu { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 10px; font-weight: 700; background: linear-gradient(135deg, var(--cor-destaque), var(--cor-principal)); }
+.dash__bloco { padding: 14px; }
+.dash__bloco > p { color: #a6a2c6; }
+.dash__acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.dash__limite b { display: block; margin-top: 6px; font-size: 18px; font-weight: 600; }
+.dash__limite b small { font-size: 11px; font-weight: 400; color: #9c98bc; }
+.dash__faixa { display: flex; gap: 4px; height: 8px; margin-top: 14px; }
+.dash__faixa i { border-radius: 4px; }
+.dash__faixa i:nth-child(1) { flex: 27; background: var(--cor-principal); }
+.dash__faixa i:nth-child(2) { flex: 18; background: var(--cor-destaque); }
+.dash__faixa i:nth-child(3) { flex: 35; background: var(--cor-claro); }
+.dash__faixa i:nth-child(4) { flex: 20; background: #3a3688; }
+.dash__conta { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--cor-fundo); border: 1px solid rgb(255 255 255 / .07); }
+.dash__conta-icone { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: color-mix(in srgb, var(--cor-principal) 16%, transparent); color: var(--cor-destaque); }
+.dash__conta-icone svg { width: 15px; height: 15px; }
+.dash__conta div { flex: 1; }
+.dash__conta small { display: block; color: #9c98bc; font-size: 10px; }
+
+/* Tela de cartões, à frente do dashboard na mesma perspectiva */
+.tela {
+    position: absolute; left: -30px; top: 250px; width: 400px; transform-origin: 0 0; box-sizing: border-box; padding: 16px;
+    border-radius: 24px; background: #0c0844;
+    box-shadow: -30px 50px 90px rgb(0 0 0 / .7);
+    font-size: 12px; color: var(--cor-texto); text-align: left;
+    transform: translateZ(100px) scale(.8);
+}
+.tela__topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.tela__topo strong { font-size: 16px; font-weight: 600; }
+.tela__cartao {
+    position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+    height: 200px; padding: 20px; box-sizing: border-box; border-radius: 16px;
+    background: radial-gradient(120% 90% at 85% 0%, #2a2678, #100c4b 55%, #04021f);
+    border: 1px solid rgb(255 255 255 / .14); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14);
+    font-size: 13px;
+}
+.tela__cartao::before { content: ""; position: absolute; right: -25%; top: -45%; width: 75%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--cor-principal) 45%, transparent), transparent); }
+.tela__cartao > * { position: relative; }
+.tela__cartao-topo { display: flex; justify-content: space-between; align-items: flex-start; font-family: var(--fonte-mono); color: #d6d3ec; }
+.tela__cartao-topo svg { width: 22px; height: 22px; }
+.tela__chip { width: 36px; height: 28px; border-radius: 6px; background: linear-gradient(135deg, var(--cor-claro), #9a96c0); }
+.tela__cartao-base { display: flex; justify-content: space-between; align-items: flex-end; }
+.tela__cartao-base small { display: block; font-size: 10px; color: #9c98bc; }
+.tela__cartao-base strong { font-style: italic; font-size: 15px; color: var(--cor-claro); }
+.tela__limite { margin-top: 14px; padding: 14px; }
+.tela__limite b { display: block; margin-top: 6px; font-size: 17px; font-weight: 600; }
+.tela__limite b small { font-size: 11px; font-weight: 400; color: #9c98bc; }
+.tela__barra { height: 8px; margin-top: 12px; border-radius: 4px; background: #1c1866; overflow: hidden; }
+.tela__barra i { display: block; width: 70%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cor-principal), var(--cor-destaque)); }
+.tela__lista { margin-top: 10px; }
+.tela__item { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-top: 1px solid rgb(255 255 255 / .06); }
+.tela__item:first-child { border-top: 0; }
+.tela__item div { flex: 1; }
+.tela__item small { display: block; color: #9c98bc; font-size: 10px; }
+
+
+/* --- Apresentação da plataforma --- */
+.apresentacao { position: relative; z-index: 1; background: var(--cor-fundo-secao); text-align: center; overflow-x: clip; overflow-y: visible; margin-top: calc(var(--raio-bloco) * -1); padding-top: calc(var(--secao-y) + var(--raio-bloco)); padding-bottom: var(--esp-4); }
+.apresentacao__texto { margin: var(--esp-5) auto 0; color: var(--cor-texto-suave); }
+.apresentacao__imagem { position: relative; margin-top: var(--esp-7); margin-bottom: -6%; } /* a base da imagem já some no degradê: a faixa de integrações sobe para perto das mãos */
+.apresentacao__imagem::before {
+    content: "";
+    position: absolute;
+    inset: 10% 0 -5%;
+    background: radial-gradient(ellipse at 52% 55%, color-mix(in srgb, var(--cor-principal) 24%, transparent), transparent 62%);
+    filter: blur(clamp(24px, 4vw, 64px));
+    pointer-events: none;
+    /* some antes do fim da seção, para o brilho não terminar numa linha reta */
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 72%);
+    mask-image: linear-gradient(to bottom, #000 45%, transparent 72%);
+}
+.apresentacao__imagem img {
+    position: relative;
+    pointer-events: none; /* a base transparente passa por cima do título das integrações */
+    display: block;
+    width: 100%;
+    height: auto;
+    mask-image: linear-gradient(to top, transparent 0%, #0001 12%, #0005 24%, #000a 36%, #000e 49%, #000 62%);
+}
+
+/* --- Integrações (faixa em loop) --- */
+.integracoes { background: linear-gradient(to bottom, var(--cor-fundo-secao), var(--cor-fundo)); padding-top: 0; text-align: center; overflow: clip; }
+.integracoes__titulo { margin-inline: auto; font-size: var(--fs-lead); line-height: var(--lh-lead); max-width: 34ch; }
+.integracoes__faixa {
+    margin-top: var(--esp-6); overflow: clip;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+.integracoes__trilho { display: flex; gap: var(--esp-3); width: max-content; animation: faixa var(--dur-faixa) linear infinite; }
+.integracoes__trilho > ul { display: flex; gap: var(--esp-3); }
+.integracoes__faixa:hover .integracoes__trilho, .integracoes__faixa.parada .integracoes__trilho { animation-play-state: paused; }
+@keyframes faixa { to { transform: translateX(calc(-50% - var(--esp-3) / 2)); } }
+.integracoes__mais { margin: var(--esp-5) auto 0; font-size: var(--fs-pequeno); color: var(--cor-texto-apagado); }
+
+/* --- Alerta da IA (quem enxerga primeiro) --- */
+.alerta { overflow: clip; }
+/* Com o JS da pilha ativo (.alerta--viva) a seção fica alta (uma tela por alerta) e o conteúdo gruda no
+   topo com position: sticky enquanto se rola por ela. Sem JS ou com movimento reduzido, seção normal. */
+.alerta--viva { height: calc(var(--etapas, 3) * 100svh); padding-block: 0; overflow: visible; }
+.alerta--viva .alerta__fixo { position: sticky; top: 0; display: flex; align-items: center; min-height: 100svh; padding-block: calc(var(--altura-cabecalho) + var(--esp-4)) var(--esp-6); overflow: clip; }
+.alerta--viva .alerta__fixo > .container { width: 100%; }
+.alerta__grade { position: relative; display: grid; gap: var(--esp-8); align-items: center; }
+.alerta__visual { position: relative; display: grid; place-items: center; min-height: 22rem; }
+.alerta__visual::before { content: ""; position: absolute; width: min(36rem, 120%); aspect-ratio: 1; background: var(--brilho-principal); filter: blur(40px); opacity: .9; }
+/* Pilha de alertas no estilo do dashboard do hero. Sem JS os três aparecem empilhados;
+   com JS o GSAP trava a seção na rolagem e traz um alerta por vez para a frente da pilha. */
+.alerta__pilha { position: relative; width: min(100%, 27rem); height: 13.25rem; margin-top: 2.5rem; }
+.alerta__card {
+    position: absolute; inset: 0; box-sizing: border-box; padding: 18px;
+    border-radius: 20px; background: #0b0740; color: var(--cor-texto); font-size: 13px; text-align: left;
+    box-shadow: 0 30px 70px rgb(0 0 0 / .55);
+    transform-origin: 50% 0;
+    transform: translate(var(--x, 0px), calc(var(--atras, 0) * -16px)) rotate(var(--giro, 0deg)) scale(calc(1 - var(--atras, 0) * .05));
+    filter: brightness(calc(1 - var(--atras, 0) * .15));
+}
+/* Atrás da frente: um recua inclinado para a esquerda, o outro inclinado para a direita */
+.alerta__card:nth-child(1) { --atras: 2; --x: 34px; --giro: 6deg; }
+.alerta__card:nth-child(2) { --atras: 1; --x: -34px; --giro: -6deg; }
+.alerta__card-topo { display: flex; align-items: center; gap: 12px; }
+.alerta__card-topo div { flex: 1; min-width: 0; }
+.alerta__card-topo small { display: block; font: 500 10px var(--fonte-mono); letter-spacing: .08em; text-transform: uppercase; color: #7f7ba3; }
+.alerta__card-topo b { display: block; margin-top: 3px; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alerta__sino { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(to bottom, #ff7a5c, #f0432f); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .25); }
+.alerta__sino svg { width: 19px; height: 19px; }
+.alerta__card > p { margin-top: 14px; line-height: 1.5; color: #a6a2c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alerta__valor { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding: 12px; border-radius: 12px; background: var(--cor-fundo); }
+.alerta__valor b { font: 500 15px var(--fonte-mono); }
+.alerta__acoes { display: flex; gap: 8px; margin-top: 14px; }
+.alerta__acoes .dash__bt { flex: 1; justify-content: center; }
+.alerta__titulo { font-size: var(--fs-h2); max-width: 20ch; }
+.alerta__texto { margin-top: var(--esp-5); color: var(--cor-texto-suave); max-width: 40ch; }
+
+/* --- Provas: dois cards com telas do produto em HTML (conferência e fechamento) --- */
+.provas__grade { display: grid; gap: var(--esp-5); }
+.provas__grade > * { min-width: 0; }
+.provas .card-vidro { display: flex; flex-direction: column; text-align: left; --card-x: var(--esp-5); }
+.provas__visual { position: relative; padding: var(--esp-7) var(--card-x) 0; }
+.provas__conteudo { padding: var(--esp-6) var(--card-x) var(--esp-7); }
+.provas__titulo { font-size: var(--fs-h3); }
+.provas__texto { max-width: 34rem; margin: var(--esp-4) 0 0; color: var(--cor-texto-suave); font-size: var(--fs-pequeno); }
+.provas__texto + .provas__texto { margin-top: var(--esp-3); }
+.provas__numero { display: block; margin-top: var(--esp-3); font: 700 var(--fs-numero) / 1 var(--fonte-titulo); letter-spacing: -0.04em; }
+.provas__legenda { font: 500 var(--fs-mini) / 1.4 var(--fonte-mono); letter-spacing: var(--ls-mono); text-transform: uppercase; color: var(--cor-texto-apagado); }
+
+/* Tela de produto: vidro fosco, texto miúdo, corte suave nas bordas (a tela "continua" fora do card) */
+.mock { text-align: left; font-size: 0.6875rem; line-height: 1.35; color: var(--cor-texto-suave); }
+.mock b { color: var(--cor-texto); font-weight: 600; }
+
+/* Conferência: sai pela direita e some embaixo */
+.provas__visual--conferencia { padding-right: 0; }
+.mock--conferencia {
+    width: 108%; padding: var(--esp-5); border: 1px solid var(--cor-borda); border-right: 0;
+    border-radius: var(--raio) 0 0 0; background: rgb(255 255 255 / .035);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 1.5rem 3rem rgb(0 0 0 / .25);
+    -webkit-mask-image: linear-gradient(to right, #000 84%, transparent), linear-gradient(to bottom, #000 62%, transparent);
+    mask-image: linear-gradient(to right, #000 84%, transparent), linear-gradient(to bottom, #000 62%, transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.mock__blocos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--esp-2); }
+.mock__bloco { display: grid; gap: var(--esp-3); padding: var(--esp-3); border-radius: var(--raio-pequeno); background: rgb(255 255 255 / .06); }
+.mock__bloco small { font: 500 0.5625rem / 1 var(--fonte-mono); letter-spacing: var(--ls-mono); text-transform: uppercase; color: var(--cor-texto-apagado); }
+.mock__bloco b { font-size: 0.875rem; }
+.mock__bloco--ativo { background: var(--cor-destaque-clara); }
+.mock__bloco--ativo small { color: color-mix(in srgb, var(--cor-fundo) 70%, transparent); }
+.mock__bloco--ativo b { color: var(--cor-fundo); }
+.mock__divisor { height: 2px; margin: var(--esp-5) 0 var(--esp-4); border: 0; background: rgb(255 255 255 / .12); }
+.mock__nota { color: var(--cor-texto-apagado); white-space: nowrap; }
+.mock__aviso {
+    display: flex; align-items: center; gap: var(--esp-2); margin-top: var(--esp-4); padding: var(--esp-3);
+    border-radius: var(--raio-pequeno); background: rgb(255 255 255 / .05); white-space: nowrap;
+}
+.mock__aviso u { color: var(--cor-texto); text-underline-offset: 2px; }
+.mock__brilho {
+    flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%;
+    background: color-mix(in srgb, var(--cor-destaque) 25%, transparent); color: var(--cor-destaque-clara);
+}
+.mock__brilho svg { width: 0.75rem; height: 0.75rem; }
+.mock__rotulo { margin-top: var(--esp-5); color: var(--cor-texto-apagado); }
+.mock__tabela { margin-top: var(--esp-2); }
+.mock__tabela li {
+    display: grid; grid-template-columns: 1.5fr 0.8fr 1fr; gap: var(--esp-3); align-items: center;
+    padding: var(--esp-2) 0; border-top: 1px solid var(--cor-borda); white-space: nowrap;
+}
+.mock__tabela li span:nth-child(2) { font-size: 0.5625rem; color: var(--cor-texto-apagado); }
+.mock__tabela li span:last-child { text-align: right; font-family: var(--fonte-mono); color: var(--cor-texto); }
+.mock__tabela li span:last-child em { font-style: normal; color: var(--cor-alerta); }
+
+/* Fechamento: gráfico de linhas (antes x depois), desenhado ao entrar na tela */
+.provas__visual--grafico { margin-top: auto; padding-top: 0; padding-bottom: var(--card-x); }
+.grafico {
+    padding: var(--esp-4); border: 1px solid var(--cor-borda); border-radius: var(--raio);
+    background: rgb(255 255 255 / .025); box-shadow: inset 0 1px 0 rgb(255 255 255 / .05);
+}
+.grafico__legenda { display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.grafico__legenda span {
+    display: inline-flex; align-items: center; gap: var(--esp-2); padding: var(--esp-1) var(--esp-3);
+    border: 1px solid var(--cor-borda); border-radius: var(--raio-pilula); font-size: 0.6875rem; color: var(--cor-texto-suave);
+}
+.grafico__legenda span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--cor-texto-apagado); }
+.grafico__legenda span + span::before { background: var(--cor-principal); }
+.grafico svg { display: block; width: 100%; height: auto; margin-top: var(--esp-3); overflow: visible; }
+.grafico__grade line { stroke: rgb(255 255 255 / .07); }
+.grafico__eixo { fill: var(--cor-texto-apagado); font: 500 10px var(--fonte-mono); }
+.grafico__antes { fill: none; stroke: var(--cor-texto-apagado); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.grafico__depois { fill: none; stroke: var(--cor-principal); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.grafico__area { fill: url(#grafico-area); }
+.grafico__ponto { fill: var(--cor-fundo); stroke-width: 2; }
+.grafico__ponto--antes { stroke: var(--cor-texto-apagado); }
+.grafico__ponto--depois { stroke: var(--cor-principal); }
+.grafico__marca { stroke: var(--cor-destaque); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.grafico__nota { fill: var(--cor-destaque); font: 700 20px var(--fonte-titulo); letter-spacing: -0.02em; }
+.grafico__nota-sub { fill: var(--cor-texto-suave); font: 500 9px var(--fonte-texto); }
+/* Animação: linhas se desenham, área e pontos aparecem, depois a marca do ganho */
+.js .grafico__antes, .js .grafico__depois { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s var(--ease); }
+.js .grafico__depois { transition-delay: 300ms; }
+.js .grafico__area, .js .grafico__ponto, .js .grafico__anotacao { opacity: 0; transition: opacity var(--dur-lenta) var(--ease); }
+.js .grafico__area { transition-delay: 1.2s; }
+.js .grafico__ponto { transition-delay: calc(300ms + var(--i, 0) * 220ms); }
+.js .grafico__anotacao { transition-delay: 1.8s; }
+.js .grafico.desenhado .grafico__antes, .js .grafico.desenhado .grafico__depois { stroke-dashoffset: 0; }
+.js .grafico.desenhado :is(.grafico__area, .grafico__ponto, .grafico__anotacao) { opacity: 1; }
+
+/* Entradas em etapas ([data-sequencia]) nos painéis e telas */
+.js [data-sequencia] [data-etapa] { opacity: 0; transform: translateY(var(--esp-2)); transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.js [data-sequencia] [data-etapa].visivel { opacity: 1; transform: none; }
+
+/* --- Vantagens (quatro linhas alternadas) --- */
+.vantagens { overflow: clip; }
+.vantagens__topo { position: relative; display: grid; justify-items: center; gap: var(--esp-5); text-align: center; }
+.vantagens__topo .titulo-secao { max-width: 28ch; }
+.vantagens__lista { display: grid; gap: var(--esp-9); margin-top: var(--esp-8); }
+.vantagem { display: grid; gap: var(--esp-6); align-items: center; }
+.vantagem__titulo { margin-top: var(--esp-4); font-size: var(--fs-h3); }
+.vantagem__texto { margin-top: var(--esp-4); color: var(--cor-texto-suave); max-width: 44ch; }
+.vantagem__link { display: inline-flex; align-items: center; gap: var(--esp-2); min-height: 3rem; margin-top: var(--esp-3); font-weight: 700; font-size: var(--fs-pequeno); color: var(--cor-destaque-clara); text-decoration: none; }
+.vantagem__link svg { width: 1rem; height: 1rem; transition: transform var(--dur) var(--ease); }
+.vantagem__link:hover svg { transform: translateX(4px); }
+.vantagem__link:focus-visible { outline: 2px solid var(--cor-destaque); outline-offset: 3px; border-radius: 4px; }
+
+/* --- Casos de uso (carrossel num bloco claro) --- */
+.casos__bloco {
+    padding: var(--esp-6) var(--esp-5);
+    border-radius: var(--raio-grande);
+    background: linear-gradient(180deg, var(--cor-claro-2), var(--cor-claro));
+    color: var(--cor-texto-escuro);
+}
+.casos__topo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--esp-4); }
+.casos__titulo { font-size: var(--fs-h2); color: var(--cor-texto-escuro); }
+.casos__setas { display: flex; gap: var(--esp-2); }
+.casos__trilho {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: var(--esp-5);
+    margin-top: var(--esp-6); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    overscroll-behavior-x: contain;
+}
+.casos__trilho::-webkit-scrollbar { display: none; }
+.casos__trilho > * { scroll-snap-align: start; }
+.casos__pontos { display: flex; justify-content: center; gap: var(--esp-2); margin-top: var(--esp-5); }
+.casos__pontos button { width: 2rem; height: 2rem; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.casos__pontos button::before { content: ""; width: 8px; height: 8px; border-radius: var(--raio-pilula); background: rgb(8 4 54 / .25); transition: width var(--dur) var(--ease), background var(--dur) var(--ease); }
+.casos__pontos button[aria-current="true"]::before { width: 24px; background: var(--cor-principal); }
+.casos__pontos button:focus-visible { outline: 2px solid var(--cor-principal); border-radius: 50%; }
+
+/* --- Chamada final: imagem e degradê de ponta a ponta da tela; texto centralizado no container --- */
+.chamada { position: relative; isolation: isolate; overflow: clip; }
+.chamada__fundo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.chamada::after {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background:
+        linear-gradient(to bottom, color-mix(in srgb, var(--cor-fundo-hero) 88%, transparent) 35%, color-mix(in srgb, var(--cor-principal) 45%, transparent) 85%, color-mix(in srgb, var(--cor-destaque) 75%, transparent)),
+        radial-gradient(at top right, color-mix(in srgb, var(--cor-destaque) 50%, transparent), transparent 50%);
+}
+.chamada__bloco { display: grid; place-items: center; min-height: 22rem; padding-block: var(--esp-6); text-align: center; }
+.chamada__titulo { margin-inline: auto; font-size: var(--fs-h2); max-width: 24ch; }
+.chamada__texto { margin: var(--esp-5) auto 0; color: var(--cor-texto-suave); max-width: 46ch; }
+.chamada .botao { margin-top: var(--esp-6); }
+
+/* --- Rodapé --- */
+.rodape { padding-block: var(--esp-8) var(--esp-6); background: radial-gradient(at 50% 100%, color-mix(in srgb, var(--cor-principal) 22%, transparent), transparent 55%); }
+.rodape__grade { display: grid; gap: var(--esp-7); }
+.rodape__redes { display: flex; gap: var(--esp-2); margin-top: var(--esp-5); }
+.rodape__redes a { display: grid; place-items: center; width: 3rem; height: 3rem; border: 1px solid var(--cor-borda-forte); border-radius: 50%; color: var(--cor-texto-suave); transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.rodape__redes a:hover { color: var(--cor-texto); border-color: var(--cor-destaque); }
+.rodape__redes a:focus-visible { outline: 2px solid var(--cor-destaque); outline-offset: 3px; }
+.rodape__redes svg { width: 1.125rem; height: 1.125rem; }
+.rodape__titulo { font-size: var(--fs-corpo); font-weight: 700; letter-spacing: 0; }
+.rodape__contato .botao { margin-top: var(--esp-4); text-transform: none; letter-spacing: 0; }
+.rodape__mapa ul { display: grid; gap: var(--esp-1); margin-top: var(--esp-3); }
+.rodape__mapa a { display: inline-flex; align-items: center; min-height: 2.5rem; font-size: var(--fs-pequeno); color: var(--cor-texto-suave); text-decoration: none; }
+.rodape__mapa a:hover { color: var(--cor-texto); }
+.rodape__base { max-width: none; margin-top: var(--esp-7); padding-top: var(--esp-5); border-top: 1px solid var(--cor-borda); font-size: var(--fs-mini); color: var(--cor-texto-apagado); }
+
+/* --- Pontos de quebra --- */
+@media (min-width: 768px) {
+    .apresentacao__imagem { margin-bottom: -14%; }
+    .hero__prova { column-gap: var(--esp-6); }
+    .hero__item + .hero__item { padding-left: var(--esp-6); border-left: 1px solid var(--cor-borda); }
+    .hero__rostos i { width: 2.5rem; height: 2.5rem; margin-left: -.75rem; }
+    .hero__rostos i:first-child { margin-left: 0; }
+        .hero__visual { --escala: .75; --cena-x: 420px; --palco-h: 470px; }
+    .provas__grade { grid-template-columns: 1fr 1fr; }
+    .provas .card-vidro { --card-x: var(--esp-7); }
+    .card-caso { grid-template-columns: 0.9fr 1.1fr; gap: var(--esp-7); }
+    .card-caso img { aspect-ratio: 1; }
+    .casos__bloco { padding: var(--esp-7); }
+        .rodape__grade { grid-template-columns: 1.4fr 1fr 1fr; }
+}
+@media (min-width: 1024px) {
+    .vantagens__topo .titulo-secao { font-size: 3.25rem; } /* 52: título das vantagens maior no desktop */
+    .cabecalho__menu { display: flex; gap: var(--esp-1); margin-left: var(--esp-6); }
+    .cabecalho__abrir, .cabecalho__gaveta, .cabecalho--aberto .cabecalho__gaveta { display: none; }
+    .cabecalho__acoes .botao--claro { display: inline-flex; }
+    .hero { --container: 96.875rem; padding-top: calc(var(--altura-cabecalho) + var(--esp-9)); min-height: min(100svh, 56rem); display: grid; align-items: center; } /* 1550 */
+    .hero__grade { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--esp-8); }
+    .hero__visual { --escala: 1.1; --cena-x: 390px; --palco-h: 560px; margin-right: calc((min(100vw, var(--container) + var(--gutter) * 2) - 100vw) / 2 - var(--gutter)); }
+    .alerta__grade { grid-template-columns: 1fr 1fr; }
+    .alerta__visual { min-height: 30rem; }
+    .vantagem { grid-template-columns: 1fr 1fr; gap: var(--esp-9); }
+    .vantagem--invertida .vantagem__visual { order: -1; }
+    }
+
+/* ==================== 5. ANIMAÇÕES (entrada, rolagem) ==================== */
+[data-entrada], [data-entrada-grupo] > *, [data-rolagem] { --dx: 0px; --dy: var(--deslocamento); }
+:is([data-entrada="esquerda"], [data-entrada-grupo="esquerda"] > *, [data-rolagem="esquerda"]) { --dx: calc(var(--deslocamento) * -1); --dy: 0px; }
+:is([data-entrada="direita"],  [data-entrada-grupo="direita"] > *,  [data-rolagem="direita"])  { --dx: var(--deslocamento); --dy: 0px; }
+:is([data-entrada="nenhuma"],  [data-entrada-grupo="nenhuma"] > *,  [data-rolagem="nenhuma"])  { --dx: 0px; --dy: 0px; }
+.js :is([data-entrada], [data-entrada-grupo] > *) {
+    opacity: 0; filter: blur(var(--desfoque));
+    transform: translate(var(--dx), var(--dy));
+    transition: opacity var(--dur-entrada) var(--ease), transform var(--dur-entrada) var(--ease), filter var(--dur-entrada) var(--ease);
+    transition-delay: var(--atraso, 0ms);
+}
+.js :is([data-entrada], [data-entrada-grupo] > *).entrou { opacity: 1; filter: none; transform: none; }
+.js [data-rolagem] {
+    opacity: var(--p, 1);
+    filter: blur(calc((1 - var(--p, 1)) * var(--desfoque)));
+    transform: translate(calc((1 - var(--p, 1)) * var(--dx)), calc((1 - var(--p, 1)) * var(--dy)));
+    will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
+    .js [data-rolagem] { opacity: 1; filter: none; transform: none; }
+}
+
+/* ==================== AJUSTES GESICOM ==================== */
+.apresentacao__imagem--captura { margin-bottom: var(--esp-6); perspective: 1600px; }
+.apresentacao__imagem--captura img { mask-image: none; pointer-events: auto; }
+.ventana { position: relative; border-radius: var(--raio-grande); overflow: hidden; border: 1px solid color-mix(in srgb, var(--cor-principal) 35%, transparent); background: #fff; box-shadow: 0 2rem 5rem rgb(0 0 0 / .55), 0 0 4rem color-mix(in srgb, var(--cor-principal) 22%, transparent); transform: rotateX(8deg); transform-origin: center top; transition: transform 1.2s var(--ease); }
+.entrou .ventana, .apresentacao__imagem--captura:hover .ventana { transform: rotateX(0); }
+.ventana__barra { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #0e0a47; }
+.ventana__barra i { width: 10px; height: 10px; border-radius: 50%; background: #2a2678; }
+.ventana__barra i:first-child { background: #F71735; }
+.ventana__barra span { margin-left: 10px; font-family: var(--fonte-mono); font-size: var(--fs-mini); color: var(--cor-texto-apagado); }
+.captura__nota { margin-top: var(--esp-4); font-size: var(--fs-pequeno); color: var(--cor-texto-apagado); font-style: italic; }
+@media (prefers-reduced-motion: reduce) { .ventana { transform: none; transition: none; } }
+
+.marca__logo { height: 2rem; width: auto; display: block; }
+.hero__rostos i svg { width: 55%; height: 55%; color: var(--cor-fundo); }
+.hero__rostos i { display: grid; place-items: center; }
+.dash__marca img { width: 26px; height: 26px; border-radius: 7px; }
+.ig__logo img { width: 2.6em; height: 2.6em; border-radius: .6em; }
+.hero__ondas img, .chamada__fundo { filter: hue-rotate(170deg) saturate(.9); }
+.grafico__aviso { margin-top: .5rem; font-size: var(--fs-mini); color: var(--cor-texto-apagado); font-family: var(--fonte-mono); }
+.rodape__firma { margin-top: var(--esp-4); font-family: var(--fonte-titulo); font-weight: 600; font-size: var(--fs-lead); }
+</style>
+<style id="css-gesicom-comun">
+/* ==================== GESICOM · PIEZAS COMUNES ==================== */
+.hero--interna .hero__grade { align-items: center; }
+.hero__visual--captura { margin-right: 0 !important; }
+.hero__visual--captura::before { opacity: .3; }
+.hero__visual--captura .ventana { transform: perspective(1400px) rotateY(-8deg) rotateX(4deg); }
+.hero__visual--captura .entrou .ventana, .hero__visual--captura:hover .ventana { transform: none; }
+.hero__visual--simple { display: grid; place-items: center; }
+.miga { display: inline-flex; gap: .5rem; font-family: var(--fonte-mono); font-size: var(--fs-mini); color: var(--cor-texto-apagado); margin-bottom: var(--esp-4); }
+.miga a { color: var(--cor-destaque); text-decoration: none; }
+.etiqueta-ejemplo { display: inline-block; font-family: var(--fonte-mono); font-size: 11px; letter-spacing: .04em; padding: .2em .7em; border-radius: 999px; background: #F3F2FF; color: #080436; font-weight: 600; white-space: nowrap; }
+.hero__visual { position: relative; }
+.hero__visual > .etiqueta-ejemplo, .alerta__visual > .etiqueta-ejemplo, .provas__visual > .etiqueta-ejemplo { position: absolute; z-index: 5; top: .6rem; left: .6rem; }
+.hero__ticket { list-style: none; margin: var(--esp-5) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: var(--fs-mini); color: var(--cor-texto-suave); }
+.hero__ticket li { display: inline-flex; align-items: center; gap: .35rem; }
+.hero__ticket svg { width: 14px; height: 14px; color: var(--cor-principal); flex-shrink: 0; }
+.hero__ticket b { color: #fff; font-weight: 600; }
+.panel-lista { width: 100%; height: 100%; padding: 1.4em; display: flex; flex-direction: column; gap: .7em; background: #0b0740; border-radius: var(--raio); border: 1px solid var(--cor-borda); font-size: clamp(.75rem, .6rem + .5vw, 1rem); }
+.panel-lista__topo { display: flex; justify-content: space-between; align-items: center; color: #fff; font-weight: 600; }
+.panel-lista__topo span { font-family: var(--fonte-mono); font-size: .75em; color: var(--cor-principal); border: 1px solid color-mix(in srgb, var(--cor-principal) 40%, transparent); padding: .2em .7em; border-radius: 999px; }
+.panel-lista__item { display: flex; align-items: center; gap: .8em; padding: .7em .9em; border-radius: var(--raio-pequeno); background: #120e52; border: 1px solid var(--cor-borda); color: var(--cor-texto-suave); opacity: 0; transform: translateY(8px); transition: opacity .4s var(--ease), transform .4s var(--ease); transition-delay: calc(var(--i) * 120ms); }
+.entrou .panel-lista__item, .entrou.panel-lista .panel-lista__item, .moldura .panel-lista__item { opacity: 1; transform: none; }
+.panel-lista__item b { color: #fff; font-weight: 600; }
+.panel-lista__item small { margin-left: auto; font-family: var(--fonte-mono); color: var(--cor-principal); font-size: .8em; white-space: nowrap; }
+.panel-lista__ico { display: grid; place-items: center; width: 2.2em; height: 2.2em; flex-shrink: 0; border-radius: .6em; background: color-mix(in srgb, var(--cor-principal) 16%, transparent); color: var(--cor-principal); }
+.panel-lista__ico svg { width: 1.2em; height: 1.2em; }
+.moldura .ventana { transform: none; }
+.moldura .mock { margin: 0; }
+.vantagem__visual.moldura > .mock { background: #0b0740; border-radius: var(--raio); padding: 1.2em; }
+/* cascada */
+.cascada { width: 100%; padding: 1.3em 1.4em; background: #0b0740; border-radius: var(--raio); border: 1px solid var(--cor-borda); font-size: clamp(.72rem, .6rem + .45vw, .95rem); display: grid; gap: .45em; }
+.cascada__topo { display: flex; justify-content: space-between; align-items: center; gap: .6em; color: #fff; font-weight: 600; margin-bottom: .4em; }
+.cascada__fila { display: grid; grid-template-columns: 9.5em 1fr 7.5em; align-items: center; gap: .7em; color: var(--cor-texto-suave); }
+.cascada__fila b { text-align: right; font-variant-numeric: tabular-nums; color: #fff; font-weight: 600; font-family: var(--fonte-mono); font-size: .9em; }
+.cascada__fila i { position: relative; height: 1.1em; }
+.cascada__fila i::before { content: ""; position: absolute; top: 0; bottom: 0; left: var(--a); width: var(--w); border-radius: 4px; background: #F71735; opacity: .85; transform-origin: left; transform: scaleX(0); transition: transform .4s var(--ease); transition-delay: calc(var(--i) * 90ms); }
+.cascada__fila--t i::before { background: #76E4FF; }
+.cascada__fila--f i::before { background: #FEB95F; }
+.cascada__fila--f span, .cascada__fila--t span { color: #fff; font-weight: 600; }
+.moldura .cascada__fila i::before, .entrou .cascada__fila i::before { transform: scaleX(1); }
+.cascada__nota { margin-top: .5em; padding: .7em .9em; border-radius: var(--raio-pequeno); background: color-mix(in srgb, #76E4FF 12%, transparent); color: #A9EEFF; }
+.cascada__fila b { white-space: nowrap; }
+@media (max-width: 520px) { .cascada { padding: 1em; } .cascada__fila { grid-template-columns: 7.2em 1fr auto; gap: .4em; } .cascada__fila b { font-size: .8em; } }
+/* juntar */
+.juntar { display: grid; justify-items: center; gap: .8rem; margin: var(--esp-6) auto 0; max-width: 46rem; }
+.juntar__piezas { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.juntar__pieza { padding: .45rem .9rem; border-radius: 999px; border: 1px dashed var(--cor-borda); color: var(--cor-texto-suave); font-size: var(--fs-pequeno); transform: translate(calc((var(--i) - 3) * 14px), -10px) rotate(calc((var(--i) - 3) * 4deg)); opacity: .6; transition: transform .4s var(--ease), opacity .4s, border-color .4s; transition-delay: calc(var(--i) * 50ms); }
+.juntar.entrou .juntar__pieza { transform: none; opacity: 1; border-style: solid; border-color: color-mix(in srgb, var(--cor-principal) 45%, transparent); }
+.juntar__flecha { color: var(--cor-principal); font-size: 1.4rem; }
+.juntar__gesicom { display: inline-flex; align-items: center; gap: .6rem; padding: .7rem 1.4rem; border-radius: 999px; background: #F9F6F3; color: #080436; font-family: var(--fonte-titulo); font-weight: 700; font-size: var(--fs-lead); box-shadow: 0 0 3rem rgb(118 228 255 / .35); }
+/* método */
+.metodo__bloco { background: #F3F2FF; color: #080436; border-radius: var(--raio-bloco); padding: clamp(2rem, 1rem + 4vw, 4.5rem); }
+.metodo__topo { max-width: 46rem; }
+.metodo__topo .rotulo { color: #0b6a86; }
+.metodo__topo p { color: #514C72; margin-top: var(--esp-4); font-size: var(--fs-lead); }
+.metodo__topo strong { color: #080436; }
+.metodo__grade { display: grid; gap: var(--esp-5); margin-top: var(--esp-7); grid-template-columns: 1fr; }
+@media (min-width: 860px) { .metodo__grade { grid-template-columns: repeat(3, 1fr); } }
+.metodo__col { position: relative; background: #fff; border: 1px solid #D9D5E7; border-radius: var(--raio-grande); padding: 1.6rem; }
+.metodo__col h3 { font-family: var(--fonte-titulo); font-size: var(--fs-h3); margin: 1rem 0 .5rem; }
+.metodo__col p { color: #514C72; }
+.metodo__num { position: absolute; top: 1.2rem; right: 1.4rem; font-family: var(--fonte-mono); color: #9b96bd; font-size: var(--fs-mini); }
+.metodo .modulos__ico { background: #080436; color: #76E4FF; }
+/* módulos */
+.modulos__texto { max-width: 44rem; margin: var(--esp-4) auto 0; text-align: center; color: var(--cor-texto-suave); font-size: var(--fs-lead); }
+.modulos__grade { display: grid; gap: var(--esp-5); margin-top: var(--esp-7); grid-template-columns: 1fr; }
+@media (min-width: 700px) { .modulos__grade { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1080px) { .modulos__grade { grid-template-columns: repeat(3, 1fr); } }
+.modulos__grupo { background: #0e0a47; border: 1px solid var(--cor-borda); border-radius: var(--raio-grande); padding: 1.5rem; transition: border-color var(--dur); }
+.modulos__grupo:hover { border-color: color-mix(in srgb, var(--cor-principal) 55%, transparent); }
+.modulos__grupo h3 { display: flex; align-items: center; gap: .7rem; font-family: var(--fonte-titulo); font-size: var(--fs-h3); color: #fff; margin-bottom: 1rem; }
+.modulos__grupo ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }
+.modulos__grupo li { display: grid; gap: .2rem; padding-top: .9rem; border-top: 1px solid var(--cor-borda); }
+.modulos__grupo li:first-child { border-top: 0; padding-top: 0; }
+.modulos__grupo li b { color: #fff; font-weight: 600; }
+.modulos__grupo li span { color: var(--cor-texto-suave); font-size: var(--fs-pequeno); line-height: 1.55; }
+.modulos__ico { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; flex-shrink: 0; border-radius: .75rem; background: color-mix(in srgb, var(--cor-principal) 16%, transparent); color: var(--cor-principal); }
+.modulos__ico svg { width: 1.3rem; height: 1.3rem; }
+.modulos__grupo--ancho { grid-column: 1 / -1; }
+.modulos__grupo--ancho ul { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem 1.5rem; }
+.modulos__grupo--ancho li { border-top: 0; padding-top: 0; }
+/* cifras */
+.cifras__grade { display: grid; gap: var(--esp-4); grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 900px) { .cifras__grade { grid-template-columns: repeat(6, 1fr); } }
+.cifras__item { background: #0e0a47; border: 1px solid var(--cor-borda); border-radius: var(--raio-grande); padding: 1.4rem 1.2rem; text-align: center; }
+.cifras__item b { display: block; font-family: var(--fonte-titulo); font-weight: 700; font-size: clamp(1.8rem, 1.2rem + 2vw, 2.8rem); line-height: 1; letter-spacing: -.03em; color: #76E4FF; }
+.cifras__item span { display: block; margin-top: .5rem; color: var(--cor-texto-suave); font-size: var(--fs-pequeno); }
+.seriedad { list-style: none; margin: var(--esp-6) 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 1.4rem; color: var(--cor-texto-suave); font-size: var(--fs-pequeno); }
+.seriedad li { display: inline-flex; align-items: center; gap: .45rem; }
+.seriedad svg { width: 1.1rem; height: 1.1rem; color: var(--cor-principal); }
+/* quién */
+.quien__grade { display: grid; gap: var(--esp-7); align-items: center; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .quien__grade { grid-template-columns: .8fr 1.2fr; } }
+.quien__foto { margin: 0; border-radius: var(--raio-bloco); overflow: hidden; border: 1px solid var(--cor-borda); max-width: 26rem; justify-self: center; box-shadow: 0 2rem 5rem rgb(0 0 0 / .45); }
+.quien__foto img { display: block; width: 100%; height: auto; }
+.quien__texto p { color: var(--cor-texto-suave); margin-top: var(--esp-4); font-size: var(--fs-lead); }
+.quien__sellos { list-style: none; padding: 0; margin: var(--esp-5) 0; display: flex; flex-wrap: wrap; gap: .6rem; }
+.quien__sellos li { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem 1rem; border-radius: 999px; background: #F9F6F3; color: #080436; font-weight: 600; font-size: var(--fs-pequeno); }
+.quien__sellos svg { width: 1.1rem; height: 1.1rem; color: #0b6a86; }
+/* destacado (claro) */
+.destacado { background: var(--cor-claro); color: var(--cor-texto-escuro); border-radius: var(--raio-bloco); padding: clamp(2rem, 1rem + 4vw, 4rem); display: grid; gap: var(--esp-6); grid-template-columns: 1fr; }
+@media (min-width: 900px) { .destacado { grid-template-columns: 1.1fr 1fr; align-items: center; } }
+.destacado h2 { font-size: var(--fs-h2); }
+.destacado p { color: #514C72; margin-top: var(--esp-4); }
+.destacado ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem; }
+.destacado li { display: flex; gap: .8rem; align-items: flex-start; background: #fff; border: 1px solid #D9D5E7; border-radius: var(--raio); padding: 1rem 1.1rem; color: #514C72; }
+.destacado li b { color: var(--cor-texto-escuro); display: block; }
+.destacado li svg { width: 1.4rem; height: 1.4rem; flex-shrink: 0; color: #0b6a86; margin-top: .1rem; }
+.destacado .rotulo { color: #0b6a86; }
+/* precio */
+.precio { text-align: center; }
+.precio__card { position: relative; max-width: 60rem; margin: var(--esp-7) auto 0; padding: clamp(1.5rem, 1rem + 2vw, 3rem); border-radius: var(--raio-bloco); background: #0e0a47; border: 1px solid rgb(254 185 95 / .35); box-shadow: 0 0 6rem rgb(254 185 95 / .12); text-align: left; }
+.precio__toggle { display: inline-flex; padding: 4px; border-radius: 999px; background: #05022a; border: 1px solid var(--cor-borda); }
+.precio__toggle button { font: inherit; font-size: var(--fs-pequeno); font-weight: 600; padding: .55rem 1.2rem; min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--cor-texto-suave); cursor: pointer; }
+.precio__toggle button[aria-pressed="true"] { background: var(--cor-principal); color: #080436; }
+.precio__monto { display: flex; align-items: baseline; flex-wrap: wrap; gap: .6rem; margin-top: var(--esp-5); font-family: var(--fonte-titulo); }
+.precio__monto b { font-size: var(--fs-numero); line-height: 1; letter-spacing: -.04em; }
+.precio__monto span { color: var(--cor-texto-suave); font-size: var(--fs-lead); }
+.precio__monto .precio__ahorro { display: inline-block; padding: .3rem .8rem; border-radius: 999px; background: #FEB95F; color: #080436; font-size: var(--fs-pequeno); font-weight: 700; }
+.precio__monto .precio__ahorro[hidden] { display: none; }
+.precio__cols { display: grid; gap: var(--esp-5); margin: var(--esp-6) 0; grid-template-columns: 1fr; }
+@media (min-width: 768px) { .precio__cols { grid-template-columns: 1fr 1.6fr 1fr; } }
+.precio__cols h3 { font-family: var(--fonte-mono); font-size: var(--fs-mini); letter-spacing: .08em; text-transform: uppercase; color: var(--cor-principal); font-weight: 500; margin-bottom: .7rem; }
+.precio__cols ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; color: var(--cor-texto-suave); font-size: var(--fs-pequeno); }
+.precio__cols li::before { content: "✓"; color: var(--cor-principal); margin-right: .5rem; }
+.precio__ticket { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: var(--esp-5); padding: .9rem 1.1rem; border-radius: var(--raio); border: 1px dashed var(--cor-borda); font-size: var(--fs-pequeno); color: var(--cor-texto-suave); }
+.precio__ticket b { color: #fff; width: 100%; }
+.precio__ticket span::before { content: "→ "; color: var(--cor-principal); }
+.precio__chica { margin-top: var(--esp-5); font-size: var(--fs-mini); color: var(--cor-texto-apagado); line-height: 1.6; }
+.precio__enlace { display: inline-block; margin-top: var(--esp-4); color: var(--cor-destaque); font-size: var(--fs-pequeno); }
+/* preguntas */
+.faq__lista { max-width: 50rem; margin: var(--esp-7) auto 0; display: grid; gap: .75rem; }
+.faq details { border: 1px solid var(--cor-borda); border-radius: var(--raio); background: #0b0740; transition: border-color var(--dur); }
+.faq details[open] { border-color: color-mix(in srgb, var(--cor-principal) 55%, transparent); }
+.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.25rem; font-weight: 600; min-height: 44px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--cor-principal); font-size: 1.4rem; line-height: 1; transition: transform var(--dur); }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { padding: 0 1.25rem 1.2rem; color: var(--cor-texto-suave); }
+.faq__mas { text-align: center; margin-top: var(--esp-5); color: var(--cor-texto-suave); }
+.faq__mas a { color: var(--cor-destaque); }
+.chamada__secundario { display: block; margin-top: var(--esp-4); font-size: var(--fs-pequeno); color: inherit; opacity: .85; }
+/* otras páginas */
+.otros { display: grid; gap: var(--esp-4); grid-template-columns: 1fr; margin-top: var(--esp-6); }
+@media (min-width: 768px) { .otros { grid-template-columns: 1fr 1fr; } }
+.otros a { display: block; padding: 1.4rem; border-radius: var(--raio-grande); background: #0e0a47; border: 1px solid var(--cor-borda); text-decoration: none; color: #fff; transition: border-color var(--dur), transform var(--dur); }
+.otros a:hover { border-color: var(--cor-principal); transform: translateY(-3px); }
+.otros small { display: block; color: var(--cor-texto-suave); margin-top: .4rem; }
+/* tabla y calculadora (precios) */
+.tabla-plan { width: 100%; max-width: 50rem; margin: var(--esp-6) auto 0; border-collapse: collapse; font-size: var(--fs-pequeno); }
+.tabla-plan th, .tabla-plan td { text-align: left; padding: .9rem 1rem; border-bottom: 1px solid var(--cor-borda); vertical-align: top; }
+.tabla-plan th { color: #fff; font-weight: 600; width: 40%; }
+.tabla-plan td { color: var(--cor-texto-suave); }
+.calc { max-width: 46rem; margin: var(--esp-6) auto 0; background: #F9F6F3; color: #080436; border-radius: var(--raio-bloco); padding: clamp(1.5rem, 1rem + 2vw, 2.6rem); }
+.calc__fila { display: grid; grid-template-columns: 1fr 9rem; gap: 1rem; align-items: center; padding: .6rem 0; border-bottom: 1px solid #D9D5E7; }
+.calc__fila label { font-weight: 500; }
+.calc__fila input { font: inherit; width: 100%; min-height: 44px; padding: .5rem .8rem; border: 1px solid #D9D5E7; border-radius: var(--raio-pequeno); background: #fff; color: #080436; text-align: right; font-variant-numeric: tabular-nums; }
+.calc__fila input:focus-visible { outline: 3px solid #76E4FF; outline-offset: 1px; }
+.calc__total { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-top: 1.2rem; font-family: var(--fonte-titulo); font-weight: 700; font-size: var(--fs-h3); }
+.calc__dif { margin-top: .6rem; color: #514C72; }
+.texto-largo { max-width: 46rem; margin: 0 auto; }
+.texto-largo p { color: var(--cor-texto-suave); margin-top: var(--esp-4); font-size: var(--fs-lead); }
+.texto-largo h2 { margin-top: var(--esp-7); }
+@media (prefers-reduced-motion: reduce) { .juntar__pieza, .cascada__fila i::before, .panel-lista__item { transition: none; transform: none; opacity: 1; } }
+.casos__nota { text-align: center; margin-top: var(--esp-5); color: var(--cor-texto-suave); }
+</style>
+<style>
+.hero--solo-texto .hero__grade { grid-template-columns: 1fr; max-width: 52rem; }
+.hero--solo-texto { min-height: auto; padding-bottom: var(--esp-7); }
+.hero__visual--foto img { display: block; width: 100%; max-width: 26rem; height: auto; border-radius: var(--raio-bloco); border: 1px solid var(--cor-borda); box-shadow: 0 2rem 5rem rgb(0 0 0 / .45); margin-inline: auto; }
+.hero__visual--panel { width: 100%; max-width: 34rem; justify-self: center; }
+:root{--dur-entrada:400ms;--dur-lenta:400ms;--dur-barra:.4s}.js .hero :is([data-entrada],[data-entrada-grupo]>*):not(.hero__visual){opacity:1;filter:none;transform:none;transition:none}.cc__fio i,.cc__barra i,.cx__barras i,.cx__mov,.ig__luz,.cabecalho,.cabecalho>.container,.cabecalho__barra,.js .grafico__antes,.js .grafico__depois,.ventana{transition-duration:.4s}
+</style>
+<script id="gc-meta-pixel">
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','3636737413142726');
+fbq('track','PageView');
+window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!=='function')return;var id=eventId||(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():'ev-'+Date.now()+'-'+Math.random().toString(16).slice(2));window.fbq('track',evento,params||{},{eventID:id});}catch{}};
+</script>
+</head>
+
+<body id="topo">
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=3636737413142726&amp;ev=PageView&amp;noscript=1"></noscript>
+
+
+    <div class="padrao-pontos" aria-hidden="true"></div>
+
+    
+    
+    <header class="cabecalho">
+        <div class="container">
+            <div class="cabecalho__barra">
+                <a class="marca" href="/" aria-label="Gesicom, inicio">
+                    <img class="marca__logo" src="/brand/sitio/gesicom-logo-oscuro.773d2826636c.webp" width="640" height="161" alt="Gesicom">
+                    <span class="marca__nome" data-campo="logo" hidden>Gesicom</span>
+                </a>
+                <nav class="cabecalho__menu" aria-label="Principal">
+                    <a href="/#metodo" data-campo="menu_1">Cómo funciona</a>
+                    <a href="/precios" data-campo="menu_2">Precios</a>
+                    <a href="https://gesicomm.com/login" data-campo="menu_3">Ingresar</a>
+                </nav>
+                <div class="cabecalho__acoes">
+                    <a class="botao botao--claro botao--pequeno" href="https://gesicomm.com/solicitar-prueba" data-demo data-campo="botao_cabecalho">Probalo 3 días gratis</a>
+                    <button class="cabecalho__abrir" type="button" aria-expanded="false" aria-controls="gaveta">
+                        Menú <span aria-hidden="true"><i></i><i></i></span>
+                    </button>
+                </div>
+            </div>
+            <nav class="cabecalho__gaveta" id="gaveta" aria-label="Menú del celular">
+                <a href="/#metodo">Cómo funciona</a>
+                <a href="/precios">Precios</a>
+                <a href="https://gesicomm.com/login">Ingresar</a>
+                <a href="https://gesicomm.com/solicitar-prueba" data-demo>Probalo 3 días gratis</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+
+    <section class="hero hero--interna">
+        <picture class="hero__ondas" aria-hidden="true">
+            <source media="(max-width: 767px)" srcset="/brand/sitio/hero-ondas-mobile.2c98ec2269b2.webp" width="720" height="1280">
+            <img src="/brand/sitio/hero-ondas-desktop.a943a587e00e.webp" width="2240" height="960" alt="">
+        </picture>
+        <div class="container hero__grade">
+            <div class="hero__texto">
+                <nav class="miga" aria-label="Estás en"><a href="/">Inicio</a><span aria-hidden="true">/</span><span>Tu IA</span></nav>
+                <span class="rotulo" data-entrada><span data-embaralhar>Vos dirigís. La IA ejecuta.</span></span>
+                <h1 class="hero__titulo" data-entrada style="--atraso: 100ms">Tu IA, trabajando <span class="destaque-gradiente">adentro de tu negocio.</span></h1>
+                <p class="hero__subtitulo" data-entrada style="--atraso: 200ms">Conectás tu asistente una sola vez y trabaja sobre tus tiendas, tus páginas, tus productos y tus videos. <strong>Nada sale sin tu ok.</strong></p>
+                <div class="hero__acao" data-entrada style="--atraso: 300ms">
+                    <a class="botao botao--claro botao--pulso" href="https://gesicomm.com/solicitar-prueba" data-demo>Probalo 3 días gratis</a>
+                </div>
+            </div>
+            <figure class="hero__visual hero__visual--panel" data-entrada="direita" style="--atraso: 200ms">
+                <div class="panel-lista" aria-hidden="true" data-entrada="nenhuma"><div class="panel-lista__topo">Tu IA conectada<span>Con tu ok</span></div><div class="panel-lista__item" style="--i:0"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></span><span><b>Claude, Gemini, Cursor u otra</b></span><small>conectada</small></div><div class="panel-lista__item" style="--i:1"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>Página de captura creada</b></span><small>para revisar</small></div><div class="panel-lista__item" style="--i:2"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-7-7 18-2-8z"/></svg></span><span><b>Campaña nueva</b></span><small>en pausa</small></div><div class="panel-lista__item" style="--i:3"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="m10 9 5 2.5-5 2.5z"/></svg></span><span><b>Reel editado</b></span><small>listo</small></div><div class="panel-lista__item" style="--i:4"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span><span><b>12 productos cargados</b></span><small>listo</small></div></div>
+            </figure>
+        </div>
+    </section>
+    <section class="secao vantagens" id="pasos">
+        <div class="container">
+            <div class="vantagens__topo">
+                <span class="rotulo" data-entrada>Qué hace tu IA</span>
+                <h2 class="titulo-secao titulo-secao--centro" data-entrada style="--atraso: 100ms">Cada tarea, con su control</h2>
+            </div>
+            <div class="vantagens__lista">
+                <article class="vantagem">
+                    <div class="vantagem__texto-bloco" data-entrada>
+                        <span class="rotulo">01 · Conectá</span>
+                        <h3 class="vantagem__titulo">Una conexión oficial para tu asistente de IA</h3>
+                        <p class="vantagem__texto">Gesicom tiene una conexión oficial para asistentes de IA (por protocolo MCP). Conectás el tuyo una sola vez: Claude, Codex, Lovable, Cursor, Gemini u otro. Desde ahí trabaja sobre tu negocio real, sin copiar y pegar entre aplicaciones.</p>
+                    </div>
+                    <div class="vantagem__visual moldura" data-rolagem="derecha">
+                        <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Integraciones</span></div><img src="/brand/sitio/app-integraciones.f6b72a04054f.webp" width="1568" height="746" alt="Integraciones de Gesicom: conexiones externas, API, webhooks, Shopify, Meta Business e instrucciones para tu IA" loading="lazy"></div>
+                    </div>
+                </article>
+                <article class="vantagem vantagem--invertida">
+                    <div class="vantagem__texto-bloco" data-entrada>
+                        <span class="rotulo">02 · Configurá</span>
+                        <h3 class="vantagem__titulo">Te entrevista y deja tu tienda lista</h3>
+                        <p class="vantagem__texto">Copiás una instrucción, la pegás en tu asistente y te entrevista sección por sección para dejar tu tienda configurada. Para el diseño, un prompt maestro hace que tu IA diseñe la página y vos pegás el resultado. Para tu web externa, instrucciones listas para que cada pedido caiga en Gesicom.</p>
+                    </div>
+                    <div class="vantagem__visual moldura moldura--direita" data-rolagem="esquerda">
+                        <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Mi E-commerce</span></div><img src="/brand/sitio/app-tienda.d140fc85a40b.webp" width="1568" height="746" alt="Editor de la tienda de Gesicom, con la vista previa de una tienda publicada" loading="lazy"></div>
+                    </div>
+                </article>
+                <article class="vantagem">
+                    <div class="vantagem__texto-bloco" data-entrada>
+                        <span class="rotulo">03 · Creá</span>
+                        <h3 class="vantagem__titulo">Guiones, edición y publicación</h3>
+                        <p class="vantagem__texto">Tu agente de IA arma el guion, agenda la grabación, edita el video y programa la publicación. El tutor de edición con IA arma la maqueta y el pedido de cada video. Con una sola conexión activás el equipo de guiones y edición.</p>
+                    </div>
+                    <div class="vantagem__visual moldura" data-rolagem="derecha">
+                        <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Tutor de edición con IA</span></div><img src="/brand/sitio/app-tutor.83f61c813f56.webp" width="1568" height="746" alt="Director de edición con IA de Gesicom: material, estilo, ajustes y pedido de edición del video" loading="lazy"></div>
+                    </div>
+                </article>
+                <article class="vantagem vantagem--invertida">
+                    <div class="vantagem__texto-bloco" data-entrada>
+                        <span class="rotulo">04 · Atendé</span>
+                        <h3 class="vantagem__titulo">Un asistente para tus clientes que no inventa</h3>
+                        <p class="vantagem__texto">Responde en WhatsApp e Instagram con lo que le enseñás sobre tu negocio. Lo que no sabe, no lo inventa: lo pasa a una persona. Lo probás antes en un simulador con mensajes, comentarios públicos, pedidos de hablar con una persona y preguntas fuera de tema. Vos decidís cuándo empieza a atender.</p>
+                    </div>
+                    <div class="vantagem__visual moldura moldura--direita" data-rolagem="esquerda">
+                        <div class="panel-lista" aria-hidden="true" data-entrada="nenhuma"><div class="panel-lista__topo">Simulador del asistente<span>Antes de atender</span></div><div class="panel-lista__item" style="--i:0"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span><b>¿Tienen turno el jueves?</b></span><small>WhatsApp</small></div><div class="panel-lista__item" style="--i:1"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></span><span><b>Sí, a las 15:00. ¿Te lo reservo?</b></span><small>asistente</small></div><div class="panel-lista__item" style="--i:2"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></span><span><b>Comentario: ¿precio?</b></span><small>Instagram</small></div><div class="panel-lista__item" style="--i:3"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg></span><span><b>Pregunta fuera de tema</b></span><small>a una persona</small></div></div>
+                    </div>
+                </article>
+                <article class="vantagem">
+                    <div class="vantagem__texto-bloco" data-entrada>
+                        <span class="rotulo">05 · Analizá</span>
+                        <h3 class="vantagem__titulo">Asesores internos para vos y tu equipo</h3>
+                        <p class="vantagem__texto">Un asesor comercial que califica prospectos y los deriva a quien cierra, y un asesor de marketing que analiza tus campañas y tus cobros y propone acciones. En Meta Ads, el Media Buyer con IA y un asesor con semáforos de rendimiento te ayudan a decidir. Las campañas nacen en pausa y salen solo con tu ok.</p>
+                    </div>
+                    <div class="vantagem__visual moldura" data-rolagem="derecha">
+                        <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Publicidad</span></div><img src="/brand/sitio/app-publicidad.2a0a2c6afe6e.webp" width="1568" height="746" alt="Publicidad en Gesicom: métricas de Meta, filtros de campañas y tabla de campañas" loading="lazy"></div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+    <section class="secao">
+        <div class="container">
+            <div class="destacado" data-entrada>
+                <div>
+                    <span class="rotulo">Con control</span>
+                    <h2>Nada sale sin tu ok</h2>
+                    <p>La IA hace la tarea; vos decidís qué sale y cuándo.</p>
+                </div>
+                <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-7-7 18-2-8z"/></svg><span><b>Campañas en pausa</b>Las campañas que crea tu IA nacen en pausa y salen solo con tu ok.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg><span><b>Simulador antes de atender</b>Probás a tu asistente antes de que hable con un cliente.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span><b>Siempre hay una persona</b>Lo que el asistente no sabe, lo pasa a alguien de tu equipo.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Tus claves, cuidadas</b>El token de Conversions API se guarda cifrado en el servidor.</span></li></ul>
+            </div>
+        </div>
+    </section>
+    
+    <section class="secao precio" id="precio">
+        <div class="container">
+            <span class="rotulo" data-entrada>Precio</span>
+            <h2 class="titulo-secao titulo-secao--centro" data-entrada>Un plan. <span class="destaque-gradiente">Todo adentro.</span></h2>
+            <div class="precio__card" data-entrada>
+                <div class="precio__toggle" role="group" aria-label="Elegí cómo pagar">
+                    <button type="button" aria-pressed="true" data-plan="mes">Mensual</button>
+                    <button type="button" aria-pressed="false" data-plan="ano">Anual</button>
+                </div>
+                <div class="precio__monto"><b data-precio>US$47</b><span data-periodo>/ mes</span><span class="precio__ahorro" data-ahorro hidden>US$470 al año: pagás 10 meses y usás 12</span></div>
+                <div class="precio__cols">
+                    <div><h3>Formación</h3><ul><li>La formación de Tu Segunda Empresa, mientras tu suscripción esté activa</li></ul></div>
+                    <div><h3>Tecnología</h3><ul><li>La plataforma completa: tienda, catálogo, pedidos, flujos de WhatsApp, logística y finanzas</li><li>Embudos, contenido, CRM, agentes de IA y alumnos</li><li>Los tres modelos, varias tiendas y varias marcas en la misma cuenta</li><li>Tu propia IA conectada a tu negocio</li></ul></div>
+                    <div><h3>Acompañamiento</h3><ul><li>Una sesión de onboarding</li><li>5 sesiones grupales en vivo por semana</li></ul></div>
+                </div>
+                <a class="botao botao--claro botao--pulso" href="https://gesicomm.com/solicitar-prueba" data-demo>Probalo 3 días gratis</a>
+                <div class="precio__ticket"><b>Así funciona tu prueba</b><span>Hoy cargás tus datos y tu tarjeta</span><span>3 días de prueba gratis</span><span>Al cuarto día, US$47 al mes</span></div>
+                <p class="precio__chica">Se paga aparte: la publicidad que le pagás a Meta, los mensajes de la API de WhatsApp (los cobra Meta) y tu mercadería. Primero te pedimos nombre, correo y WhatsApp; después, la tarjeta. El primer cobro llega al terminar los 3 días de prueba. El cobro se hace a través de Hotmart y rige su reembolso de 7 días. Cancelás cuando quieras, sin permanencia; al cancelar se borran todos tus datos. Hoy 0 % de comisión por tus ventas.</p>
+                <a class="precio__enlace" href="/precios">Ver el plan completo y calcular lo que pagás hoy por partes</a>
+            </div>
+        </div>
+    </section>
+    
+    <section class="secao faq" id="preguntas">
+        <div class="container">
+            <h2 class="titulo-secao titulo-secao--centro" data-entrada>Preguntas frecuentes</h2>
+            <div class="faq__lista" data-entrada><details><summary>¿Qué asistentes de IA puedo conectar?</summary><p>Claude, Codex, Lovable, Cursor, Gemini u otro asistente compatible con la conexión oficial de Gesicom.</p></details><details><summary>¿La IA puede publicar o gastar sin que yo lo sepa?</summary><p>No. Las campañas nacen en pausa y salen solo con tu ok, y vos decidís cuándo empieza a atender tu asistente.</p></details><details><summary>¿Por qué me piden la tarjeta?</summary><p>Para activar tus 3 días de prueba. El primer cobro llega al terminar la prueba.</p></details><details><summary>¿Puedo cancelar?</summary><p>Cuando quieras, sin permanencia. Al cancelar se borran todos tus datos: tienda, contactos, todo.</p></details><details><summary>¿Qué pago aparte?</summary><p>La publicidad que le pagás a Meta, los mensajes de la API de WhatsApp y tu mercadería.</p></details><details><summary>¿Gesicom se queda con un porcentaje de mis ventas?</summary><p>Hoy no: Gesicom no cobra comisión por tus ventas.</p></details></div>
+            
+        </div>
+    </section>
+    <section class="secao chamada">
+        <img class="chamada__fundo" src="/brand/sitio/chamada-fundo.2ad10f67c43f.webp" width="1920" height="720" alt="" loading="lazy">
+        <div class="container">
+            <div class="chamada__bloco" data-entrada>
+                <div>
+                    <h2 class="chamada__titulo">Dirigí tu negocio. Que la IA ejecute.</h2>
+                    <p class="chamada__texto">Probá Gesicom 3 días con tu propio negocio. Después, US$47 al mes. Cancelás cuando quieras, sin permanencia; al cancelar se borran tus datos.</p>
+                    <a class="botao botao--claro botao--pulso" href="https://gesicomm.com/solicitar-prueba" data-demo>Probalo 3 días gratis</a>
+                    <a class="chamada__secundario" href="#">¿Dudas? Escribinos por WhatsApp</a>
+                </div>
+            </div>
+            <div class="otros"><a href="/fisicos"><b>Productos físicos</b><small>Tiendas, importación y dropshipping.</small></a><a href="/digitales"><b>Productos digitales</b><small>Cursos, programas o ebooks.</small></a></div>
+        </div>
+    </section>
+
+    </main>
+
+    
+    <footer class="rodape">
+        <div class="container">
+            <div class="rodape__grade">
+                <div>
+                    <a class="marca" href="/" aria-label="Gesicom, inicio">
+                        <img class="marca__logo" src="/brand/sitio/gesicom-logo-oscuro.773d2826636c.webp" width="640" height="161" alt="Gesicom" loading="lazy">
+                        <span class="marca__nome" data-campo="logo_rodape" hidden>Gesicom</span>
+                    </a>
+                    <p class="rodape__firma">Menos plataformas. <span class="destaque-gradiente">Más negocio.</span></p>
+                    <div class="rodape__redes">
+                        <a href="https://www.youtube.com/@andre_ecomm" target="_blank" rel="noopener" aria-label="YouTube de Andrés Mejía" data-campo="rodape_linkedin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg></a>
+                        <a href="https://www.instagram.com/andre_ecomm/" target="_blank" rel="noopener" aria-label="Instagram de Andrés Mejía" data-campo="rodape_instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+                    </div>
+                </div>
+                <div class="rodape__contato">
+                    <h2 class="rodape__titulo" data-campo="rodape_contato_titulo">¿Tenés dudas? Escribinos por WhatsApp</h2>
+                    
+                    <a class="botao botao--claro botao--pequeno" href="#" data-campo="botao_texto_3">Escribinos</a>
+                </div>
+                <nav class="rodape__mapa" aria-label="Mapa del sitio">
+                    <h2 class="rodape__titulo">Mapa del sitio</h2>
+                    <ul>
+                        <li><a href="/fisicos">Productos físicos</a></li>
+                        <li><a href="/digitales">Productos digitales</a></li>
+                        <li><a href="/servicios">Servicios</a></li>
+                        <li><a href="/ia">Tu IA en Gesicom</a></li>
+                        <li><a href="/precios">Precios</a></li>
+                        <li><a href="/ayuda">Ayuda</a></li>
+                        <li><a href="/sobre">Sobre Gesicom</a></li>
+                        <li><a href="https://proveedores.gesicomm.com/?registro=1">Quiero ser proveedor</a></li>
+                        <li><a href="https://gesicomm.com/login">Ingresar</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <p class="rodape__base" data-campo="rodape_copyright">Gesicom 2026 © Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+/* ==================== Link de demonstração ==================== */
+/* Todos os [data-demo] recebem o link de CONFIG_PAGINA.demonstracao (definido no <head>). */
+(() => {
+    const link = (window.CONFIG_PAGINA || {}).demonstracao || '#';
+    document.querySelectorAll('[data-demo]').forEach((a) => {
+        a.href = link;
+        if (/^https?:/.test(link)) { a.target = '_blank'; a.rel = 'noopener'; }
+    });
+})();
+
+/* ==================== Menu do celular ==================== */
+/* O botão "Menu" abre e fecha a gaveta; clicar num link fecha. */
+(() => {
+    const cab = document.querySelector('.cabecalho');
+    const btn = cab.querySelector('.cabecalho__abrir');
+    const alternar = (abrir) => { cab.classList.toggle('cabecalho--aberto', abrir); btn.setAttribute('aria-expanded', abrir); };
+    btn.addEventListener('click', () => alternar(!cab.classList.contains('cabecalho--aberto')));
+    cab.querySelectorAll('.cabecalho__gaveta a').forEach((a) => a.addEventListener('click', () => alternar(false)));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') alternar(false); });
+    /* No topo o cabeçalho ocupa a largura toda; ao rolar, vira pílula. */
+    const rolar = () => cab.classList.toggle('cabecalho--rolado', scrollY > 24);
+    rolar();
+    addEventListener('scroll', rolar, { passive: true });
+})();
+
+/* ==================== Entrada de elementos ==================== */
+/* [data-entrada="lado"] entra uma vez ao chegar na tela. [data-entrada-grupo="lado"]: os filhos entram em escada.
+   Atraso manual: style="--atraso: 150ms". Passo da escada no grupo: data-passo="100" (ms). */
+(() => {
+    document.querySelectorAll('[data-entrada-grupo]').forEach((g) => {
+        const passo = +(g.dataset.passo || 100);
+        [...g.children].forEach((f, i) => f.style.setProperty('--atraso', `${i * passo}ms`));
+    });
+    const alvos = document.querySelectorAll('[data-entrada], [data-entrada-grupo] > *');
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('entrou'); io.unobserve(e.target); }
+    }), { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
+    alvos.forEach((el) => io.observe(el));
+})();
+
+/* ==================== Ligada à rolagem ==================== */
+/* [data-rolagem="lado"]: --p vai de 0 a 1 enquanto o topo do elemento sobe de 95% a 60% da tela. Volta ao rolar para cima. */
+(() => {
+    const els = [...document.querySelectorAll('[data-rolagem]')];
+    if (!els.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let pendente = false;
+    const atualizar = () => {
+        pendente = false;
+        els.forEach((el) => {
+            const topo = el.getBoundingClientRect().top / innerHeight;
+            const p = Math.min(1, Math.max(0, (0.95 - topo) / 0.35));
+            el.style.setProperty('--p', p.toFixed(3));
+        });
+    };
+    const pedir = () => { if (!pendente) { pendente = true; requestAnimationFrame(atualizar); } };
+    addEventListener('scroll', pedir, { passive: true });
+    addEventListener('resize', pedir);
+    atualizar();
+})();
+
+/* ==================== Texto embaralhado ==================== */
+/* [data-embaralhar]: ao entrar na tela, os caracteres sorteiam e assentam da esquerda para a direita. Uma vez. */
+(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const CAR = '.:-=+*#%01', DUR = 900;
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        const el = e.target, final = el.textContent, t0 = performance.now();
+        el.setAttribute('aria-label', final);
+        const passo = (t) => {
+            const p = Math.min((t - t0) / DUR, 1), fixos = Math.floor(p * final.length);
+            el.textContent = final.slice(0, fixos) + [...final.slice(fixos)]
+                .map((c) => (c === ' ' ? ' ' : CAR[(Math.random() * CAR.length) | 0])).join('');
+            if (p < 1) requestAnimationFrame(passo);
+        };
+        requestAnimationFrame(passo);
+    }), { threshold: 0.6 });
+    document.querySelectorAll('[data-embaralhar]').forEach((el) => io.observe(el));
+})();
+
+/* ==================== Números que contam ==================== */
+/* [data-contador="valor final"]: conta de 0 até o valor ao entrar na tela, no formato brasileiro. Uma vez. */
+(() => {
+    const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fmt = new Intl.NumberFormat('es-PY');
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        const el = e.target, fim = +el.dataset.contador, DUR = 1600, t0 = performance.now();
+        if (reduz) { el.textContent = fmt.format(fim); return; }
+        const passo = (t) => {
+            const p = Math.min((t - t0) / DUR, 1), suave = 1 - Math.pow(1 - p, 3);
+            el.textContent = fmt.format(Math.round(fim * suave));
+            if (p < 1) requestAnimationFrame(passo);
+        };
+        requestAnimationFrame(passo);
+    }), { threshold: 0.5 });
+    document.querySelectorAll('[data-contador]').forEach((el) => io.observe(el));
+})();
+
+/* ==================== Listas em etapas (movimentações dos painéis) ==================== */
+/* [data-sequencia="ms,ms,..."]: mostra os [data-etapa="n"] um a um. Loop enquanto está na tela. */
+(() => {
+    const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('[data-sequencia]').forEach((palco) => {
+        const itens = [...palco.querySelectorAll('[data-etapa]')];
+        const tempos = palco.dataset.sequencia.split(',').map(Number);
+        const mostrar = (n) => itens.forEach((i) => i.classList.toggle('visivel', +i.dataset.etapa <= n));
+        if (reduz) return mostrar(tempos.length);
+        let timers = [];
+        const tocar = () => {
+            mostrar(0);
+            let t = 0;
+            tempos.forEach((ms, n) => { t += ms; timers.push(setTimeout(() => mostrar(n + 1), t)); });
+            timers.push(setTimeout(tocar, t + 4000));
+        };
+        new IntersectionObserver(([e]) => {
+            timers.forEach(clearTimeout); timers = [];
+            e.isIntersecting ? tocar() : mostrar(tempos.length);
+        }, { threshold: 0.3 }).observe(palco);
+    });
+})();
+
+/* ==================== Cenas em etapas (telas das vantagens) ==================== */
+/* [data-cena="ms0,ms1,...,msN"]: a cena tem N etapas (classes p1...pN). Ao entrar na tela começa sem
+   nenhuma, ganha uma classe por vez (esperando ms0, ms1...), segura a final por msN e recomeça.
+   Fora da tela para na etapa final. Com movimento reduzido fica na final (o HTML já nasce assim). */
+(() => {
+    const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('[data-cena]').forEach((cena) => {
+        const tempos = cena.dataset.cena.split(',').map(Number);
+        const total = tempos.length - 1;
+        const ir = (n) => { for (let i = 1; i <= total; i++) cena.classList.toggle(`p${i}`, i <= n); };
+        if (reduz) return ir(total);
+        let timers = [];
+        const tocar = () => {
+            ir(0);
+            let t = 0;
+            tempos.forEach((ms, i) => { t += ms; timers.push(setTimeout(i < total ? () => ir(i + 1) : tocar, t)); });
+        };
+        new IntersectionObserver(([e]) => {
+            timers.forEach(clearTimeout); timers = [];
+            e.isIntersecting ? tocar() : ir(total);
+        }, { threshold: 0.35 }).observe(cena);
+    });
+})();
+
+/* ==================== Gráficos que se desenham ==================== */
+/* [data-desenhar]: recebe .desenhado na primeira vez que entra na tela. */
+(() => {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('desenhado'); io.unobserve(e.target);
+    }), { threshold: 0.4 });
+    document.querySelectorAll('[data-desenhar]').forEach((el) => io.observe(el));
+})();
+
+/* ==================== Alertas empilhando na rolagem ==================== */
+/* A seção .alerta ganha .alerta--viva: fica com uma tela de altura por alerta e o conteúdo gruda na tela
+   (position: sticky, nativo do navegador). A posição da rolagem dentro da seção escolhe a etapa: ao passar
+   de cada terço, o próximo alerta entra na frente da pilha (animado com GSAP) e os anteriores recuam em
+   leque. Sem GSAP ou com movimento reduzido, a seção fica normal e a pilha parada com os três alertas. */
+(() => {
+    if (!window.gsap || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const secao = document.querySelector('.alerta');
+    const cards = gsap.utils.toArray('.alerta__card');
+    if (!secao || cards.length < 2) return;
+    const total = cards.length;
+    secao.style.setProperty('--etapas', total);
+    secao.classList.add('alerta--viva');
+    let etapa = -1;
+    const mostrar = (n, instantaneo) => {
+        if (n === etapa) return;
+        const anterior = etapa;
+        etapa = n;
+        cards.forEach((card, k) => {
+            const atras = n - k;
+            if (atras < 0) {
+                gsap.to(card, { opacity: 0, x: 0, y: 40, rotation: 0, scale: .94, duration: instantaneo ? 0 : .45, ease: 'power2.inOut', overwrite: true });
+                return;
+            }
+            const leque = [{ x: 0, r: 0 }, { x: -34, r: -6 }, { x: 34, r: 6 }][Math.min(atras, 2)];
+            const alvo = { opacity: 1, x: leque.x, y: -16 * atras, rotation: leque.r, scale: 1 - atras * .05, filter: `brightness(${1 - atras * .15})`, duration: instantaneo ? 0 : .9, ease: 'expo.out', overwrite: true };
+            if (k === n && n > anterior && !instantaneo) gsap.fromTo(card, { opacity: 0, x: 0, y: 70, rotation: 3, scale: .92, filter: 'brightness(1)' }, alvo);
+            else gsap.to(card, alvo);
+        });
+    };
+    const etapaAtual = () => {
+        const r = secao.getBoundingClientRect();
+        const percurso = r.height - innerHeight;
+        const p = percurso > 0 ? Math.min(1, Math.max(0, -r.top / percurso)) : 1;
+        return Math.min(total - 1, Math.floor(p * total));
+    };
+    let pedido = false;
+    const atualizar = () => { pedido = false; mostrar(etapaAtual(), false); };
+    mostrar(etapaAtual(), true);
+    addEventListener('scroll', () => { if (!pedido) { pedido = true; requestAnimationFrame(atualizar); } }, { passive: true });
+    addEventListener('resize', atualizar);
+})();
+
+/* ==================== Faixa de integrações: pausa fora da tela ==================== */
+(() => {
+    const faixa = document.querySelector('.integracoes__faixa');
+    if (!faixa) return;
+    new IntersectionObserver(([e]) => faixa.classList.toggle('parada', !e.isIntersecting)).observe(faixa);
+})();
+
+/* ==================== Carrossel de casos ==================== */
+/* Setas e pontos rolam o trilho um card por vez; o ponto ativo acompanha a rolagem (inclusive no arrastar do dedo). */
+(() => {
+    const trilho = document.querySelector('[data-carrossel-trilho]');
+    if (!trilho) return;
+    const cards = [...trilho.children];
+    const pontos = document.querySelector('[data-carrossel-pontos]');
+    const ir = (i) => trilho.scrollTo({ left: cards[(i + cards.length) % cards.length].offsetLeft - trilho.offsetLeft, behavior: 'smooth' });
+    const atual = () => Math.round(trilho.scrollLeft / trilho.clientWidth);
+    cards.forEach((_, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-label', `Ir al modelo ${i + 1}`);
+        b.addEventListener('click', () => ir(i));
+        pontos.append(b);
+    });
+    const marcar = () => [...pontos.children].forEach((b, i) => b.setAttribute('aria-current', i === atual()));
+    document.querySelector('[data-carrossel="anterior"]').addEventListener('click', () => ir(atual() - 1));
+    document.querySelector('[data-carrossel="proximo"]').addEventListener('click', () => ir(atual() + 1));
+    trilho.addEventListener('scroll', () => requestAnimationFrame(marcar), { passive: true });
+    marcar();
+})();
+
+/* ==================== Bolhas do hero ==================== */
+/* A bolha .hero__bolha--mouse persegue o ponteiro dentro do hero com atraso suave. Só roda com o hero na tela. */
+(() => {
+    const hero = document.querySelector('.hero');
+    const bolha = document.querySelector('.hero__bolha--mouse');
+    if (!hero || !bolha || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let x = 0, y = 0, alvoX = 0, alvoY = 0, visivel = true;
+    hero.addEventListener('pointermove', (e) => {
+        const r = hero.getBoundingClientRect();
+        alvoX = e.clientX - r.left; alvoY = e.clientY - r.top;
+    }, { passive: true });
+    new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }).observe(hero);
+    const mover = () => {
+        if (visivel) {
+            x += (alvoX - x) / 20; y += (alvoY - y) / 20;
+            bolha.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+        }
+        requestAnimationFrame(mover);
+    };
+    mover();
+})();
+</script>
+<script>
+/* ==================== Precio mensual / anual ==================== */
+(() => {
+    document.querySelectorAll('.precio__card').forEach((card) => {
+        const p = card.querySelector('[data-precio]'), per = card.querySelector('[data-periodo]'), ah = card.querySelector('[data-ahorro]');
+        card.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => {
+            const ano = b.dataset.plan === 'ano';
+            card.querySelectorAll('[data-plan]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+            p.textContent = ano ? 'US$470' : 'US$47'; per.textContent = ano ? '/ año' : '/ mes'; ah.hidden = !ano;
+        }));
+    });
+})();
+/* ==================== Calculadora "lo que pagás hoy por partes" ==================== */
+(() => {
+    const calc = document.querySelector('[data-calc]'); if (!calc) return;
+    const total = calc.querySelector('[data-calc-total]'), dif = calc.querySelector('[data-calc-dif]');
+    const fmt = new Intl.NumberFormat('es-PY', { maximumFractionDigits: 0 });
+    const sumar = () => {
+        let t = 0; calc.querySelectorAll('input').forEach((i) => { t += Math.max(0, parseFloat(i.value.replace(',', '.')) || 0); });
+        total.textContent = 'US$' + fmt.format(t);
+        const d = t - 47;
+        dif.textContent = t === 0 ? 'Poné tus montos para comparar con US$47 al mes.'
+            : d > 0 ? 'Con Gesicom pagás US$47 al mes: US$' + fmt.format(d) + ' menos cada mes, sin contar el tiempo de conectar todo.'
+            : 'Hoy pagás menos de US$47 por partes. Mirá también el tiempo que te lleva conectar y aprender cada herramienta.';
+    };
+    calc.addEventListener('input', sumar); sumar();
+})();
+</script>
+<script id="gc-medicion-prueba">
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-demo]');if(!a)return;if(document.querySelector('[data-plan="ano"][aria-pressed="true"]')){var u=new URL(a.href);u.searchParams.set('billing','annual');a.href=u.href;}try{window.fbq&&window.fbq('trackCustom','ClicPrueba',{pagina:location.pathname,ubicacion:a.getAttribute('data-campo')||''});}catch(_){}});
+</script>
+</body>
+
+</html>
