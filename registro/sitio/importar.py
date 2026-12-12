@@ -30,7 +30,7 @@ PAGINAS = {'index.html': 'inicio.html', 'fisicos.html': 'fisicos.html', 'digital
            'ayuda.html': 'ayuda.html', 'sobre.html': 'sobre.html'}
 RUTAS = {'index': '/', 'fisicos': '/fisicos', 'digitales': '/digitales', 'servicios': '/servicios', 'ia': '/ia',
          'precios': '/precios', 'ayuda': '/ayuda', 'sobre': '/sobre'}
-PRUEBA = '/solicitar-prueba'  # mismo dominio (gesicomm.com o www)
+PRUEBA = '/empezar'  # elige: negocio (prueba de 3 días) o proveedor
 WHATSAPP = 'https://wa.me/595981722333'  # 0981 722 333
 # Las mismas políticas que enlazaba la portada anterior (páginas ya publicadas de la app).
 LEGALES = ('<nav class="rodape__legal" aria-label="Políticas">'
@@ -145,6 +145,9 @@ def vestir_registro(logo):
     """Le pone la piel del sitio a /solicitar-prueba y /crear-cuenta. Se puede correr varias veces."""
     piel = (Path(__file__).parent / 'piel-registro.css').read_text()
     bloque = f'<!--gc-piel-sitio-->{FUENTES}<style id="gc-piel-sitio">\n{piel}</style><!--/gc-piel-sitio-->'
+    empezar = WEB / 'empezar.html'
+    t = re.sub(r'/brand/sitio/gesicom-logo-oscuro\.[0-9a-f]+\.webp', logo, empezar.read_text())
+    empezar.write_text(t)
     for nombre in ('solicitar-prueba.html', 'crear-cuenta.html'):
         ruta = WEB / nombre
         texto = re.sub(r'<!--gc-piel-sitio-->.*?<!--/gc-piel-sitio-->', '', ruta.read_text(), flags=re.S)
