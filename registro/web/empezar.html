@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>¿Cómo querés empezar? | Gesicom</title>
-<meta name="description" content="Montá tu negocio digital con 3 días de prueba gratis o sumate como proveedor de mercadería, logística o servicios en Gesicom.">
+<meta name="description" content="Montá tu negocio digital con 3 días de prueba gratis, sumate como proveedor o convertite en partner certificado de Gesicom.">
 <link rel="icon" type="image/png" sizes="32x32" href="/brand/identidad/gesicom-favicon-32.png?v=29ba210a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,7 +37,7 @@ main{flex:1;width:min(1120px,100% - 40px);margin:0 auto;padding:clamp(28px,6vw,7
 h1{margin:18px 0 10px;font:700 clamp(36px,5.4vw,60px)/1.05 'Instrument Sans',system-ui,sans-serif;letter-spacing:-.02em}
 h1 span{color:#76E4FF}
 .bajada{margin:0 auto;max-width:44ch;font-size:clamp(17px,1.6vw,19px);color:#C9C5E0}
-.opciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(18px,3vw,28px);max-width:920px;margin:clamp(32px,5vw,52px) auto 0;text-align:left}
+.opciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(18px,2.4vw,26px);max-width:1180px;margin:clamp(32px,5vw,52px) auto 0;text-align:left}
 .opcion{display:flex;flex-direction:column;padding:14px;border:1px solid #D9D5E7;border-radius:28px;background:#fff;color:#080436;box-shadow:0 30px 80px rgb(0 0 0 / .35);transition:transform .25s ease,box-shadow .25s ease}
 .opcion:hover{transform:translateY(-4px);box-shadow:0 36px 90px rgb(0 0 0 / .45)}
 .opcion__visual{position:relative;display:grid;place-items:center;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 30% 25%,rgb(118 228 255 / .28),transparent 60%),radial-gradient(rgb(249 246 243 / .1) 1px,transparent 1.6px) 0 0/14px 14px,#0e0a47}
@@ -64,6 +64,26 @@ h2{margin:14px 0 6px;font:700 clamp(24px,2.4vw,28px)/1.15 'Instrument Sans',syst
 .pie{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;width:min(1120px,100% - 40px);margin:0 auto;padding:22px 0 30px;border-top:1px solid rgb(255 255 255 / .1);font-size:14px}
 .pie a{display:inline-flex;align-items:center;min-height:44px;color:#C9C5E0;text-decoration:none}
 .pie a:hover{color:#fff}
+.opcion ul{margin-bottom:22px}.opcion__cuerpo>.nota{min-height:2.9em}.opcion__cuerpo>.boton{margin-top:auto}
+.opcion--partner .opcion__visual{background:radial-gradient(circle at 50% 20%,rgb(43 212 125 / .24),transparent 60%),radial-gradient(rgb(249 246 243 / .1) 1px,transparent 1.6px) 0 0/14px 14px,#0e0a47}
+.opcion--partner .opcion__visual svg{color:#2BD47D}
+.opcion--partner .insignia{border-color:#2BD47D}
+.opcion--partner li svg{background:#2BD47D}
+.boton--verde{background:#2BD47D;box-shadow:0 10px 30px rgb(43 212 125 / .25)}
+.boton[type=button],.boton[type=submit]{width:100%;border:0;cursor:pointer}
+.ficha{width:min(520px,100% - 32px);max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:28px;background:#fff;color:#080436;box-shadow:0 40px 120px rgb(0 0 0 / .55)}
+.ficha::backdrop{background:rgb(8 4 54 / .75);backdrop-filter:blur(4px)}
+.ficha form{display:grid;gap:14px;padding:28px clamp(20px,4vw,32px) 26px;text-align:left}
+.ficha h2{margin:0;padding-right:44px}
+.ficha__bajada{margin:0 0 4px;color:#514C72}
+.ficha label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.ficha label span{font-weight:400;color:#6B6590}
+.ficha input,.ficha textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid #D9D5E7;border-radius:14px;font:inherit;font-size:16px;color:#080436;background:#FAF9FF}
+.ficha textarea{min-height:84px;resize:vertical}
+.ficha input:focus-visible,.ficha textarea:focus-visible{outline:3px solid #76E4FF;outline-offset:1px;border-color:#080436}
+.ficha .boton{margin-top:6px}
+.ficha__cerrar{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:#F3F2FF;color:#080436;font-size:22px;line-height:1;cursor:pointer}
+.ficha__nota{margin:0;font-size:13px;color:#6B6590;text-align:center}
 @media (prefers-reduced-motion:reduce){.punto-vivo{animation:none}.opcion,.boton,.ingresar{transition:none}.opcion:hover,.boton:hover{transform:none}}
 .wa-flotante{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:55;display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:#25D366;box-shadow:0 10px 28px rgb(0 0 0 / .35);transition:transform .2s ease}.wa-flotante:hover{transform:scale(1.07)}.wa-flotante:focus-visible{outline:3px solid #76E4FF;outline-offset:3px}.wa-flotante svg{width:32px;height:32px}body::after{content:"";display:block;height:88px}@media (prefers-reduced-motion:reduce){.wa-flotante{transition:none}.wa-flotante:hover{transform:none}}
 </style>
@@ -113,8 +133,40 @@ h2{margin:14px 0 6px;font:700 clamp(24px,2.4vw,28px)/1.15 'Instrument Sans',syst
         <p class="nota">Acceso gratis por ahora para proveedores.</p>
       </div>
     </article>
+    <article class="opcion opcion--partner">
+      <div class="opcion__visual" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="24" r="14"/><path d="m25 24 5 5 9-10"/><path d="M23 35 18 56l14-7 14 7-5-21"/></svg>
+      </div>
+      <div class="opcion__cuerpo">
+        <span class="insignia">Programa de partners</span>
+        <h2>Convertite en partner certificado</h2>
+        <p>Formate como consultor de negocios digitales y trabajá con la tecnología de Gesicom.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Recibís la formación para ser consultor de negocios de productos físicos, digitales o servicios</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Revendés Gesicom como afiliado, con 15 % de comisión sobre la mensualidad</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Cobrás implementaciones high ticket con la tecnología de Gesicom</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Montás negocios en cualquier parte del mundo</span></li>
+        </ul>
+        <button class="boton boton--verde" type="button" id="abrir-partner" data-campo="empezar_partner">Quiero unirme <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <p class="nota">Dejás tus datos y seguimos por WhatsApp.</p>
+      </div>
+    </article>
   </div>
 </main>
+<dialog class="ficha" id="ficha-partner" aria-labelledby="ficha-titulo">
+  <form id="form-partner" novalidate>
+    <button class="ficha__cerrar" type="button" id="cerrar-partner" aria-label="Cerrar">×</button>
+    <h2 id="ficha-titulo">Quiero ser partner certificado</h2>
+    <p class="ficha__bajada">Completá tus datos y te escribimos por WhatsApp.</p>
+    <label>Nombre y apellido<input name="nombre" autocomplete="name" required></label>
+    <label>WhatsApp <span>(con código de país)</span><input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="+595 981 000 000" required></label>
+    <label>Correo<input name="correo" type="email" autocomplete="email" required></label>
+    <label>País y ciudad<input name="pais" autocomplete="country-name" required></label>
+    <label>¿A qué te dedicás hoy? <span>(opcional)</span><textarea name="hoy"></textarea></label>
+    <button class="boton boton--verde" type="submit">Enviar por WhatsApp <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <p class="ficha__nota">Se abre WhatsApp con tu mensaje listo para enviar.</p>
+  </form>
+</dialog>
 <footer class="pie">
   <a href="https://gesicomm.com/privacy">Política de privacidad</a>
   <a href="https://gesicomm.com/terms">Términos y condiciones</a>
@@ -128,6 +180,26 @@ h2{margin:14px 0 6px;font:700 clamp(24px,2.4vw,28px)/1.15 'Instrument Sans',syst
   var p=new URLSearchParams(location.search);
   if(p.get('billing')==='annual'){document.getElementById('opcion-negocio').href='/solicitar-prueba?billing=annual';}
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-campo^="empezar_"]');if(!a)return;try{window.fbq&&window.fbq('trackCustom','EligeCamino',{camino:a.getAttribute('data-campo')});}catch(_){}});
+})();
+
+// Partner certificado: formulario que abre WhatsApp con los datos escritos.
+(function(){
+  var d=document.getElementById('ficha-partner'),f=document.getElementById('form-partner');
+  if(!d||!f)return;
+  document.getElementById('abrir-partner').addEventListener('click',function(){d.showModal();f.elements.nombre.focus();});
+  document.getElementById('cerrar-partner').addEventListener('click',function(){d.close();});
+  d.addEventListener('click',function(e){if(e.target===d)d.close();});
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!f.reportValidity())return;
+    var v=function(n){return f.elements[n].value.trim();};
+    var texto='Hola, quiero ser partner certificado de Gesicom.\n\nNombre: '+v('nombre')+'\nWhatsApp: '+v('whatsapp')+'\nCorreo: '+v('correo')+'\nPaís y ciudad: '+v('pais')+(v('hoy')?'\nA qué me dedico: '+v('hoy'):'');
+    try{window.fbq&&window.fbq('trackCustom','SolicitudPartner');}catch(_){}
+    var url='https://wa.me/595981722333?text='+encodeURIComponent(texto);
+    d.close();
+    var w=window.open(url,'_blank');
+    if(w){try{w.opener=null;}catch(_){}}else{location.href=url;}
+  });
 })();
 </script>
 </body>
