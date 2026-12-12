@@ -181,7 +181,7 @@ def vestir_registro(logo):
     empezar.write_text(t)
     for nombre in ('solicitar-prueba.html', 'crear-cuenta.html'):
         ruta = WEB / nombre
-        texto = re.sub(r'<!--gc-piel-sitio-->.*?<!--/gc-piel-sitio-->', '', ruta.read_text(), flags=re.S)
+        texto = re.sub(r'\n*<!--gc-piel-sitio-->.*?<!--/gc-piel-sitio-->\n*', '\n', ruta.read_text(), flags=re.S)
         texto, n = re.subn(r'<a class="logo" href="/">.*?</a>',
                            f'<a class="logo" href="/"><img src="{logo}" width="640" height="161" alt="Gesicom"></a>',
                            texto, count=1, flags=re.S)
