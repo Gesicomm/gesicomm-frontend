@@ -18,7 +18,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media=\'all\'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"></noscript>
 <style>
 /* ==========================================================================
    DESIGN SYSTEM · Site SaaS 01 (escuro grafite com laranja, painéis animados)
@@ -1198,8 +1198,10 @@ ul { padding: 0; list-style: none; }
 <script id="gc-meta-pixel">
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];
+var cargar=function(){t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)};
+var listo=function(){'requestIdleCallback' in f?f.requestIdleCallback(cargar,{timeout:2500}):setTimeout(cargar,1200)};
+b.readyState==='complete'?listo():f.addEventListener('load',listo,{once:true})}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','3636737413142726');
 fbq('track','PageView');
@@ -1252,7 +1254,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
     <section class="hero">
         <picture class="hero__ondas" aria-hidden="true">
             <source media="(max-width: 767px)" srcset="/brand/sitio/hero-ondas-mobile.2c98ec2269b2.webp" width="720" height="1280" data-campo="hero_ondas_mobile">
-            <img src="/brand/sitio/hero-ondas-desktop.a943a587e00e.webp" width="2240" height="960" alt="" data-campo="hero_ondas_desktop">
+            <img src="/brand/sitio/hero-ondas-desktop.a943a587e00e.webp" fetchpriority="high" width="2240" height="960" alt="" data-campo="hero_ondas_desktop">
         </picture>
         <div class="hero__bolhas" aria-hidden="true">
             <svg xmlns="http://www.w3.org/2000/svg"><defs><filter id="hero-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur"/><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8" result="goo"/><feBlend in="SourceGraphic" in2="goo"/></filter></defs></svg>

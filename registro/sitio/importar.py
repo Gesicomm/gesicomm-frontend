@@ -49,8 +49,10 @@ LEGALES_CSS = ('.rodape__legal{display:flex;flex-wrap:wrap;gap:var(--esp-2) var(
 PIXEL = """<script id="gc-meta-pixel">
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];
+var cargar=function(){t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)};
+var listo=function(){'requestIdleCallback' in f?f.requestIdleCallback(cargar,{timeout:2500}):setTimeout(cargar,1200)};
+b.readyState==='complete'?listo():f.addEventListener('load',listo,{once:true})}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','3636737413142726');
 fbq('track','PageView');
@@ -135,6 +137,11 @@ def main(carpeta):
         texto = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + NOSCRIPT, texto, count=1)
         texto = texto.replace('</body>', MEDICION + '</body>', 1)
         texto = texto.replace('</body>', BOTON_WA + '</body>', 1)
+        texto, nf = re.subn(r'<link href="(https://fonts\.googleapis\.com/css2\?[^"]+)" rel="stylesheet">',
+                            r'<link rel="preload" as="style" href="\1"><link rel="stylesheet" href="\1" media="print" onload="this.media=\'all\'"><noscript><link rel="stylesheet" href="\1"></noscript>', texto)
+        assert nf == 1, (origen, 'fuentes', nf)
+        texto, nh = re.subn(r'(<img src="/brand/sitio/hero-ondas-desktop\.[0-9a-f]+\.webp")', r'\1 fetchpriority="high"', texto)
+        texto = re.sub(r'<img src="(https://cdn\.shopify\.com/[^"]+)"(?![^>]*loading=)', r'<img src="\1" loading="lazy" decoding="async"', texto)
         texto = texto.replace('</head>', '<style>' + BOTON_WA_CSS + '</style>\n</head>', 1)
         assert 'wa-flotante{' in texto, origen
         assert '.html"' not in re.sub(r'https?://[^"]*', '', texto), origen
