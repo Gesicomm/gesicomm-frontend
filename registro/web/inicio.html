@@ -982,6 +982,43 @@ ul { padding: 0; list-style: none; }
 .card-caso__item--gesicom + .card-caso__item { border-top: 0; }
 .ventana__barra span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 @media (min-width: 768px) { .card-caso { grid-template-columns: 1.15fr 0.85fr; gap: var(--esp-6); } }
+/* Ronda 2 de Andrés (2026-12-11) */
+.texto-celeste { color: #76E4FF; }
+.juntar { gap: 1rem; }
+.juntar__titulo, .juntar__correcto { display: inline-flex; align-items: center; gap: .4rem; margin: 0; font-family: var(--fonte-mono); font-size: var(--fs-mini); letter-spacing: .08em; text-transform: uppercase; }
+.juntar__titulo svg, .juntar__correcto svg { width: 1rem; height: 1rem; }
+.juntar__titulo--no { color: #FF5C72; }
+.juntar__piezas { list-style: none; margin: 0; padding: 0; }
+.juntar .juntar__pieza { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid rgb(247 23 53 / .55) !important; background: rgb(247 23 53 / .1); color: #FFC2CB; opacity: 1; transform: none; }
+.juntar__pieza svg { width: .85rem; height: .85rem; color: #FF5C72; flex-shrink: 0; }
+.juntar__pieza s { text-decoration-color: #FF5C72; text-decoration-thickness: 2px; }
+.juntar__flecha { color: #2BD47D; display: grid; }
+.juntar__flecha svg { width: 2rem; height: 2rem; }
+.juntar__si { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .8rem; margin: 0; }
+.juntar__si .juntar__gesicom { box-shadow: 0 0 0 3px #2BD47D, 0 10px 30px rgb(43 212 125 / .25); }
+.juntar__correcto { color: #2BD47D; font-weight: 600; }
+.card-caso__item strong svg { width: 1em; height: 1em; flex-shrink: 0; }
+.card-caso__item--no { margin-block: 0 var(--esp-2); padding: var(--esp-4); border: 1px solid rgb(247 23 53 / .3) !important; border-radius: var(--raio-pequeno); background: #FFF1F3; color: #6B5A66; }
+.card-caso__item--no strong { display: flex; align-items: center; gap: .4rem; margin-bottom: .3em; font-family: var(--fonte-titulo); color: #C8102E; text-decoration: line-through; text-decoration-thickness: 2px; }
+.card-caso__item--gesicom { border-color: rgb(43 212 125 / .6); background: #EEFBF4; }
+.card-caso__item--gesicom strong { display: flex; align-items: center; gap: .4rem; color: #0E7A45; }
+.card-caso__item--gesicom strong svg { width: 1.1em; height: 1.1em; padding: .15em; border-radius: 50%; background: #2BD47D; color: #fff; }
+.card-caso__item--incluye { border-top: 0 !important; padding-top: var(--esp-2); }
+.catalogo-fotos { list-style: none; margin: 0; padding: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #F3F2FF; }
+.catalogo-fotos li { aspect-ratio: 1; display: grid; place-items: center; padding: 8%; border-radius: 10px; background: #fff; border: 1px solid #D9D5E7; }
+.card-caso .catalogo-fotos img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 0; }
+.card-caso__visual--foto img { object-position: center; aspect-ratio: 16 / 10 !important; }
+/* Ronda 3 de Andrés (2026-12-11) */
+.vantagem__visual.moldura:has(> .cascada), .vantagem__visual.moldura:has(> .panel-lista), .vantagem__visual.moldura:has(> .mock) { padding: var(--esp-5); display: grid; place-items: center; }
+.moldura > .cascada, .moldura > .panel-lista { width: 100%; margin: 0; }
+.vantagens--ds { padding-top: 0; }
+.vantagens--ds .modulos__texto { margin: var(--esp-4) auto 0; max-width: 46rem; text-align: center; color: var(--cor-texto-suave); }
+.vantagem__visual .captura__nota { margin: var(--esp-3) 0 0; color: #080436; opacity: .8; text-align: center; }
+.ds__enlaces { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--esp-6); margin-top: var(--esp-7); }
+.provas--solo .provas__grade { grid-template-columns: minmax(0, 1fr) !important; max-width: 44rem; margin-inline: auto; }
+.provas--solo .card-vidro { text-align: center; }
+.provas--solo .provas__conteudo { display: grid; justify-items: center; }
+.quien .rotulo .punto-vivo { margin-left: 0; }
 .rodape__firma { margin-top: var(--esp-4); font-family: var(--fonte-titulo); font-weight: 600; font-size: var(--fs-lead); }
 </style>
 <style id="css-gesicom-comun">
@@ -1220,8 +1257,8 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
         <div class="container hero__grade">
             <div class="hero__texto">
                 <span class="rotulo" data-entrada><i class="punto-vivo" aria-hidden="true"></i><span data-embaralhar data-campo="hero_rotulo">Ecosistema Integral de Negocios Digitales</span></span>
-                <h1 class="hero__titulo" data-entrada style="--atraso: 100ms" data-campo="hero_titulo">Dejá de armar tu negocio digital <span class="destaque-gradiente">por partes.</span></h1>
-                <p class="hero__subtitulo" data-entrada style="--atraso: 200ms" data-campo="hero_subtitulo">Con Gesicom tenés la formación, la tecnología y el acompañamiento para vender <strong>productos físicos, digitales o servicios</strong>, en un solo lugar, por US$47 al mes.</p>
+                <h1 class="hero__titulo" data-entrada style="--atraso: 100ms" data-campo="hero_titulo">Dejá de intentar armar tu negocio digital <span class="destaque-gradiente">por partes.</span></h1>
+                <p class="hero__subtitulo" data-entrada style="--atraso: 200ms" data-campo="hero_subtitulo">Con Gesicom tenés la formación, la tecnología y el acompañamiento necesarios para vender <strong>productos físicos, digitales o servicios</strong> en un solo lugar, por solo US$47 al mes.</p>
                 <div class="hero__prova" data-entrada style="--atraso: 250ms">
                     <div class="hero__item">
                         <span class="hero__rostos" aria-hidden="true">
@@ -1309,9 +1346,9 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
     
     <section class="secao apresentacao">
         <div class="container">
-            <h2 class="titulo-secao titulo-secao--centro" data-entrada data-campo="apresentacao_titulo">Armar tu negocio por partes te sale caro. <span class="destaque-gradiente">Reuní todo en un solo lugar.</span></h2>
-            <p class="apresentacao__texto" data-entrada style="--atraso: 120ms" data-campo="apresentacao_texto">Un curso para desarrollar cada habilidad, una herramienta para cada proceso y nadie que te ayude a unirlas. Pagás varias suscripciones, pasás horas conectándolas y, a fin de mes, sabés cuánto facturaste pero no cuánto te quedó. <strong>En Gesicom, la formación, la tecnología y el acompañamiento ya vienen conectados: aprendés, implementás y medís tu negocio en la misma cuenta.</strong></p>
-            <div class="juntar" aria-label="Cursos sueltos, una tienda, un CRM, bots, embudos, anuncios y planillas se reúnen en Gesicom" data-entrada><div class="juntar__piezas" aria-hidden="true"><span class="juntar__pieza" style="--i:0">Cursos sueltos</span><span class="juntar__pieza" style="--i:1">Una tienda</span><span class="juntar__pieza" style="--i:2">Un CRM</span><span class="juntar__pieza" style="--i:3">Bots</span><span class="juntar__pieza" style="--i:4">Embudos</span><span class="juntar__pieza" style="--i:5">Anuncios</span><span class="juntar__pieza" style="--i:6">Planillas</span></div><span class="juntar__flecha" aria-hidden="true">↓</span><span class="juntar__gesicom"><img src="/brand/sitio/gesicom-simbolo.5ba665c38cec.webp" width="26" height="26" alt="">Gesicom</span></div>
+            <h2 class="titulo-secao titulo-secao--centro" data-entrada data-campo="apresentacao_titulo">Armar un negocio digital por partes te sale muy caro. <span class="destaque-gradiente">Mejor reuní todo en un solo lugar.</span></h2>
+            <p class="apresentacao__texto" data-entrada style="--atraso: 120ms" data-campo="apresentacao_texto">Comprás cursos y capacitaciones para desarrollar cada habilidad, adquirís una herramienta para cada proceso y, lo peor, nadie te guía para unirlas. Pagás numerosas suscripciones, pasás horas intentando conectarlas y, a fin de mes, a duras penas sabés cuánto facturaste, pero no cuánto te quedó. <strong>En Gesicom, la formación, la tecnología y el acompañamiento ya vienen conectados: aprendés, implementás y medís tu negocio en la misma cuenta.</strong></p>
+            <div class="juntar" data-entrada><p class="juntar__titulo juntar__titulo--no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Así no</p><ul class="juntar__piezas"><li class="juntar__pieza" style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><s>Cursos sueltos</s></li><li class="juntar__pieza" style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><s>Constructores de webs</s></li><li class="juntar__pieza" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><s>Contratar un CRM</s></li><li class="juntar__pieza" style="--i:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><s>Adquirir bots de IA</s></li><li class="juntar__pieza" style="--i:4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><s>Contratar embudos de venta</s></li><li class="juntar__pieza" style="--i:5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><s>Contratar editores de video</s></li><li class="juntar__pieza" style="--i:6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><s>Llevar las cuentas en planillas</s></li></ul><span class="juntar__flecha" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></span><p class="juntar__si"><span class="juntar__gesicom"><img src="/brand/sitio/gesicom-simbolo.5ba665c38cec.webp" width="26" height="26" alt="">Gesicom</span><span class="juntar__correcto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Esto sí es lo correcto</span></p></div>
             
             <figure class="apresentacao__imagem apresentacao__imagem--captura" data-entrada>
                 <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Mi dashboard</span></div>
@@ -1353,7 +1390,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                 </ul>
             </div>
         </div>
-        <p class="integracoes__mais" data-campo="integracoes_mais">y lo demás ya viene adentro</p>
+        <p class="integracoes__mais" data-campo="integracoes_mais">y todo lo demás ya lo encontrás incluido en tu suscripción</p>
     </section>
 
     
@@ -1362,7 +1399,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
         <div class="container">
             <div class="casos__bloco" data-entrada>
                 <div class="casos__topo">
-                    <h2 class="casos__titulo" data-campo="casos_titulo">¿Qué vendés? Gesicom funciona para tu modelo</h2>
+                    <h2 class="casos__titulo" data-campo="casos_titulo">¿Qué vendés? Gesicom funciona para cada modelo de negocio digital</h2>
                     <div class="casos__setas">
                         <button class="seta" type="button" data-carrossel="anterior" aria-label="Modelo anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
                         <button class="seta" type="button" data-carrossel="proximo" aria-label="Modelo siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -1371,58 +1408,47 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
 
                 <div class="casos__trilho" data-carrossel-trilho tabindex="0" aria-label="Modelos de negocio, deslizá hacia los costados">
                     <article class="card-caso">
-                        <figure data-campo="caso_1_imagem" class="card-caso__visual"><div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Catálogo de productos</span></div><img src="/brand/sitio/app-catalogo-productos.f3d07677db5e.webp" width="772" height="350" alt="Productos del catálogo de proveedores de Gesicom, con lo que te cuesta cada uno" loading="lazy"></div></figure>
+                        <figure class="card-caso__visual" data-campo="caso_1_imagem"><div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Catálogo de proveedores</span></div><ul class="catalogo-fotos"><li><img src="https://cdn.shopify.com/s/files/1/0635/5750/1127/files/BG-05_--1.jpg?v=1782418558&amp;width=320" width="320" height="320" alt="Kit de cortadora de pelo" loading="lazy"></li><li><img src="https://cdn.shopify.com/s/files/1/0635/5750/1127/files/rga-529038.jpg?v=1794591286&amp;width=320" width="320" height="320" alt="Set de mancuernas" loading="lazy"></li><li><img src="https://cdn.shopify.com/s/files/1/0635/5750/1127/files/f1_787ef014-f33d-40b7-9d02-12bd3280ca6e.jpg?v=1782218666&amp;width=320" width="320" height="320" alt="Auriculares con micrófono" loading="lazy"></li><li><img src="https://cdn.shopify.com/s/files/1/0635/5750/1127/files/ChatGPTImage2feb2026_12_54_58.png?v=1770047877&amp;width=320" width="320" height="320" alt="Picadora eléctrica" loading="lazy"></li><li><img src="https://cdn.shopify.com/s/files/1/0635/5750/1127/files/630637-1_dc516907-150a-4776-96bb-e8d4ecb63ae6.jpg?v=1779395580&amp;width=320" width="320" height="320" alt="Bolso de mano" loading="lazy"></li><li><img src="https://cdn.shopify.com/s/files/1/0635/5750/1127/files/bamba-instantcare-1200-look-brush_ff81fj_1.png?v=1788367523&amp;width=320" width="320" height="320" alt="Cepillo alisador" loading="lazy"></li></ul></div></figure>
                         <div>
                             <span class="card-caso__codigo" data-campo="caso_1_codigo">#Modelo-01</span>
                             <h3 class="card-caso__titulo" data-campo="caso_1_titulo">Productos físicos</h3>
-                            <p class="card-caso__item" data-campo="caso_1_desafio"><strong>La manera tradicional:</strong> comprás la mercadería a un proveedor, armás la tienda en una plataforma, atendés los pedidos en el WhatsApp y anotás los envíos en una planilla. Son cuatro lugares que no se hablan, y a fin de mes no sabés cuánto ganaste.</p>
-                            <p class="card-caso__item card-caso__item--gesicom" data-campo="caso_1_solucao"><strong>Con Gesicom:</strong> elegís la mercadería en el catálogo de proveedores, la vendés en tu tienda, confirmás cada pedido por WhatsApp y seguís cada envío hasta la entrega. Al final ves cuánto te quedó, producto por producto.</p>
-                            <p class="card-caso__item" data-campo="caso_1_resultado"><strong>Incluye:</strong> proveedores, tienda, campañas, CRM y bots, tu propio departamento de envíos y panel de números.</p>
+                            <p class="card-caso__item card-caso__item--no" data-campo="caso_1_desafio"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>La manera tradicional</strong>Comprás la mercadería a un proveedor local o te proveés de algún catálogo público de baja calidad y sin garantía. Armás tu tienda en una plataforma externa, atendés los pedidos en el WhatsApp y anotás los envíos en una planilla. Son cuatro procesos que se llevan por separado y no se comunican, y a fin de mes no lográs saber exactamente cuánto ganaste ni qué tenés que mejorar para escalar.</p>
+                            <p class="card-caso__item card-caso__item--gesicom" data-campo="caso_1_solucao"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Con Gesicom</strong>Te proveés desde China, São Paulo, Ciudad del Este o Asunción, o desde nuestro catálogo privado de mercadería de alta calidad y con garantía. Montás todo tu marketing (tu web, tus anuncios y tus campañas), hacés el seguimiento de ventas y el logístico, y medís todos tus indicadores en un solo lugar. A fin de mes sabés exactamente cuánto te quedó, producto por producto, y qué mejorar.</p>
+                            <p class="card-caso__item card-caso__item--incluye" data-campo="caso_1_resultado"><strong>Incluye:</strong> catálogo privado de proveedores, importación, tienda, campañas, CRM y bots, tu propio departamento de envíos y panel de números.</p>
                             <a class="card-caso__botao" href="/fisicos" data-campo="caso_1_link">Ver cómo funciona</a>
                         </div>
                     </article>
                     <article class="card-caso">
-                        <figure data-campo="caso_2_imagem" class="card-caso__visual"><div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Mi E-commerce</span></div><img src="/brand/sitio/app-tienda.d140fc85a40b.webp" width="1568" height="746" alt="Editor de la tienda de Gesicom con la vista previa de una tienda publicada" loading="lazy"></div></figure>
+                        <figure class="card-caso__visual" data-campo="caso_2_imagem"><div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Espacio digital</span></div><img src="/brand/sitio/app-hub-digital.7e3e215c156a.webp" width="1568" height="746" alt="Espacio de productos digitales de Gesicom: constructor de embudos, gestor de contenido, marketing y CRM" loading="lazy"></div></figure>
                         <div>
                             <span class="card-caso__codigo" data-campo="caso_2_codigo">#Modelo-02</span>
-                            <h3 class="card-caso__titulo" data-campo="caso_2_titulo">Dropshipping</h3>
-                            <p class="card-caso__item" data-campo="caso_2_desafio"><strong>La manera tradicional:</strong> querés vender sin comprar stock, pero buscar proveedores confiables, cargar los productos y coordinar quién envía cada pedido te lleva semanas.</p>
-                            <p class="card-caso__item card-caso__item--gesicom" data-campo="caso_2_solucao"><strong>Con Gesicom:</strong> elegís productos del catálogo de Gesicom y los publicás en tu tienda. Cuando entra un pedido, los proveedores de envío de Gesicom lo preparan y lo entregan. Vos te ocupás de vender.</p>
-                            <p class="card-caso__item" data-campo="caso_2_resultado"><strong>Incluye:</strong> catálogo, tienda con IA, campañas y los proveedores de envío de Gesicom.</p>
-                            <a class="card-caso__botao" href="/fisicos#dropshipping" data-campo="caso_2_link">Ver cómo funciona</a>
+                            <h3 class="card-caso__titulo" data-campo="caso_2_titulo">Productos digitales</h3>
+                            <p class="card-caso__item card-caso__item--no" data-campo="caso_2_desafio"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>La manera tradicional</strong>Contratás un constructor web, una IA o a una persona para que te arme la página. Después conectás tus redes, creás y editás el contenido y lo publicás a mano en cada red, lo que te lleva horas. Rastreás a mano de dónde vienen tus leads y pagás por separado una herramienta para automatizar Instagram, un CRM para el seguimiento y un bot de IA para WhatsApp. Al final juntás todo en una planilla para intentar saber qué creativos te trajeron ventas.</p>
+                            <p class="card-caso__item card-caso__item--gesicom" data-campo="caso_2_solucao"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Con Gesicom</strong>Armás tus embudos, programás tu contenido, montás tus campañas, manejás tu CRM y tus bots y hacés el seguimiento de cada prospecto, todo incluido en la misma cuenta. Sabés en detalle de dónde viene cada venta.</p>
+                            <p class="card-caso__item card-caso__item--incluye" data-campo="caso_2_resultado"><strong>Incluye:</strong> constructor de embudos con IA, tutor de edición con IA, Media Buyer con IA para tu publicidad, community manager con IA para publicar tu contenido, CRM con seguimiento y bots de WhatsApp.</p>
+                            <a class="card-caso__botao" href="/digitales" data-campo="caso_2_link">Ver cómo funciona</a>
                         </div>
                     </article>
                     <article class="card-caso">
-                        <figure data-campo="caso_3_imagem" class="card-caso__visual"><div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Espacio digital</span></div><img src="/brand/sitio/app-hub-digital.7e3e215c156a.webp" width="1568" height="746" alt="Espacio de productos digitales de Gesicom: constructor de embudos, gestor de contenido, marketing y CRM" loading="lazy"></div></figure>
+                        <figure class="card-caso__visual" data-campo="caso_3_imagem"><div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · CRM</span></div><img src="/brand/sitio/app-crm.1ea8e3ee4e3d.webp" width="1568" height="746" alt="CRM de Gesicom con las oportunidades ordenadas por etapa" loading="lazy"></div></figure>
                         <div>
                             <span class="card-caso__codigo" data-campo="caso_3_codigo">#Modelo-03</span>
-                            <h3 class="card-caso__titulo" data-campo="caso_3_titulo">Productos digitales</h3>
-                            <p class="card-caso__item" data-campo="caso_3_desafio"><strong>La manera tradicional:</strong> el curso en una plataforma, los videos en otra, el checkout en otra y los prospectos en una planilla. Pagás varias suscripciones y no sabés qué contenido trajo cada venta.</p>
-                            <p class="card-caso__item card-caso__item--gesicom" data-campo="caso_3_solucao"><strong>Con Gesicom:</strong> armás el embudo de tu curso, programa o ebook, creás y editás el contenido con IA, lo publicás en tus redes y seguís a cada prospecto en el pipeline hasta que compra.</p>
-                            <p class="card-caso__item" data-campo="caso_3_resultado"><strong>Incluye:</strong> embudos con tutor de IA, edición con IA, publicación en redes y pipeline.</p>
-                            <a class="card-caso__botao" href="/digitales" data-campo="caso_3_link">Ver cómo funciona</a>
+                            <h3 class="card-caso__titulo" data-campo="caso_3_titulo">Servicios</h3>
+                            <p class="card-caso__item card-caso__item--no" data-campo="caso_3_desafio"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>La manera tradicional</strong>Muchos profesionales no tienen web y trabajan solo con Instagram, Facebook o TikTok. Las consultas llegan sueltas, se responden a mano y se anotan en una planilla o en un CRM aparte, y hace falta una secretaria para seguirlas hasta que la persona llega al turno. Encima, las agencias proponen 10 o 12 reels al mes y un post por día que no traen clientes.</p>
+                            <p class="card-caso__item card-caso__item--gesicom" data-campo="caso_3_solucao"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Con Gesicom</strong>Tenés un ecosistema pensado para hacer crecer un negocio de servicios de forma profesional: páginas web, embudos, creación, edición y publicación de contenido, publicidad, bots, seguimiento y gestión, conectados en la misma cuenta hasta el turno confirmado.</p>
+                            <p class="card-caso__item card-caso__item--incluye" data-campo="caso_3_resultado"><strong>Incluye:</strong> páginas y embudos, mini chat de Instagram, bots de WhatsApp, contenido con IA, campañas y pipeline con el origen de cada cliente.</p>
+                            <a class="card-caso__botao" href="/servicios" data-campo="caso_3_link">Ver cómo funciona</a>
                         </div>
                     </article>
                     <article class="card-caso">
-                        <figure data-campo="caso_4_imagem" class="card-caso__visual"><div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · CRM</span></div><img src="/brand/sitio/app-crm.1ea8e3ee4e3d.webp" width="1568" height="746" alt="CRM de Gesicom con las oportunidades ordenadas por etapa" loading="lazy"></div></figure>
+                        <figure class="card-caso__visual card-caso__visual--foto" data-campo="caso_4_imagem"><img src="/brand/sitio/andres-microfono.97905a3c93b4.webp" width="960" height="540" alt="Andrés Mejía en una sesión en vivo, hablando al micrófono" loading="lazy"></figure>
                         <div>
-                            <span class="card-caso__codigo" data-campo="caso_4_codigo">#Modelo-04</span>
-                            <h3 class="card-caso__titulo" data-campo="caso_4_titulo">Servicios</h3>
-                            <p class="card-caso__item" data-campo="caso_4_desafio"><strong>La manera tradicional:</strong> las consultas llegan por Instagram y WhatsApp, se responden cuando se puede y muchas se enfrían antes de agendar el turno.</p>
-                            <p class="card-caso__item card-caso__item--gesicom" data-campo="caso_4_solucao"><strong>Con Gesicom:</strong> para clínicas, consultorías o agencias. El mini chat de Instagram y los bots de WhatsApp responden al instante, y el pipeline te muestra de dónde vino cada persona y en qué paso está, hasta el turno confirmado.</p>
-                            <p class="card-caso__item" data-campo="caso_4_resultado"><strong>Incluye:</strong> mini chat de Instagram, bots de WhatsApp, embudos y pipeline con origen.</p>
-                            <a class="card-caso__botao" href="/servicios" data-campo="caso_4_link">Ver cómo funciona</a>
-                        </div>
-                    </article>
-                    <article class="card-caso">
-                        <figure data-campo="caso_5_imagem" class="card-caso__visual card-caso__visual--foto"><img src="/brand/sitio/andres-mejia.68e9ff26158f.webp" width="720" height="900" alt="Andrés Mejía explicando frente a una pizarra" loading="lazy"></figure>
-                        <div>
-                            <span class="card-caso__codigo" data-campo="caso_5_codigo">#Para-todos</span>
-                            <h3 class="card-caso__titulo" data-campo="caso_5_titulo">Formación y acompañamiento</h3>
-                            <p class="card-caso__item" data-campo="caso_5_desafio"><strong>La manera tradicional:</strong> comprás un curso para cada habilidad y una herramienta para cada proceso, y después te toca implementarlo solo, sin nadie que revise lo que hacés.</p>
-                            <p class="card-caso__item card-caso__item--gesicom" data-campo="caso_5_solucao"><strong>Con Gesicom:</strong> aprendés en la escuela de Tu Segunda Empresa cómo funciona tu modelo y cómo implementarlo en Gesicom, y lo revisás en vivo con nosotros, mientras tu suscripción esté activa.</p>
-                            <p class="card-caso__item" data-campo="caso_5_resultado"><strong>Incluye:</strong> una sesión de onboarding personalizada y 5 sesiones grupales en vivo por semana.</p>
-                            <a class="card-caso__botao" href="/solicitar-prueba" data-demo data-campo="caso_5_link">Probalo 3 días gratis</a>
+                            <span class="card-caso__codigo" data-campo="caso_4_codigo">#Para-todos</span>
+                            <h3 class="card-caso__titulo" data-campo="caso_4_titulo">Formación y acompañamiento</h3>
+                            <p class="card-caso__item card-caso__item--no" data-campo="caso_4_desafio"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>La manera tradicional</strong>Comprás numerosos cursos y capacitaciones para desarrollar cada habilidad y una herramienta diferente para cada proceso, para después intentar conectarlo todo a ciegas y sin orientación.</p>
+                            <p class="card-caso__item card-caso__item--gesicom" data-campo="caso_4_solucao"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Con Gesicom</strong>Aprendés en nuestro programa de formación <b>Tu Segunda Empresa (T2E)</b> cómo funciona tu modelo y cómo implementarlo en Gesicom, y después lo revisás en vivo con nuestro equipo de soporte, mientras tu suscripción esté activa.</p>
+                            <p class="card-caso__item card-caso__item--incluye" data-campo="caso_4_resultado"><strong>Incluye:</strong> una sesión de onboarding personalizada, 5 sesiones grupales en vivo de auditoría por semana y todo el conocimiento para montar un negocio de productos físicos, digitales o servicios: los procesos, los embudos y la metodología completa.</p>
+                            <a class="card-caso__botao" href="/solicitar-prueba" data-demo data-campo="caso_4_link">Probalo 3 días gratis</a>
                         </div>
                     </article>
                 </div>
@@ -1441,7 +1467,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                     <h2 class="titulo-secao">Aprendé. Implementá. Escalá.</h2>
                     <p>No tenés que aprender a operar mejor cada herramienta. Armás un sistema que hace el trabajo siguiendo tus instrucciones. <strong>Vos dirigís. La IA ejecuta.</strong></p>
                 </div>
-                <div class="metodo__grade" data-entrada-grupo data-passo="120"><article class="metodo__col"><span class="metodo__num">01</span><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span><h3>Aprendé</h3><p>La formación de Tu Segunda Empresa para tu modelo de negocio: cómo funciona cada modelo y cómo implementarlo en Gesicom.</p></article><article class="metodo__col"><span class="metodo__num">02</span><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/></svg></span><h3>Implementá</h3><p>La tecnología ya armada: tienda, embudos, pedidos, flujos de WhatsApp, logística y tus números, conectados entre sí.</p></article><article class="metodo__col"><span class="metodo__num">03</span><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><h3>Escalá</h3><p>Tus números en palabras simples y 5 sesiones grupales en vivo por semana para corregir a tiempo. Arrancás con una sesión de onboarding.</p></article></div>
+                <div class="metodo__grade" data-entrada-grupo data-passo="120"><article class="metodo__col"><span class="metodo__num">01</span><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span><h3>Aprendé</h3><p>Tenés acceso al programa de formación Tu Segunda Empresa para aprender en detalle cómo montar, operar y escalar el modelo de negocio digital que elijas (productos físicos, productos digitales o servicios) y cómo implementarlo en Gesicom.</p></article><article class="metodo__col"><span class="metodo__num">02</span><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/></svg></span><h3>Implementá</h3><p>La tecnología ya está armada: tiendas, embudos, pedidos, flujos de WhatsApp, CRM, logística, seguimiento, publicación e indicadores, todo conectado entre sí.</p></article><article class="metodo__col"><span class="metodo__num">03</span><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><h3>Escalá</h3><p>Nuestro sistema de seguimiento, medición y gestión te muestra de un vistazo todos los indicadores de tu negocio, para que tomes las decisiones que te permiten escalar y aumentar tus utilidades.</p></article></div>
             </div>
         </div>
     </section>
@@ -1449,14 +1475,14 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
         <div class="container">
             <div class="vantagens__topo">
                 <span class="rotulo" data-entrada>El producto, mostrado</span>
-                <h2 class="titulo-secao titulo-secao--centro" data-entrada style="--atraso: 100ms">Tu negocio, de punta a punta, en la misma cuenta</h2>
+                <h2 class="titulo-secao titulo-secao--centro" data-entrada style="--atraso: 100ms">Tu negocio, de punta a punta, <span class="texto-celeste">en la misma cuenta</span></h2>
             </div>
             <div class="vantagens__lista">
                 <article class="vantagem">
                     <div class="vantagem__texto-bloco" data-entrada>
                         <span class="rotulo">01 · Abastecete</span>
                         <h3 class="vantagem__titulo">Conseguí la mercadería sin salir de Gesicom</h3>
-                        <p class="vantagem__texto">Un catálogo de proveedores con miles de productos en más de 20 categorías, más tus productos y tus combos. Ves cuánto te cuesta, a cuánto lo vendés y cuánto ganás, y una alerta te avisa si algo se vende al costo. ¿Querés importar? Pedís un presupuesto desde China, Brasil o Estados Unidos.</p>
+                        <p class="vantagem__texto">Contás con un catálogo de proveedores en constante crecimiento, con miles de productos de alta calidad y con garantía en más de 20 categorías, más tus productos y tus combos. Ves cuánto te cuesta, a cuánto lo vendés y cuánto ganás, y una alerta te avisa si algo se vende al costo. ¿Querés importar? Pedís un presupuesto desde China, Brasil o Estados Unidos.</p>
                     </div>
                     <div class="vantagem__visual moldura" data-rolagem="derecha">
                         <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Catálogo de productos</span></div><img src="/brand/sitio/app-catalogo.2f25d20ace15.webp" width="1568" height="746" alt="Catálogo de productos de Gesicom con proveedor, costo y precio de venta de cada producto" loading="lazy"></div>
@@ -1466,7 +1492,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                     <div class="vantagem__texto-bloco" data-entrada>
                         <span class="rotulo">02 · Vendé</span>
                         <h3 class="vantagem__titulo">Tu tienda, armada por bloques y lista para vender más</h3>
-                        <p class="vantagem__texto">Inicio, categorías, ficha de producto, checkout y las páginas legales ya hechas. Paquetes, order bumps, upsells, combos y oferta flash con cuenta regresiva para subir el ticket. Dominio propio con HTTPS automático. ¿Ya tenés Shopify? La conectás o la clonás.</p>
+                        <p class="vantagem__texto">Te damos una estructura de e-commerce profesional por defecto: inicio, categorías, ficha de producto, checkout y las páginas legales ya armadas. Paquetes, order bumps, upsells, combos y oferta flash con cuenta regresiva para subir el ticket. Y es súper simple: un asistente de IA arma tu sitio con un clic. Dominio propio con HTTPS automático. ¿Ya tenés Shopify? La conectás o la clonás.</p>
                         <a class="vantagem__link" href="/fisicos">Ver productos físicos <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
                     </div>
                     <div class="vantagem__visual moldura moldura--direita" data-rolagem="esquerda">
@@ -1477,7 +1503,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                     <div class="vantagem__texto-bloco" data-entrada>
                         <span class="rotulo">03 · Confirmá</span>
                         <h3 class="vantagem__titulo">Cada pedido sabe qué mensaje le toca hoy</h3>
-                        <p class="vantagem__texto">Cada pedido y cada lead en tabla o kanban, en sus 4 etapas: confirmación, seguimiento del envío, recompra y recuperación. Flujos de WhatsApp ya escritos, como la confirmación de 8 mensajes en 3 días que se detiene sola cuando el cliente responde. Desde tu número, a mano o automático.</p>
+                        <p class="vantagem__texto">Cada pedido y cada lead en tabla o kanban, en sus 4 etapas: confirmación, seguimiento del envío, recompra y recuperación. Flujos de WhatsApp ya escritos, como la confirmación de 8 mensajes en 3 días que se detiene sola cuando el cliente responde. Desde tu número, a mano o automático. Gesicom es una aplicación aprobada por Meta: conectás la API oficial de WhatsApp y activás los bots de seguimiento que te entregamos ya armados, para que los entrenes con lo tuyo.</p>
                     </div>
                     <div class="vantagem__visual moldura" data-rolagem="derecha">
                         <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Gestión comercial</span></div><img src="/brand/sitio/app-pedidos.d6d0b6078402.webp" width="1568" height="746" alt="Gestión comercial de Gesicom: confirmación, seguimiento de envío, recompra y recuperación de cada pedido" loading="lazy"></div>
@@ -1487,7 +1513,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                     <div class="vantagem__texto-bloco" data-entrada>
                         <span class="rotulo">04 · Entregá</span>
                         <h3 class="vantagem__titulo">Armá tu propio departamento de envíos, o apoyate en el de Gesicom</h3>
-                        <p class="vantagem__texto">Creás tus depósitos, vinculás tus couriers y seguís cada paquete: preparado, despachado, entregado o devuelto, con lo cobrado y lo que falta cobrar. Si preferís, la red de Gesicom prepara y entrega tus pedidos. Y facturás con la factura electrónica de la SET.</p>
+                        <p class="vantagem__texto">Creás tus depósitos, vinculás tus couriers y seguís cada paquete: preparado, despachado, entregado o devuelto, con lo cobrado y lo que falta cobrar. Si preferís, la red de Gesicom prepara y entrega tus pedidos. <strong>Y elegís vos:</strong> muchas plataformas te atan a su propio courier porque ahí ganan, y eso baja tus niveles de entrega. En Gesicom trabajás con el courier que mejor te entregue. Y facturás con la factura electrónica de la SET.</p>
                     </div>
                     <div class="vantagem__visual moldura moldura--direita" data-rolagem="esquerda">
                         <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Gestión logística</span></div><img src="/brand/sitio/app-logistica.a01e1924898a.webp" width="1568" height="746" alt="Gestión logística de Gesicom: pedidos por preparar, en logística, entregados e incidencias, con su proveedor de envío" loading="lazy"></div>
@@ -1496,8 +1522,8 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                 <article class="vantagem">
                     <div class="vantagem__texto-bloco" data-entrada>
                         <span class="rotulo">05 · Medí</span>
-                        <h3 class="vantagem__titulo">Sabé cuánto te quedó, no solo cuánto facturaste</h3>
-                        <p class="vantagem__texto">De las ventas netas a la utilidad neta, en cascada: producto, envíos, devoluciones, publicidad y costos fijos. El punto de equilibrio, la ganancia o pérdida de cada producto y la efectividad de cada courier, explicados en palabras simples.</p>
+                        <h3 class="vantagem__titulo">Ponemos el foco en tu margen de utilidad, no en tu facturación</h3>
+                        <p class="vantagem__texto">Nuestro dashboard toma los datos de todos los departamentos de tu e-commerce, los procesa y te los muestra simple: de las ventas netas a la utilidad neta en cascada, el punto de equilibrio y la ganancia o pérdida de cada producto y de cada courier. Y el tutor de IA te recomienda qué acciones concretas tomar para aumentar tus márgenes.</p>
                     </div>
                     <div class="vantagem__visual moldura" data-rolagem="derecha">
                         <div class="cascada" aria-hidden="true" data-entrada="nenhuma">
@@ -1518,18 +1544,81 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                         <div class="panel-lista" aria-hidden="true" data-entrada="nenhuma"><div class="panel-lista__topo">Tu IA conectada<span>Con tu ok</span></div><div class="panel-lista__item" style="--i:0"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></span><span><b>Claude, Gemini, Cursor u otra</b></span><small>conectada</small></div><div class="panel-lista__item" style="--i:1"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>Página de captura creada</b></span><small>para revisar</small></div><div class="panel-lista__item" style="--i:2"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-7-7 18-2-8z"/></svg></span><span><b>Campaña nueva</b></span><small>en pausa</small></div><div class="panel-lista__item" style="--i:3"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="m10 9 5 2.5-5 2.5z"/></svg></span><span><b>Reel editado</b></span><small>listo</small></div><div class="panel-lista__item" style="--i:4"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span><span><b>12 productos cargados</b></span><small>listo</small></div></div>
                     </div>
                 </article>
+
+            </div>
+        </div>
+    </section>
+    
+    <section class="secao vantagens vantagens--ds" id="digitales-servicios">
+        <div class="container">
+            <div class="vantagens__topo">
+                <span class="rotulo" data-entrada>Productos digitales y servicios</span>
+                <h2 class="titulo-secao titulo-secao--centro" data-entrada style="--atraso: 100ms">Tu negocio digital o de servicios, <span class="texto-celeste">de punta a punta</span></h2>
+                <p class="modulos__texto" data-entrada>Cursos, programas, ebooks, consultorías, clínicas o agencias: del primer contenido a la venta cobrada o al turno confirmado, en la misma cuenta.</p>
+            </div>
+            <div class="vantagens__lista">
                 <article class="vantagem">
                     <div class="vantagem__texto-bloco" data-entrada>
-                        <span class="rotulo">07 · Digitales y servicios</span>
-                        <h3 class="vantagem__titulo">¿Vendés cursos o servicios? También es tu lugar</h3>
-                        <p class="vantagem__texto">Embudos por pasos, contenido con IA y un editor de video sin marca de agua, CRM con vista WhatsApp, automatizaciones de Instagram, agentes de IA que no inventan y la gestión de tus alumnos.</p>
-                        <a class="vantagem__link" href="/digitales">Ver productos digitales <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                        <span class="rotulo">01 · Atraé</span>
+                        <h3 class="vantagem__titulo">Tu agente de IA arma el guion y agenda la grabación</h3>
+                        <p class="vantagem__texto">Un calendario de grabación por formato (video, carrusel, historias) y por estado: para grabar, en edición, listo para publicar, publicado. Programás la publicación en tus redes y después ves el alcance, las vistas y los guardados de cada publicación, y las oportunidades de venta que generó tu contenido.</p>
                     </div>
                     <div class="vantagem__visual moldura" data-rolagem="derecha">
-                        <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Gestor de contenido</span></div><img src="/brand/sitio/app-contenido.35b3a8623151.webp" width="1568" height="746" alt="Gestor de contenido de Gesicom con varios embudos activos" loading="lazy"></div>
+                        <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Gestor de contenido</span></div><img src="/brand/sitio/app-contenido.35b3a8623151.webp" width="1568" height="746" alt="Gestor de contenido de Gesicom: calendario de grabación, publicaciones y agentes de IA" loading="lazy"></div>
+                    </div>
+                </article>
+                <article class="vantagem vantagem--invertida">
+                    <div class="vantagem__texto-bloco" data-entrada>
+                        <span class="rotulo">02 · Editá</span>
+                        <h3 class="vantagem__titulo">Tus videos editados, sin marca de agua</h3>
+                        <p class="vantagem__texto">El tutor de edición con IA arma la maqueta y el pedido de cada video. GC Studio edita en el navegador: línea de tiempo, cortes, formatos 9:16, 16:9, 1:1 y 4:5, subtítulos con palabra activa, música, tu logo y "video largo a clips". Tus archivos no se suben a ningún servidor.</p>
+                    </div>
+                    <div class="vantagem__visual moldura moldura--direita" data-rolagem="esquerda">
+                        <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Tutor de edición con IA</span></div><img src="/brand/sitio/app-tutor.83f61c813f56.webp" width="1568" height="746" alt="Tutor de edición con IA de Gesicom, con el material, el estilo y el pedido de cada video" loading="lazy"></div>
+                    </div>
+                </article>
+                <article class="vantagem">
+                    <div class="vantagem__texto-bloco" data-entrada>
+                        <span class="rotulo">03 · Captá</span>
+                        <h3 class="vantagem__titulo">Embudos completos, paso por paso</h3>
+                        <p class="vantagem__texto">Registro, entrenamiento gratuito, aplicación, agenda, confirmación de llamada, onboarding, legales y recursos. Cada paso con su dirección, en borrador o publicado, con vista previa en celular, tablet y computadora. Formularios con IA: vos elegís las preguntas y tu IA crea el diseño y la clasificación de los prospectos.</p>
+                    </div>
+                    <div class="vantagem__visual moldura" data-rolagem="derecha">
+                        <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Espacio digital</span></div><img src="/brand/sitio/app-hub-digital.7e3e215c156a.webp" width="1568" height="746" alt="Espacio digital de Gesicom: constructor de embudos, gestor de contenido, marketing, CRM y agentes de IA" loading="lazy"></div>
+                    </div>
+                </article>
+                <article class="vantagem vantagem--invertida">
+                    <div class="vantagem__texto-bloco" data-entrada>
+                        <span class="rotulo">04 · Atendé</span>
+                        <h3 class="vantagem__titulo">Un asistente que responde y no inventa</h3>
+                        <p class="vantagem__texto">Tu asistente responde en WhatsApp e Instagram con lo que le enseñás sobre tu negocio. Lo que no sabe, lo pasa a una persona. Lo probás antes en un simulador y vos decidís cuándo empieza a atender. Y con las automatizaciones de Instagram, cada comentario se convierte en un mensaje privado.</p>
+                    </div>
+                    <div class="vantagem__visual moldura moldura--direita" data-rolagem="esquerda">
+                        <div class="panel-lista" aria-hidden="true" data-entrada="nenhuma"><div class="panel-lista__topo">Simulador del asistente<span>Antes de atender</span></div><div class="panel-lista__item" style="--i:0"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span><b>¿Tienen turno el jueves?</b></span><small>WhatsApp</small></div><div class="panel-lista__item" style="--i:1"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></span><span><b>Sí, a las 15:00. ¿Te lo reservo?</b></span><small>asistente</small></div><div class="panel-lista__item" style="--i:2"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></span><span><b>Comentario: ¿precio?</b></span><small>Instagram</small></div><div class="panel-lista__item" style="--i:3"><span class="panel-lista__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg></span><span><b>Pregunta fuera de tema</b></span><small>a una persona</small></div></div>
+                    </div>
+                </article>
+                <article class="vantagem">
+                    <div class="vantagem__texto-bloco" data-entrada>
+                        <span class="rotulo">05 · Vendé y agendá</span>
+                        <h3 class="vantagem__titulo">Un pipeline para cada prospecto, sabiendo de dónde vino</h3>
+                        <p class="vantagem__texto">CRM con vista tablero y vista WhatsApp, estados y subestados propios, disparadores automáticos y ficha por persona, hasta la venta o el turno confirmado. Cada prospecto entra con su origen (web, referido, Facebook, Instagram), para que sepas qué canal te trae clientes.</p>
+                    </div>
+                    <div class="vantagem__visual moldura" data-rolagem="derecha">
+                        <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · CRM</span></div><img src="/brand/sitio/app-crm.1ea8e3ee4e3d.webp" width="1568" height="746" alt="CRM de Gesicom con las oportunidades ordenadas por etapa" loading="lazy"></div>
+                    </div>
+                </article>
+                <article class="vantagem vantagem--invertida">
+                    <div class="vantagem__texto-bloco" data-entrada>
+                        <span class="rotulo">06 · Medí</span>
+                        <h3 class="vantagem__titulo">Lo cobrado, lo que falta cobrar y tus alumnos</h3>
+                        <p class="vantagem__texto">Lo cobrado, los gastos, el beneficio y el margen; la cartera en mora con acceso directo al WhatsApp de cada persona; las ventas por programa y los leads por origen. Tu checkout conectado (con Hotmart, por ejemplo) y tus alumnos al día, por pagar o atrasados.</p>
+                    </div>
+                    <div class="vantagem__visual moldura moldura--direita" data-rolagem="esquerda">
+                        <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Ventas y leads</span></div><img src="/brand/sitio/captura-ventas-y-leads.e4f34cecce85.webp" width="1330" height="520" alt="Panel real de ventas y leads de Gesicom" loading="lazy"></div><p class="captura__nota">Captura real del panel de Gesicom en un negocio de Andrés Mejía.</p>
                     </div>
                 </article>
             </div>
+            <p class="ds__enlaces" data-entrada><a class="vantagem__link" href="/digitales">Ver productos digitales <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="vantagem__link" href="/servicios">Ver servicios <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
         </div>
     </section>
     
@@ -1537,10 +1626,10 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
         <div class="container">
             <div class="vantagens__topo">
                 <span class="rotulo" data-entrada>Lo que tenés adentro</span>
-                <h2 class="titulo-secao titulo-secao--centro" data-entrada style="--atraso: 100ms">Todo esto viene en tu cuenta</h2>
+                <h2 class="titulo-secao titulo-secao--centro" data-entrada style="--atraso: 100ms">Todo esto es lo que incluye tu suscripción</h2>
                 <p class="modulos__texto" data-entrada>Lo que hoy pagás, aprendés y conectás por separado, acá ya trabaja junto.</p>
             </div>
-            <div class="modulos__grade" data-entrada-grupo data-passo="80"><article class="modulos__grupo"><h3><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1 13H5zM9 7a3 3 0 0 1 6 0"/></svg></span>Ventas</h3><ul><li><b>Mi negocio</b><span>Tu marca, dominio propio con HTTPS automático, medios de cobro con su comisión, Pixel de Meta y Conversions API, Google y TikTok.</span></li><li><b>Productos</b><span>Miles de productos de proveedores en más de 20 categorías, más los tuyos. Cuánto te cuesta, a cuánto lo vendés y cuánto ganás.</span></li><li><b>Clientes</b><span>Calificados solos: buenos, problemáticos, recurrentes. Sabé a quién no conviene enviarle contra entrega.</span></li></ul></article><article class="modulos__grupo"><h3><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-7-7 18-2-8z"/></svg></span>Marketing</h3><ul><li><b>Mi E-commerce</b><span>Tu tienda por bloques, con paquetes, order bumps, upsells, combos y oferta flash con cuenta regresiva.</span></li><li><b>Publicidad</b><span>Tus campañas de Meta Ads con gasto, resultados, costo por resultado y ROAS, dentro de Gesicom.</span></li><li><b>Tutor de edición con IA</b><span>Arma la maqueta y el pedido de cada video para que tu IA lo edite.</span></li></ul></article><article class="modulos__grupo"><h3><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Operaciones</h3><ul><li><b>Gestión Comercial</b><span>Cada pedido en tabla o kanban, en sus 4 etapas: confirmación, seguimiento del envío, recompra y recuperación.</span></li><li><b>Flujos de WhatsApp</b><span>Mensajes ya escritos para cada etapa, manuales o automáticos desde tu número.</span></li><li><b>Gestión Logística</b><span>Preparación, despacho y rendición de couriers, con lo cobrado y lo que falta cobrar.</span></li></ul></article><article class="modulos__grupo"><h3><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>Análisis</h3><ul><li><b>Dashboard General</b><span>Ventas netas a utilidad neta en cascada, punto de equilibrio y ganancia o pérdida por producto.</span></li><li><b>Dashboard Operativo</b><span>El recorrido de cada pedido y alertas escritas en palabras simples.</span></li><li><b>Control Financiero</b><span>Costos y gastos por categoría, flujo de caja, ROI, activos y pasivos.</span></li></ul></article><article class="modulos__grupo"><h3><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg></span>Importación</h3><ul><li><b>Importa con Gesicom</b><span>Pegás el enlace del producto, el país y la cantidad, y recibís un presupuesto. Por tierra, aire o mar.</span></li><li><b>Proveeduría</b><span>El catálogo de Gesicom, China o São Paulo, Ciudad del Este y la red de proveedores.</span></li><li><b>Depósitos</b><span>Tu depósito con tus couriers, o la red de Gesicom que prepara y entrega tus pedidos.</span></li></ul></article><article class="modulos__grupo"><h3><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="m10 9 5 2.5-5 2.5z"/></svg></span>Digitales y servicios</h3><ul><li><b>Embudos y formularios con IA</b><span>Registro, entrenamiento, aplicación, agenda y onboarding, cada paso con su dirección.</span></li><li><b>Contenido y GC Studio</b><span>Guion con IA, calendario de grabación, editor sin marca de agua y publicación en 4 redes.</span></li><li><b>CRM, Instagram y agentes de IA</b><span>Cada prospecto con su origen, del comentario al mensaje privado, y un asistente que no inventa.</span></li><li><b>Alumnos</b><span>Al día, atrasados, vencimientos y sesiones 1 a 1.</span></li></ul></article><article class="modulos__grupo modulos__grupo--ancho"><h3><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg></span>Tu cuenta</h3><ul><li><b>Tres modelos</b><span>Productos físicos, digitales y servicios con la misma cuenta. Cambiás de espacio con un botón.</span></li><li><b>Varias tiendas y marcas</b><span>Cada tienda con su propia dirección web; cada marca con su selector.</span></li><li><b>Integraciones</b><span>Tu web por API o webhook, Shopify o Meta Business: cada pedido cae en Gesicom.</span></li><li><b>Personas y permisos</b><span>Cuentas para tu equipo con acceso por sección.</span></li><li><b>Tus datos</b><span>Exportalos o eliminalos cuando quieras.</span></li><li><b>Tutorial en cada sección</b><span>Cada pantalla tiene su video para aprender a usarla.</span></li></ul></article></div>
+            <div class="modulos__grade" data-entrada-grupo data-passo="80"><article class="modulos__grupo"><h3><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1 13H5zM9 7a3 3 0 0 1 6 0"/></svg></span>Ventas</h3><ul><li><b>Mi negocio</b><span>Configurás en un solo lugar tu marca, tu dominio propio con HTTPS automático, tus medios de cobro y tus píxeles: Meta con Conversions API, Google y TikTok.</span></li><li><b>Productos</b><span>Miles de productos de proveedores, de alta calidad y con garantía, en más de 20 categorías, más los tuyos. Ves cuánto te cuesta, a cuánto lo vendés y cuánto ganás.</span></li><li><b>Clientes</b><span>Calificados solos: buenos, problemáticos, recurrentes. Sabé a quién no conviene enviarle contra entrega.</span></li></ul></article><article class="modulos__grupo"><h3><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-7-7 18-2-8z"/></svg></span>Marketing</h3><ul><li><b>Mi E-commerce</b><span>Tu tienda profesional, armada con un clic por un asistente de IA y editable por bloques, con paquetes, order bumps, upsells, combos y oferta flash con cuenta regresiva.</span></li><li><b>Publicidad</b><span>Montás y seguís tus campañas de Meta Ads dentro de Gesicom: gasto, resultados, costo por resultado y ROAS de cada una.</span></li><li><b>Contenido y edición con IA</b><span>Tu IA escribe los guiones de tus videos, arma la maqueta y el pedido de cada uno y los edita.</span></li></ul></article><article class="modulos__grupo"><h3><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Operaciones</h3><ul><li><b>Gestión Comercial</b><span>Cada pedido en tabla o kanban, en sus 4 etapas: confirmación, seguimiento del envío, recompra y recuperación.</span></li><li><b>Flujos de WhatsApp</b><span>Mensajes ya escritos para cada etapa, manuales o automáticos desde tu número.</span></li><li><b>Gestión Logística</b><span>Preparación, despacho y rendición de couriers, con lo cobrado y lo que falta cobrar.</span></li></ul></article><article class="modulos__grupo"><h3><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>Análisis</h3><ul><li><b>Dashboard General</b><span>Ventas netas a utilidad neta en cascada, punto de equilibrio y ganancia o pérdida por producto.</span></li><li><b>Dashboard Operativo</b><span>El recorrido de cada pedido y alertas escritas en palabras simples.</span></li><li><b>Control Financiero</b><span>Costos y gastos por categoría, flujo de caja, ROI, activos y pasivos.</span></li></ul></article><article class="modulos__grupo"><h3><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg></span>Importación</h3><ul><li><b>Importa con Gesicom</b><span>Pegás el enlace del producto, el país y la cantidad, y recibís un presupuesto. Por tierra, aire o mar.</span></li><li><b>Proveeduría</b><span>El catálogo de Gesicom, China o São Paulo, Ciudad del Este y la red de proveedores.</span></li><li><b>Depósitos</b><span>Tu depósito con tus couriers, o la red de Gesicom que prepara y entrega tus pedidos.</span></li></ul></article><article class="modulos__grupo"><h3><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="m10 9 5 2.5-5 2.5z"/></svg></span>Digitales y servicios</h3><ul><li><b>Embudos y formularios con IA</b><span>Registro, entrenamiento, aplicación, agenda y onboarding, cada paso con su dirección.</span></li><li><b>Contenido y GC Studio</b><span>Guion con IA, calendario de grabación, editor sin marca de agua y publicación en 4 redes.</span></li><li><b>CRM, Instagram y agentes de IA</b><span>Cada prospecto con su origen, del comentario al mensaje privado, y un asistente que no inventa.</span></li><li><b>Alumnos</b><span>Al día, atrasados, vencimientos y sesiones 1 a 1.</span></li></ul></article><article class="modulos__grupo modulos__grupo--ancho"><h3><span class="modulos__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg></span>Tu cuenta</h3><ul><li><b>Tres modelos</b><span>Productos físicos, digitales y servicios con la misma cuenta. Cambiás de espacio con un botón.</span></li><li><b>Varias tiendas y marcas</b><span>Cada tienda con su propia dirección web; cada marca con su selector.</span></li><li><b>Integraciones</b><span>Tu web por API o webhook, Shopify o Meta Business: cada pedido cae en Gesicom.</span></li><li><b>Personas y permisos</b><span>Cuentas para tu equipo con acceso por sección.</span></li><li><b>Tus datos</b><span>Exportalos o eliminalos cuando quieras.</span></li><li><b>Tutorial en cada sección</b><span>Cada pantalla tiene su video para aprender a usarla.</span></li></ul></article></div>
         </div>
     </section>
     
@@ -1579,40 +1668,10 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
     </section>
 
     
-    <section class="secao provas">
+    <section class="secao provas provas--solo">
         <div class="container provas__grade" data-entrada-grupo data-passo="150">
 
-            <article class="card-vidro">
-                <div class="provas__visual provas__visual--conferencia">
-                    
-                    <div class="mock mock--conferencia" aria-hidden="true">
-                        <div class="mock__blocos">
-                            <div class="mock__bloco"><small>Recibidos</small><b>24</b></div>
-                            <div class="mock__bloco mock__bloco--ativo"><small>Confirmados</small><b data-contador="21">21</b></div>
-                            <div class="mock__bloco"><small>Pendientes</small><b>3</b></div>
-                        </div>
-                        <hr class="mock__divisor">
-                        <p class="mock__nota">Pedidos de hoy, actualizados a las 9:12.</p>
-                        <div class="mock__aviso">
-                            <span class="mock__brilho"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></span>
-                            <span><b>Bot con IA:</b> 21 pedidos confirmados por WhatsApp. <u>Revisar 3</u></span>
-                        </div>
-                        <p class="mock__rotulo">Pedidos confirmados</p>
-                        <ul class="mock__tabela" data-sequencia="400,700,700,700,700">
-                            <li data-etapa="1"><span>Pedido 4471 · Tienda</span><span>WhatsApp</span><span>+ Gs 289.000</span></li>
-                            <li data-etapa="2"><span>Pedido 4472 · Instagram</span><span>Mensaje</span><span>+ Gs 175.000</span></li>
-                            <li data-etapa="3"><span>Pedido 4473 · Tienda</span><span>WhatsApp</span><span>+ Gs 412.000</span></li>
-                            <li data-etapa="4"><span>Consulta · Curso online</span><span>Embudo</span><span>+ US$ 97</span></li>
-                            <li data-etapa="5"><span>Turno · Consultoría</span><span>Agenda</span><span><em>Confirmado</em></span></li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="provas__conteudo">
-                    <h3 class="provas__titulo" data-campo="prova_1_titulo">Cada pedido, del primer mensaje a la venta, en el mismo lugar</h3>
-                    <p class="provas__texto" data-campo="prova_1_texto">CRM, seguimiento y bots con IA que responden tus mensajes de WhatsApp. Ves cada pedido en el momento en que entra y sabés en qué paso está.</p>
-                    <p class="provas__texto" data-campo="prova_1_destaque"><strong>Con Gesicom dejás de saltar de una aplicación a otra para atender a un cliente.</strong></p>
-                </div>
-            </article>
+            
 
             <article class="card-vidro">
                 <div class="provas__conteudo">
@@ -1659,10 +1718,10 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
         <div class="container quien__grade">
             <figure class="quien__foto" data-entrada="esquerda"><img src="/brand/sitio/andres-mejia.68e9ff26158f.webp" width="720" height="900" alt="Andrés Mejía, creador de Gesicom, frente a una pizarra" loading="lazy"></figure>
             <div class="quien__texto" data-entrada>
-                <span class="rotulo">Quién está detrás</span>
+                <span class="rotulo"><i class="punto-vivo" aria-hidden="true"></i>Quién está detrás</span>
                 <h2 class="titulo-secao">Lo armó alguien que <span class="destaque-gradiente">lo vivió.</span></h2>
-                <p>Andrés Mejía tiene 10 años en negocios digitales, en los tres modelos: productos físicos, productos digitales y servicios. Pagó y conectó herramientas sueltas durante años, sabiendo cuánto facturaba pero no cuánto le quedaba.</p>
-                <p>Por eso armó Gesicom: la formación, la tecnología y el acompañamiento que le hubiera gustado tener, en una sola cuenta. Opera desde Paraguay para el mercado hispano.</p>
+                <p>Andrés Mejía lleva 10 años creando y operando negocios digitales en los tres modelos: productos físicos, productos digitales y servicios. En todo ese tiempo vivió lo difícil que es comprar herramientas, aprender a operarlas y después intentar integrarlas, peleando siempre por lograr simplicidad e información fidedigna.</p>
+                <p>Al no encontrar una solución integral, decidió desarrollar Gesicom, una plataforma tecnológica integral, y unirla con su programa de formación Tu Segunda Empresa, para brindar la formación, la tecnología y el acompañamiento que le hubiera gustado tener, en una sola cuenta. Opera desde Paraguay para el mercado hispano.</p>
                 <ul class="quien__sellos"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Aplicación aprobada por Meta</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Empresa verificada en Meta</li></ul>
                 <a class="vantagem__link" href="/sobre">Conocé la historia de Gesicom <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
@@ -1705,7 +1764,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
         <div class="container">
             <div class="chamada__bloco" data-entrada>
                 <div>
-                    <h2 class="chamada__titulo" data-campo="chamada_titulo">Dejá de armarlo por partes. Empezá hoy.</h2>
+                    <h2 class="chamada__titulo" data-campo="chamada_titulo">Empezá hoy a dirigir tu negocio desde un solo lugar.</h2>
                     <p class="chamada__texto" data-campo="chamada_texto">Probá Gesicom 3 días con tu propio negocio. Después, US$47 al mes. Cancelás cuando quieras, sin permanencia; al cancelar se borran tus datos.</p>
                     <a class="botao botao--claro botao--pulso" href="/solicitar-prueba" data-demo data-campo="botao_texto_2">Probalo 3 días gratis</a>
                     <a class="chamada__secundario" href="https://wa.me/595981722333" target="_blank" rel="noopener">¿Dudas? Escribinos por WhatsApp</a>
