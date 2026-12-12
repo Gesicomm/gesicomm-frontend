@@ -31,6 +31,16 @@ PAGINAS = {'index.html': 'inicio.html', 'fisicos.html': 'fisicos.html', 'digital
 RUTAS = {'index': '/', 'fisicos': '/fisicos', 'digitales': '/digitales', 'servicios': '/servicios', 'ia': '/ia',
          'precios': '/precios', 'ayuda': '/ayuda', 'sobre': '/sobre'}
 PRUEBA = 'https://gesicomm.com/solicitar-prueba'
+WHATSAPP = 'https://wa.me/595981722333'  # 0981 722 333
+# Las mismas políticas que enlazaba la portada anterior (páginas ya publicadas de la app).
+LEGALES = ('<nav class="rodape__legal" aria-label="Políticas">'
+           '<a href="https://gesicomm.com/privacy">Política de privacidad</a>'
+           '<a href="https://gesicomm.com/terms">Términos y condiciones</a>'
+           '<a href="https://gesicomm.com/cookies">Política de cookies</a>'
+           '<a href="https://gesicomm.com/data-deletion">Eliminación de datos</a></nav>')
+LEGALES_CSS = ('.rodape__legal{display:flex;flex-wrap:wrap;gap:var(--esp-2) var(--esp-5);margin-top:var(--esp-4);font-size:.875rem}'
+               '.rodape__legal a{color:var(--cor-texto-suave);min-height:44px;display:inline-flex;align-items:center}'
+               '.rodape__legal a:hover{color:var(--cor-texto)}')
 
 PIXEL = """<script id="gc-meta-pixel">
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -107,6 +117,12 @@ def main(carpeta):
 
         texto, botones = re.subn(r'href="#"(\s+data-demo)', f'href="{PRUEBA}"\\1', texto)
         assert botones >= 4, (origen, botones)
+        # Lo que queda en "#" son los botones de WhatsApp ("Escribinos").
+        texto, wa = re.subn(r'href="#"', f'href="{WHATSAPP}" target="_blank" rel="noopener"', texto)
+        assert wa >= 1, origen
+        texto, legal = re.subn(r'(<p class="rodape__base"[^>]*>.*?</p>)', LEGALES + r'\n\1', texto, count=1, flags=re.S)
+        assert legal == 1, origen
+        texto = texto.replace('</style>\n</head>', LEGALES_CSS + '\n</style>\n</head>', 1)
         assert 'Probalo 3 días gratis' in texto
         texto = texto.replace('</head>', PIXEL + '</head>', 1)
         texto = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + NOSCRIPT, texto, count=1)
