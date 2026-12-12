@@ -30,7 +30,7 @@ PAGINAS = {'index.html': 'inicio.html', 'fisicos.html': 'fisicos.html', 'digital
            'ayuda.html': 'ayuda.html', 'sobre.html': 'sobre.html'}
 RUTAS = {'index': '/', 'fisicos': '/fisicos', 'digitales': '/digitales', 'servicios': '/servicios', 'ia': '/ia',
          'precios': '/precios', 'ayuda': '/ayuda', 'sobre': '/sobre'}
-PRUEBA = 'https://gesicomm.com/solicitar-prueba'
+PRUEBA = '/solicitar-prueba'  # mismo dominio (gesicomm.com o www)
 WHATSAPP = 'https://wa.me/595981722333'  # 0981 722 333
 # Las mismas políticas que enlazaba la portada anterior (páginas ya publicadas de la app).
 LEGALES = ('<nav class="rodape__legal" aria-label="Políticas">'
@@ -59,7 +59,7 @@ NOSCRIPT = ('<noscript><img height="1" width="1" style="display:none" alt="" '
 # Cuántas visitas tocan el botón de prueba, y desde qué página. No es un evento estándar:
 # no cambia cómo optimizan las campañas. "Lead" se sigue enviando en /solicitar-prueba.
 MEDICION = """<script id="gc-medicion-prueba">
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-demo]');if(!a)return;if(document.querySelector('[data-plan="ano"][aria-pressed="true"]')){var u=new URL(a.href);u.searchParams.set('billing','annual');a.href=u.href;}try{window.fbq&&window.fbq('trackCustom','ClicPrueba',{pagina:location.pathname,ubicacion:a.getAttribute('data-campo')||''});}catch(_){}});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-demo]');if(!a)return;if(document.querySelector('[data-plan="ano"][aria-pressed="true"]')){var u=new URL(a.href,location.href);u.searchParams.set('billing','annual');a.href=u.href;}try{window.fbq&&window.fbq('trackCustom','ClicPrueba',{pagina:location.pathname,ubicacion:a.getAttribute('data-campo')||''});}catch(_){}});
 </script>
 """
 FONDO_CASO = ('.card-caso__fondo{width:100%;aspect-ratio:4/3;border-radius:var(--raio);display:grid;place-items:center;'
@@ -115,6 +115,9 @@ def main(carpeta):
             return f'href="{base}{ancla}"' if not (base == '/' and ancla) else f'href="/{ancla}"'
         texto = re.sub(r'href="(index|fisicos|digitales|servicios|ia|precios|ayuda|sobre)\.html(#[\w-]+)?"', ruta, texto)
 
+        # el script del borrador copia este link a cada botón [data-demo] (y abre afuera si es absoluto)
+        texto, n = re.subn(r"demonstracao: '[^']*'", f"demonstracao: '{PRUEBA}'", texto)
+        assert n == 1, origen
         texto, botones = re.subn(r'href="#"(\s+data-demo)', f'href="{PRUEBA}"\\1', texto)
         assert botones >= 4, (origen, botones)
         # Lo que queda en "#" son los botones de WhatsApp ("Escribinos").
@@ -131,6 +134,29 @@ def main(carpeta):
         (WEB / destino).write_text(texto)
         print(f'{destino:16} {len(texto):>7} bytes · {botones} botones de prueba')
     print('imágenes:', len(nombres), '→ public/brand/sitio/')
+    vestir_registro(nombres['gesicom-logo-oscuro.webp'])
+
+
+FUENTES = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500'
+           '&amp;family=Instrument+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap">')
+
+
+def vestir_registro(logo):
+    """Le pone la piel del sitio a /solicitar-prueba y /crear-cuenta. Se puede correr varias veces."""
+    piel = (Path(__file__).parent / 'piel-registro.css').read_text()
+    bloque = f'<!--gc-piel-sitio-->{FUENTES}<style id="gc-piel-sitio">\n{piel}</style><!--/gc-piel-sitio-->'
+    for nombre in ('solicitar-prueba.html', 'crear-cuenta.html'):
+        ruta = WEB / nombre
+        texto = re.sub(r'<!--gc-piel-sitio-->.*?<!--/gc-piel-sitio-->', '', ruta.read_text(), flags=re.S)
+        texto, n = re.subn(r'<a class="logo" href="/">.*?</a>',
+                           f'<a class="logo" href="/"><img src="{logo}" width="640" height="161" alt="Gesicom"></a>',
+                           texto, count=1, flags=re.S)
+        assert n == 1, nombre
+        # al final del documento, para que gane sobre los estilos propios de la página
+        texto = texto.replace('</html>', bloque + '\n</html>', 1)
+        assert bloque in texto, nombre
+        ruta.write_text(texto)
+        print(f'{nombre:22} con la piel del sitio')
 
 
 if __name__ == '__main__':

@@ -12,7 +12,7 @@
     <script data-campo="link_demonstracao">
         document.documentElement.classList.add('js');
         window.CONFIG_PAGINA = {
-            demonstracao: 'https://gesicomm.com/solicitar-prueba', // campo link_demonstracao: registro de la prueba de 3 días
+            demonstracao: '/solicitar-prueba', // campo link_demonstracao: registro de la prueba de 3 días
         };
     </script>
 
@@ -966,6 +966,22 @@ ul { padding: 0; list-style: none; }
 .ig__logo img { width: 2.6em; height: 2.6em; border-radius: .6em; }
 .hero__ondas img, .chamada__fundo { filter: hue-rotate(170deg) saturate(.9); }
 .grafico__aviso { margin-top: .5rem; font-size: var(--fs-mini); color: var(--cor-texto-apagado); font-family: var(--fonte-mono); }
+/* Correcciones de Andrés (2026-12-11) */
+.punto-vivo { display: inline-block; width: 8px; height: 8px; margin: 0 .55em 0 .35em; border-radius: 50%; background: #F71735; vertical-align: .05em; box-shadow: 0 0 0 0 rgb(247 23 53 / .6); animation: latido 1.4s ease-in-out infinite; }
+@keyframes latido { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgb(247 23 53 / .55); } 50% { opacity: .35; box-shadow: 0 0 0 6px rgb(247 23 53 / 0); } }
+@media (prefers-reduced-motion: reduce) { .punto-vivo { animation: none; } }
+.moldura:has(> .ventana) { padding: var(--esp-5); display: grid; place-items: center; }
+.moldura > .ventana { width: 100%; border-radius: var(--raio-pequeno); }
+.moldura .ventana img, .card-caso .ventana img { display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; border-radius: 0; }
+.card-caso__visual { margin: 0; align-self: center; padding: var(--esp-4); border-radius: var(--raio); background: radial-gradient(circle at 30% 20%, rgb(118 228 255 / .18), transparent 60%), #0e0a47; }
+.card-caso__visual .ventana { transform: none; box-shadow: 0 1rem 2.5rem rgb(0 0 0 / .45); }
+.card-caso__visual--foto { padding: 0; overflow: hidden; }
+.card-caso__visual--foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 30%; border-radius: var(--raio); }
+.card-caso__item--gesicom { margin-block: var(--esp-2); padding: var(--esp-4); border: 1px solid rgb(118 228 255 / .6); border-radius: var(--raio-pequeno); background: #F3F2FF; color: var(--cor-texto-escuro); font-size: var(--fs-corpo, 1rem); }
+.card-caso__item--gesicom strong { display: block; margin-bottom: .25em; font-family: var(--fonte-titulo); font-size: 1.15em; color: #080436; }
+.card-caso__item--gesicom + .card-caso__item { border-top: 0; }
+.ventana__barra span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+@media (min-width: 768px) { .card-caso { grid-template-columns: 1.15fr 0.85fr; gap: var(--esp-6); } }
 .rodape__firma { margin-top: var(--esp-4); font-family: var(--fonte-titulo); font-weight: 600; font-size: var(--fs-lead); }
 </style>
 <style id="css-gesicom-comun">
@@ -1133,7 +1149,6 @@ ul { padding: 0; list-style: none; }
 .texto-largo h2 { margin-top: var(--esp-7); }
 @media (prefers-reduced-motion: reduce) { .juntar__pieza, .cascada__fila i::before, .panel-lista__item { transition: none; transform: none; opacity: 1; } }
 .casos__nota { text-align: center; margin-top: var(--esp-5); color: var(--cor-texto-suave); }
-.card-caso__fondo{width:100%;aspect-ratio:4/3;border-radius:var(--raio);display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,rgba(118,228,255,.16),transparent 60%),radial-gradient(rgba(249,246,243,.10) 1px,transparent 1.6px) 0 0/14px 14px,#0e0a47}.card-caso__fondo img{width:22%!important;height:auto!important;aspect-ratio:auto!important;border-radius:0!important;opacity:.85}
 :root{--dur-entrada:400ms;--dur-lenta:400ms;--dur-barra:.4s}.js .hero :is([data-entrada],[data-entrada-grupo]>*):not(.hero__visual){opacity:1;filter:none;transform:none;transition:none}.cc__fio i,.cc__barra i,.cx__barras i,.cx__mov,.ig__luz,.cabecalho,.cabecalho>.container,.cabecalho__barra,.js .grafico__antes,.js .grafico__depois,.ventana{transition-duration:.4s}
 .rodape__legal{display:flex;flex-wrap:wrap;gap:var(--esp-2) var(--esp-5);margin-top:var(--esp-4);font-size:.875rem}.rodape__legal a{color:var(--cor-texto-suave);min-height:44px;display:inline-flex;align-items:center}.rodape__legal a:hover{color:var(--cor-texto)}
 </style>
@@ -1171,7 +1186,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                     <a href="https://gesicomm.com/login" data-campo="menu_3">Ingresar</a>
                 </nav>
                 <div class="cabecalho__acoes">
-                    <a class="botao botao--claro botao--pequeno" href="https://gesicomm.com/solicitar-prueba" data-demo data-campo="botao_cabecalho">Probalo 3 días gratis</a>
+                    <a class="botao botao--claro botao--pequeno" href="/solicitar-prueba" data-demo data-campo="botao_cabecalho">Probalo 3 días gratis</a>
                     <button class="cabecalho__abrir" type="button" aria-expanded="false" aria-controls="gaveta">
                         Menú <span aria-hidden="true"><i></i><i></i></span>
                     </button>
@@ -1181,7 +1196,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                 <a href="#metodo">Cómo funciona</a>
                 <a href="/precios">Precios</a>
                 <a href="https://gesicomm.com/login">Ingresar</a>
-                <a href="https://gesicomm.com/solicitar-prueba" data-demo>Probalo 3 días gratis</a>
+                <a href="/solicitar-prueba" data-demo>Probalo 3 días gratis</a>
             </nav>
         </div>
     </header>
@@ -1204,7 +1219,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
         </div>
         <div class="container hero__grade">
             <div class="hero__texto">
-                <span class="rotulo" data-entrada><span data-embaralhar data-campo="hero_rotulo">Ecosistema Integral de Negocios Digitales</span></span>
+                <span class="rotulo" data-entrada><i class="punto-vivo" aria-hidden="true"></i><span data-embaralhar data-campo="hero_rotulo">Ecosistema Integral de Negocios Digitales</span></span>
                 <h1 class="hero__titulo" data-entrada style="--atraso: 100ms" data-campo="hero_titulo">Dejá de armar tu negocio digital <span class="destaque-gradiente">por partes.</span></h1>
                 <p class="hero__subtitulo" data-entrada style="--atraso: 200ms" data-campo="hero_subtitulo">Con Gesicom tenés la formación, la tecnología y el acompañamiento para vender <strong>productos físicos, digitales o servicios</strong>, en un solo lugar, por US$47 al mes.</p>
                 <div class="hero__prova" data-entrada style="--atraso: 250ms">
@@ -1221,7 +1236,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                     </div>
                 </div>
                 <div class="hero__acao" data-entrada style="--atraso: 350ms">
-                    <a class="botao botao--claro botao--pulso" href="https://gesicomm.com/solicitar-prueba" data-demo data-campo="botao_texto_1">Probalo 3 días gratis</a>
+                    <a class="botao botao--claro botao--pulso" href="/solicitar-prueba" data-demo data-campo="botao_texto_1">Probalo 3 días gratis</a>
                 </div>
                 <ul class="hero__ticket" data-entrada style="--atraso: 400ms" aria-label="Así funciona tu prueba">
                     <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><b>3 días gratis</b></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Después, US$47 al mes</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Cancelás cuando quieras (al cancelar se borran tus datos)</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Hoy 0 % de comisión por tus ventas</li>
@@ -1229,7 +1244,6 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
             </div>
 
             <div class="hero__visual" data-entrada="direita" style="--atraso: 200ms">
-                <span class="etiqueta-ejemplo">Datos de ejemplo</span>
                 
                 <div class="dash-palco" aria-hidden="true">
                     <div class="dash-cena"><div class="dash-3d">
@@ -1295,9 +1309,9 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
     
     <section class="secao apresentacao">
         <div class="container">
-            <h2 class="titulo-secao titulo-secao--centro" data-entrada data-campo="apresentacao_titulo">Una plataforma para cada cosa cansa. <span class="destaque-gradiente">Juntalo en un solo lugar.</span></h2>
-            <p class="apresentacao__texto" data-entrada style="--atraso: 120ms" data-campo="apresentacao_texto">Un curso para cada cosa, una herramienta para cada cosa y todo implementado de a pedazos, a ver qué funciona. Eso cuesta plata, tiempo y control: sabés cuánto facturaste, pero no cuánto te quedó. <strong>En Gesicom, la formación, la tecnología y el acompañamiento ya están conectados.</strong></p>
-            <div class="juntar" aria-label="Un curso, una tienda, un CRM, unos bots, un embudo, los anuncios y una planilla se juntan en Gesicom" data-entrada><div class="juntar__piezas" aria-hidden="true"><span class="juntar__pieza" style="--i:0">Un curso</span><span class="juntar__pieza" style="--i:1">Una tienda</span><span class="juntar__pieza" style="--i:2">Un CRM</span><span class="juntar__pieza" style="--i:3">Unos bots</span><span class="juntar__pieza" style="--i:4">Un embudo</span><span class="juntar__pieza" style="--i:5">Los anuncios</span><span class="juntar__pieza" style="--i:6">Una planilla</span></div><span class="juntar__flecha" aria-hidden="true">↓</span><span class="juntar__gesicom"><img src="/brand/sitio/gesicom-simbolo.5ba665c38cec.webp" width="26" height="26" alt="">Gesicom</span></div>
+            <h2 class="titulo-secao titulo-secao--centro" data-entrada data-campo="apresentacao_titulo">Armar tu negocio por partes te sale caro. <span class="destaque-gradiente">Reuní todo en un solo lugar.</span></h2>
+            <p class="apresentacao__texto" data-entrada style="--atraso: 120ms" data-campo="apresentacao_texto">Un curso para desarrollar cada habilidad, una herramienta para cada proceso y nadie que te ayude a unirlas. Pagás varias suscripciones, pasás horas conectándolas y, a fin de mes, sabés cuánto facturaste pero no cuánto te quedó. <strong>En Gesicom, la formación, la tecnología y el acompañamiento ya vienen conectados: aprendés, implementás y medís tu negocio en la misma cuenta.</strong></p>
+            <div class="juntar" aria-label="Cursos sueltos, una tienda, un CRM, bots, embudos, anuncios y planillas se reúnen en Gesicom" data-entrada><div class="juntar__piezas" aria-hidden="true"><span class="juntar__pieza" style="--i:0">Cursos sueltos</span><span class="juntar__pieza" style="--i:1">Una tienda</span><span class="juntar__pieza" style="--i:2">Un CRM</span><span class="juntar__pieza" style="--i:3">Bots</span><span class="juntar__pieza" style="--i:4">Embudos</span><span class="juntar__pieza" style="--i:5">Anuncios</span><span class="juntar__pieza" style="--i:6">Planillas</span></div><span class="juntar__flecha" aria-hidden="true">↓</span><span class="juntar__gesicom"><img src="/brand/sitio/gesicom-simbolo.5ba665c38cec.webp" width="26" height="26" alt="">Gesicom</span></div>
             
             <figure class="apresentacao__imagem apresentacao__imagem--captura" data-entrada>
                 <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Mi dashboard</span></div>
@@ -1357,58 +1371,58 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
 
                 <div class="casos__trilho" data-carrossel-trilho tabindex="0" aria-label="Modelos de negocio, deslizá hacia los costados">
                     <article class="card-caso">
-                        <div class="card-caso__fondo" aria-hidden="true"><img src="/brand/sitio/gesicom-simbolo.5ba665c38cec.webp" width="256" height="256" alt="" loading="lazy"></div>
+                        <figure data-campo="caso_1_imagem" class="card-caso__visual"><div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Catálogo de productos</span></div><img src="/brand/sitio/app-catalogo-productos.f3d07677db5e.webp" width="772" height="350" alt="Productos del catálogo de proveedores de Gesicom, con lo que te cuesta cada uno" loading="lazy"></div></figure>
                         <div>
                             <span class="card-caso__codigo" data-campo="caso_1_codigo">#Modelo-01</span>
                             <h3 class="card-caso__titulo" data-campo="caso_1_titulo">Productos físicos</h3>
-                            <p class="card-caso__item" data-campo="caso_1_desafio"><strong>Hoy:</strong> la mercadería por un lado, la tienda por otro, los pedidos en el WhatsApp y los envíos en una planilla.</p>
-                            <p class="card-caso__item" data-campo="caso_1_solucao"><strong>Con Gesicom:</strong> conseguí la mercadería, vendela, entregala y mirá cuánto te quedó.</p>
+                            <p class="card-caso__item" data-campo="caso_1_desafio"><strong>La manera tradicional:</strong> comprás la mercadería a un proveedor, armás la tienda en una plataforma, atendés los pedidos en el WhatsApp y anotás los envíos en una planilla. Son cuatro lugares que no se hablan, y a fin de mes no sabés cuánto ganaste.</p>
+                            <p class="card-caso__item card-caso__item--gesicom" data-campo="caso_1_solucao"><strong>Con Gesicom:</strong> elegís la mercadería en el catálogo de proveedores, la vendés en tu tienda, confirmás cada pedido por WhatsApp y seguís cada envío hasta la entrega. Al final ves cuánto te quedó, producto por producto.</p>
                             <p class="card-caso__item" data-campo="caso_1_resultado"><strong>Incluye:</strong> proveedores, tienda, campañas, CRM y bots, tu propio departamento de envíos y panel de números.</p>
                             <a class="card-caso__botao" href="/fisicos" data-campo="caso_1_link">Ver cómo funciona</a>
                         </div>
                     </article>
                     <article class="card-caso">
-                        <div class="card-caso__fondo" aria-hidden="true"><img src="/brand/sitio/gesicom-simbolo.5ba665c38cec.webp" width="256" height="256" alt="" loading="lazy"></div>
+                        <figure data-campo="caso_2_imagem" class="card-caso__visual"><div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Mi E-commerce</span></div><img src="/brand/sitio/app-tienda.d140fc85a40b.webp" width="1568" height="746" alt="Editor de la tienda de Gesicom con la vista previa de una tienda publicada" loading="lazy"></div></figure>
                         <div>
                             <span class="card-caso__codigo" data-campo="caso_2_codigo">#Modelo-02</span>
                             <h3 class="card-caso__titulo" data-campo="caso_2_titulo">Dropshipping</h3>
-                            <p class="card-caso__item" data-campo="caso_2_desafio"><strong>Hoy:</strong> querés vender sin comprar stock, pero no sabés de dónde sacar los productos.</p>
-                            <p class="card-caso__item" data-campo="caso_2_solucao"><strong>Con Gesicom:</strong> elegís productos del catálogo de Gesicom y los publicás en tu tienda.</p>
+                            <p class="card-caso__item" data-campo="caso_2_desafio"><strong>La manera tradicional:</strong> querés vender sin comprar stock, pero buscar proveedores confiables, cargar los productos y coordinar quién envía cada pedido te lleva semanas.</p>
+                            <p class="card-caso__item card-caso__item--gesicom" data-campo="caso_2_solucao"><strong>Con Gesicom:</strong> elegís productos del catálogo de Gesicom y los publicás en tu tienda. Cuando entra un pedido, los proveedores de envío de Gesicom lo preparan y lo entregan. Vos te ocupás de vender.</p>
                             <p class="card-caso__item" data-campo="caso_2_resultado"><strong>Incluye:</strong> catálogo, tienda con IA, campañas y los proveedores de envío de Gesicom.</p>
                             <a class="card-caso__botao" href="/fisicos#dropshipping" data-campo="caso_2_link">Ver cómo funciona</a>
                         </div>
                     </article>
                     <article class="card-caso">
-                        <div class="card-caso__fondo" aria-hidden="true"><img src="/brand/sitio/gesicom-simbolo.5ba665c38cec.webp" width="256" height="256" alt="" loading="lazy"></div>
+                        <figure data-campo="caso_3_imagem" class="card-caso__visual"><div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Espacio digital</span></div><img src="/brand/sitio/app-hub-digital.7e3e215c156a.webp" width="1568" height="746" alt="Espacio de productos digitales de Gesicom: constructor de embudos, gestor de contenido, marketing y CRM" loading="lazy"></div></figure>
                         <div>
                             <span class="card-caso__codigo" data-campo="caso_3_codigo">#Modelo-03</span>
                             <h3 class="card-caso__titulo" data-campo="caso_3_titulo">Productos digitales</h3>
-                            <p class="card-caso__item" data-campo="caso_3_desafio"><strong>Hoy:</strong> el curso en una plataforma, los videos en otra, el checkout en otra y los prospectos en una planilla.</p>
-                            <p class="card-caso__item" data-campo="caso_3_solucao"><strong>Con Gesicom:</strong> cursos, programas o ebooks. Armá el embudo, creá el contenido y seguí cada venta.</p>
+                            <p class="card-caso__item" data-campo="caso_3_desafio"><strong>La manera tradicional:</strong> el curso en una plataforma, los videos en otra, el checkout en otra y los prospectos en una planilla. Pagás varias suscripciones y no sabés qué contenido trajo cada venta.</p>
+                            <p class="card-caso__item card-caso__item--gesicom" data-campo="caso_3_solucao"><strong>Con Gesicom:</strong> armás el embudo de tu curso, programa o ebook, creás y editás el contenido con IA, lo publicás en tus redes y seguís a cada prospecto en el pipeline hasta que compra.</p>
                             <p class="card-caso__item" data-campo="caso_3_resultado"><strong>Incluye:</strong> embudos con tutor de IA, edición con IA, publicación en redes y pipeline.</p>
                             <a class="card-caso__botao" href="/digitales" data-campo="caso_3_link">Ver cómo funciona</a>
                         </div>
                     </article>
                     <article class="card-caso">
-                        <div class="card-caso__fondo" aria-hidden="true"><img src="/brand/sitio/gesicom-simbolo.5ba665c38cec.webp" width="256" height="256" alt="" loading="lazy"></div>
+                        <figure data-campo="caso_4_imagem" class="card-caso__visual"><div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · CRM</span></div><img src="/brand/sitio/app-crm.1ea8e3ee4e3d.webp" width="1568" height="746" alt="CRM de Gesicom con las oportunidades ordenadas por etapa" loading="lazy"></div></figure>
                         <div>
                             <span class="card-caso__codigo" data-campo="caso_4_codigo">#Modelo-04</span>
                             <h3 class="card-caso__titulo" data-campo="caso_4_titulo">Servicios</h3>
-                            <p class="card-caso__item" data-campo="caso_4_desafio"><strong>Hoy:</strong> las consultas llegan por Instagram y WhatsApp y muchas se pierden antes de agendar.</p>
-                            <p class="card-caso__item" data-campo="caso_4_solucao"><strong>Con Gesicom:</strong> clínicas, consultorías o agencias. Llevá cada consulta hasta el turno confirmado.</p>
+                            <p class="card-caso__item" data-campo="caso_4_desafio"><strong>La manera tradicional:</strong> las consultas llegan por Instagram y WhatsApp, se responden cuando se puede y muchas se enfrían antes de agendar el turno.</p>
+                            <p class="card-caso__item card-caso__item--gesicom" data-campo="caso_4_solucao"><strong>Con Gesicom:</strong> para clínicas, consultorías o agencias. El mini chat de Instagram y los bots de WhatsApp responden al instante, y el pipeline te muestra de dónde vino cada persona y en qué paso está, hasta el turno confirmado.</p>
                             <p class="card-caso__item" data-campo="caso_4_resultado"><strong>Incluye:</strong> mini chat de Instagram, bots de WhatsApp, embudos y pipeline con origen.</p>
                             <a class="card-caso__botao" href="/servicios" data-campo="caso_4_link">Ver cómo funciona</a>
                         </div>
                     </article>
                     <article class="card-caso">
-                        <div class="card-caso__fondo" aria-hidden="true"><img src="/brand/sitio/gesicom-simbolo.5ba665c38cec.webp" width="256" height="256" alt="" loading="lazy"></div>
+                        <figure data-campo="caso_5_imagem" class="card-caso__visual card-caso__visual--foto"><img src="/brand/sitio/andres-mejia.68e9ff26158f.webp" width="720" height="900" alt="Andrés Mejía explicando frente a una pizarra" loading="lazy"></figure>
                         <div>
                             <span class="card-caso__codigo" data-campo="caso_5_codigo">#Para-todos</span>
                             <h3 class="card-caso__titulo" data-campo="caso_5_titulo">Formación y acompañamiento</h3>
-                            <p class="card-caso__item" data-campo="caso_5_desafio"><strong>Hoy:</strong> la tecnología sola no alcanza si nadie te enseña a usarla en tu negocio.</p>
-                            <p class="card-caso__item" data-campo="caso_5_solucao"><strong>Con Gesicom:</strong> la escuela de Tu Segunda Empresa, incluida mientras tu suscripción esté activa.</p>
+                            <p class="card-caso__item" data-campo="caso_5_desafio"><strong>La manera tradicional:</strong> comprás un curso para cada habilidad y una herramienta para cada proceso, y después te toca implementarlo solo, sin nadie que revise lo que hacés.</p>
+                            <p class="card-caso__item card-caso__item--gesicom" data-campo="caso_5_solucao"><strong>Con Gesicom:</strong> aprendés en la escuela de Tu Segunda Empresa cómo funciona tu modelo y cómo implementarlo en Gesicom, y lo revisás en vivo con nosotros, mientras tu suscripción esté activa.</p>
                             <p class="card-caso__item" data-campo="caso_5_resultado"><strong>Incluye:</strong> una sesión de onboarding personalizada y 5 sesiones grupales en vivo por semana.</p>
-                            <a class="card-caso__botao" href="https://gesicomm.com/solicitar-prueba" data-demo data-campo="caso_5_link">Probalo 3 días gratis</a>
+                            <a class="card-caso__botao" href="/solicitar-prueba" data-demo data-campo="caso_5_link">Probalo 3 días gratis</a>
                         </div>
                     </article>
                 </div>
@@ -1487,7 +1501,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                     </div>
                     <div class="vantagem__visual moldura" data-rolagem="derecha">
                         <div class="cascada" aria-hidden="true" data-entrada="nenhuma">
-                            <div class="cascada__topo">Estado de resultados · Este mes<span class="etiqueta-ejemplo">Datos de ejemplo</span></div>
+                            <div class="cascada__topo">Estado de resultados · Este mes</div>
                             <div class="cascada__fila cascada__fila--t" style="--i:0"><span>Ventas netas</span><i style="--a:0.0%;--w:100.0%"></i><b>₲ 74.250.000</b></div><div class="cascada__fila cascada__fila--m" style="--i:1"><span>− Producto</span><i style="--a:65.0%;--w:35.0%"></i><b>₲ 26.000.000</b></div><div class="cascada__fila cascada__fila--m" style="--i:2"><span>− Envíos</span><i style="--a:53.4%;--w:11.6%"></i><b>₲ 8.600.000</b></div><div class="cascada__fila cascada__fila--m" style="--i:3"><span>− Devoluciones</span><i style="--a:50.6%;--w:2.8%"></i><b>₲ 2.100.000</b></div><div class="cascada__fila cascada__fila--t" style="--i:4"><span>= Utilidad bruta</span><i style="--a:0.0%;--w:50.6%"></i><b>₲ 37.550.000</b></div><div class="cascada__fila cascada__fila--m" style="--i:5"><span>− Publicidad en Meta</span><i style="--a:30.6%;--w:19.9%"></i><b>₲ 14.800.000</b></div><div class="cascada__fila cascada__fila--m" style="--i:6"><span>− Costos fijos</span><i style="--a:21.9%;--w:8.8%"></i><b>₲ 6.500.000</b></div><div class="cascada__fila cascada__fila--f" style="--i:7"><span>= Utilidad neta</span><i style="--a:0.0%;--w:21.9%"></i><b>₲ 16.250.000</b></div>
                             <p class="cascada__nota">Pasaste el punto de equilibrio. De acá en adelante, 31 % de cada venta es ganancia.</p>
                         </div>
@@ -1512,7 +1526,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                         <a class="vantagem__link" href="/digitales">Ver productos digitales <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
                     </div>
                     <div class="vantagem__visual moldura" data-rolagem="derecha">
-                        <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Constructor de embudos</span></div><img src="/brand/sitio/app-embudos.1a4b978f29ac.webp" width="1568" height="746" alt="Constructor de embudos de Gesicom con varios embudos activos" loading="lazy"></div>
+                        <div class="ventana"><div class="ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span>gesicomm.com · Gestor de contenido</span></div><img src="/brand/sitio/app-contenido.35b3a8623151.webp" width="1568" height="746" alt="Gestor de contenido de Gesicom con varios embudos activos" loading="lazy"></div>
                     </div>
                 </article>
             </div>
@@ -1535,7 +1549,6 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
         <div class="alerta__fixo">
         <div class="container alerta__grade">
             <div class="alerta__visual" data-entrada="esquerda">
-                <span class="etiqueta-ejemplo">Datos de ejemplo</span>
                 <div class="alerta__pilha" aria-hidden="true">
                     <div class="alerta__card">
                         <div class="alerta__card-topo"><span class="alerta__sino"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a6.5 6.5 0 0 0-6.5 6.5v3.6L3.8 15.6A1 1 0 0 0 4.7 17h14.6a1 1 0 0 0 .9-1.4l-1.7-3V9A6.5 6.5 0 0 0 12 2.5ZM9.5 18.5a2.5 2.5 0 0 0 5 0z"/></svg></span><div><small>Indicadores · ahora</small><b>Confirmación baja</b></div><span class="dash__status dash__status--erro">Urgente</span></div>
@@ -1571,7 +1584,6 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
 
             <article class="card-vidro">
                 <div class="provas__visual provas__visual--conferencia">
-                    <span class="etiqueta-ejemplo">Datos de ejemplo</span>
                     
                     <div class="mock mock--conferencia" aria-hidden="true">
                         <div class="mock__blocos">
@@ -1606,7 +1618,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                 <div class="provas__conteudo">
                     <h3 class="provas__titulo" data-campo="prova_2_titulo">Todo lo que hoy pagás por partes, en un solo plan</h3>
                     <span class="provas__numero destaque-gradiente">US$<span data-contador="47" data-campo="prova_2_numero">47</span></span>
-                    <span class="provas__legenda" data-campo="prova_2_legenda">al mes, con todo adentro</span>
+                    <span class="provas__legenda" data-campo="prova_2_legenda">al mes, con todo incluido</span>
                     <p class="provas__texto" data-campo="prova_2_texto">Formación, tecnología y acompañamiento en una sola cuenta, por US$47 al mes o US$470 al año. <strong>Hoy 0 % de comisión por tus ventas.</strong></p>
                 </div>
                 <div class="provas__visual provas__visual--grafico">
@@ -1672,7 +1684,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                     <div><h3>Tecnología</h3><ul><li>La plataforma completa: tienda, catálogo, pedidos, flujos de WhatsApp, logística y finanzas</li><li>Embudos, contenido, CRM, agentes de IA y alumnos</li><li>Los tres modelos, varias tiendas y varias marcas en la misma cuenta</li><li>Tu propia IA conectada a tu negocio</li></ul></div>
                     <div><h3>Acompañamiento</h3><ul><li>Una sesión de onboarding</li><li>5 sesiones grupales en vivo por semana</li></ul></div>
                 </div>
-                <a class="botao botao--claro botao--pulso" href="https://gesicomm.com/solicitar-prueba" data-demo>Probalo 3 días gratis</a>
+                <a class="botao botao--claro botao--pulso" href="/solicitar-prueba" data-demo>Probalo 3 días gratis</a>
                 <div class="precio__ticket"><b>Así funciona tu prueba</b><span>Hoy cargás tus datos y tu tarjeta</span><span>3 días de prueba gratis</span><span>Al cuarto día, US$47 al mes</span></div>
                 <p class="precio__chica">Se paga aparte: la publicidad que le pagás a Meta, los mensajes de la API de WhatsApp (los cobra Meta) y tu mercadería. Primero te pedimos nombre, correo y WhatsApp; después, la tarjeta. El primer cobro llega al terminar los 3 días de prueba. El cobro se hace a través de Hotmart y rige su reembolso de 7 días. Cancelás cuando quieras, sin permanencia; al cancelar se borran todos tus datos. Hoy 0 % de comisión por tus ventas.</p>
                 <a class="precio__enlace" href="/precios">Ver el plan completo y calcular lo que pagás hoy por partes</a>
@@ -1695,7 +1707,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                 <div>
                     <h2 class="chamada__titulo" data-campo="chamada_titulo">Dejá de armarlo por partes. Empezá hoy.</h2>
                     <p class="chamada__texto" data-campo="chamada_texto">Probá Gesicom 3 días con tu propio negocio. Después, US$47 al mes. Cancelás cuando quieras, sin permanencia; al cancelar se borran tus datos.</p>
-                    <a class="botao botao--claro botao--pulso" href="https://gesicomm.com/solicitar-prueba" data-demo data-campo="botao_texto_2">Probalo 3 días gratis</a>
+                    <a class="botao botao--claro botao--pulso" href="/solicitar-prueba" data-demo data-campo="botao_texto_2">Probalo 3 días gratis</a>
                     <a class="chamada__secundario" href="https://wa.me/595981722333" target="_blank" rel="noopener">¿Dudas? Escribinos por WhatsApp</a>
                 </div>
             </div>
@@ -2029,7 +2041,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
 })();
 </script>
 <script id="gc-medicion-prueba">
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-demo]');if(!a)return;if(document.querySelector('[data-plan="ano"][aria-pressed="true"]')){var u=new URL(a.href);u.searchParams.set('billing','annual');a.href=u.href;}try{window.fbq&&window.fbq('trackCustom','ClicPrueba',{pagina:location.pathname,ubicacion:a.getAttribute('data-campo')||''});}catch(_){}});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-demo]');if(!a)return;if(document.querySelector('[data-plan="ano"][aria-pressed="true"]')){var u=new URL(a.href,location.href);u.searchParams.set('billing','annual');a.href=u.href;}try{window.fbq&&window.fbq('trackCustom','ClicPrueba',{pagina:location.pathname,ubicacion:a.getAttribute('data-campo')||''});}catch(_){}});
 </script>
 </body>
 

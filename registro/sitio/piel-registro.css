@@ -1,0 +1,31 @@
+/* Piel del sitio para /solicitar-prueba y /crear-cuenta: misma línea gráfica que el sitio
+   público. Solo cambia cómo se ve; el formulario, los scripts y el pago no se tocan.
+   La aplica registro/sitio/importar.py. */
+body{background:#080436 radial-gradient(rgb(249 246 243 / .07) 1px,transparent 1.6px) 0 0/18px 18px;color:#080436;font-family:Inter,system-ui,sans-serif}
+body .logo{display:block;width:max-content;margin:0 auto clamp(22px,3vw,40px)}
+body .logo img{display:block;width:clamp(128px,11vw,156px);height:auto}
+body .card{background:#fff;border:1px solid #D9D5E7;border-radius:28px;box-shadow:0 30px 80px rgb(0 0 0 / .35)}
+body h1,body h2,body h3{font-family:'Instrument Sans',system-ui,sans-serif;letter-spacing:-.02em;color:#080436}
+body h1{font-weight:700;font-size:clamp(32px,4.6vw,56px);line-height:1.05}
+body .step{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#514C72}
+body progress{appearance:none;-webkit-appearance:none;height:8px;border:0;border-radius:99px;background:#F3F2FF;overflow:hidden;accent-color:#76E4FF}
+body progress::-webkit-progress-bar{background:#F3F2FF;border-radius:99px}
+body progress::-webkit-progress-value{background:#76E4FF;border-radius:99px}
+body progress::-moz-progress-bar{background:#76E4FF;border-radius:99px}
+body p{color:#514C72}
+body label{color:#080436;font-weight:600}
+body input{background:#fff;border:1px solid #D9D5E7;border-radius:12px;min-height:48px}
+body input:focus-visible{outline:3px solid #76E4FF;outline-offset:1px;border-color:#080436}
+body button[type=submit],body #ver-workshop{min-height:52px;border-radius:999px;background:#FEB95F;color:#080436;font-family:'Instrument Sans',system-ui,sans-serif;font-weight:700;box-shadow:0 10px 30px rgb(254 185 95 / .28);transition:transform .2s ease,filter .2s ease}
+body button[type=submit]:hover,body #ver-workshop:hover{filter:brightness(1.05);transform:translateY(-1px)}
+body a{color:#3d2fb0}
+body a:focus-visible,body button:focus-visible{outline:3px solid #76E4FF;outline-offset:2px}
+/* Paso 2: el formulario va en tarjeta blanca y el resumen queda sobre el fondo azul */
+body .card:has(.checkout:not([hidden]))>.step{color:#A9EEFF}
+body .card:has(.checkout:not([hidden]))>progress{background:rgb(255 255 255 / .12)}
+body .checkout:not([hidden])>div{border:1px solid #D9D5E7;border-radius:28px;box-shadow:0 30px 80px rgb(0 0 0 / .35)}
+body .checkout aside,body .checkout aside h2,body .checkout aside h3,body .checkout aside li,body .checkout aside strong,body .checkout aside output{color:#F9F6F3}
+body .checkout aside p{color:#C9C5E0}
+body .checkout aside .pay-box{border-color:rgb(255 255 255 / .16);border-radius:16px}
+body .checkout aside li::marker{color:#76E4FF}
+@media (prefers-reduced-motion:reduce){body button[type=submit],body #ver-workshop{transition:none}}

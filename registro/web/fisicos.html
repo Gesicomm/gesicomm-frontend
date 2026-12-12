@@ -12,7 +12,7 @@
     <script>
         document.documentElement.classList.add('js');
         window.CONFIG_PAGINA = {
-            demonstracao: 'https://gesicomm.com/solicitar-prueba', // campo link_demonstracao: registro de la prueba de 3 días
+            demonstracao: '/solicitar-prueba', // campo link_demonstracao: registro de la prueba de 3 días
         };
     </script>
 
@@ -966,6 +966,22 @@ ul { padding: 0; list-style: none; }
 .ig__logo img { width: 2.6em; height: 2.6em; border-radius: .6em; }
 .hero__ondas img, .chamada__fundo { filter: hue-rotate(170deg) saturate(.9); }
 .grafico__aviso { margin-top: .5rem; font-size: var(--fs-mini); color: var(--cor-texto-apagado); font-family: var(--fonte-mono); }
+/* Correcciones de Andrés (2026-12-11) */
+.punto-vivo { display: inline-block; width: 8px; height: 8px; margin: 0 .55em 0 .35em; border-radius: 50%; background: #F71735; vertical-align: .05em; box-shadow: 0 0 0 0 rgb(247 23 53 / .6); animation: latido 1.4s ease-in-out infinite; }
+@keyframes latido { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgb(247 23 53 / .55); } 50% { opacity: .35; box-shadow: 0 0 0 6px rgb(247 23 53 / 0); } }
+@media (prefers-reduced-motion: reduce) { .punto-vivo { animation: none; } }
+.moldura:has(> .ventana) { padding: var(--esp-5); display: grid; place-items: center; }
+.moldura > .ventana { width: 100%; border-radius: var(--raio-pequeno); }
+.moldura .ventana img, .card-caso .ventana img { display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; border-radius: 0; }
+.card-caso__visual { margin: 0; align-self: center; padding: var(--esp-4); border-radius: var(--raio); background: radial-gradient(circle at 30% 20%, rgb(118 228 255 / .18), transparent 60%), #0e0a47; }
+.card-caso__visual .ventana { transform: none; box-shadow: 0 1rem 2.5rem rgb(0 0 0 / .45); }
+.card-caso__visual--foto { padding: 0; overflow: hidden; }
+.card-caso__visual--foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 30%; border-radius: var(--raio); }
+.card-caso__item--gesicom { margin-block: var(--esp-2); padding: var(--esp-4); border: 1px solid rgb(118 228 255 / .6); border-radius: var(--raio-pequeno); background: #F3F2FF; color: var(--cor-texto-escuro); font-size: var(--fs-corpo, 1rem); }
+.card-caso__item--gesicom strong { display: block; margin-bottom: .25em; font-family: var(--fonte-titulo); font-size: 1.15em; color: #080436; }
+.card-caso__item--gesicom + .card-caso__item { border-top: 0; }
+.ventana__barra span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+@media (min-width: 768px) { .card-caso { grid-template-columns: 1.15fr 0.85fr; gap: var(--esp-6); } }
 .rodape__firma { margin-top: var(--esp-4); font-family: var(--fonte-titulo); font-weight: 600; font-size: var(--fs-lead); }
 </style>
 <style id="css-gesicom-comun">
@@ -1175,7 +1191,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                     <a href="https://gesicomm.com/login" data-campo="menu_3">Ingresar</a>
                 </nav>
                 <div class="cabecalho__acoes">
-                    <a class="botao botao--claro botao--pequeno" href="https://gesicomm.com/solicitar-prueba" data-demo data-campo="botao_cabecalho">Probalo 3 días gratis</a>
+                    <a class="botao botao--claro botao--pequeno" href="/solicitar-prueba" data-demo data-campo="botao_cabecalho">Probalo 3 días gratis</a>
                     <button class="cabecalho__abrir" type="button" aria-expanded="false" aria-controls="gaveta">
                         Menú <span aria-hidden="true"><i></i><i></i></span>
                     </button>
@@ -1185,7 +1201,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                 <a href="/#metodo">Cómo funciona</a>
                 <a href="/precios">Precios</a>
                 <a href="https://gesicomm.com/login">Ingresar</a>
-                <a href="https://gesicomm.com/solicitar-prueba" data-demo>Probalo 3 días gratis</a>
+                <a href="/solicitar-prueba" data-demo>Probalo 3 días gratis</a>
             </nav>
         </div>
     </header>
@@ -1204,7 +1220,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                 <h1 class="hero__titulo" data-entrada style="--atraso: 100ms">Conseguí, vendé, entregá y <span class="destaque-gradiente">mirá cuánto te quedó.</span></h1>
                 <p class="hero__subtitulo" data-entrada style="--atraso: 200ms">Todo tu e-commerce de productos físicos en una sola cuenta: proveedores, tienda, campañas, pedidos por WhatsApp, <strong>tu propio departamento de envíos</strong> y tus números.</p>
                 <div class="hero__acao" data-entrada style="--atraso: 300ms">
-                    <a class="botao botao--claro botao--pulso" href="https://gesicomm.com/solicitar-prueba" data-demo>Probalo 3 días gratis</a>
+                    <a class="botao botao--claro botao--pulso" href="/solicitar-prueba" data-demo>Probalo 3 días gratis</a>
                 </div>
             </div>
             <figure class="hero__visual hero__visual--captura" data-entrada="direita" style="--atraso: 200ms">
@@ -1267,7 +1283,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                     </div>
                     <div class="vantagem__visual moldura" data-rolagem="derecha">
                         <div class="cascada" aria-hidden="true" data-entrada="nenhuma">
-                            <div class="cascada__topo">Estado de resultados · Este mes<span class="etiqueta-ejemplo">Datos de ejemplo</span></div>
+                            <div class="cascada__topo">Estado de resultados · Este mes</div>
                             <div class="cascada__fila cascada__fila--t" style="--i:0"><span>Ventas netas</span><i style="--a:0.0%;--w:100.0%"></i><b>₲ 74.250.000</b></div><div class="cascada__fila cascada__fila--m" style="--i:1"><span>− Producto</span><i style="--a:65.0%;--w:35.0%"></i><b>₲ 26.000.000</b></div><div class="cascada__fila cascada__fila--m" style="--i:2"><span>− Envíos</span><i style="--a:53.4%;--w:11.6%"></i><b>₲ 8.600.000</b></div><div class="cascada__fila cascada__fila--m" style="--i:3"><span>− Devoluciones</span><i style="--a:50.6%;--w:2.8%"></i><b>₲ 2.100.000</b></div><div class="cascada__fila cascada__fila--t" style="--i:4"><span>= Utilidad bruta</span><i style="--a:0.0%;--w:50.6%"></i><b>₲ 37.550.000</b></div><div class="cascada__fila cascada__fila--m" style="--i:5"><span>− Publicidad en Meta</span><i style="--a:30.6%;--w:19.9%"></i><b>₲ 14.800.000</b></div><div class="cascada__fila cascada__fila--m" style="--i:6"><span>− Costos fijos</span><i style="--a:21.9%;--w:8.8%"></i><b>₲ 6.500.000</b></div><div class="cascada__fila cascada__fila--f" style="--i:7"><span>= Utilidad neta</span><i style="--a:0.0%;--w:21.9%"></i><b>₲ 16.250.000</b></div>
                             <p class="cascada__nota">Pasaste el punto de equilibrio. De acá en adelante, 31 % de cada venta es ganancia.</p>
                         </div>
@@ -1315,7 +1331,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                     <div><h3>Tecnología</h3><ul><li>La plataforma completa: tienda, catálogo, pedidos, flujos de WhatsApp, logística y finanzas</li><li>Embudos, contenido, CRM, agentes de IA y alumnos</li><li>Los tres modelos, varias tiendas y varias marcas en la misma cuenta</li><li>Tu propia IA conectada a tu negocio</li></ul></div>
                     <div><h3>Acompañamiento</h3><ul><li>Una sesión de onboarding</li><li>5 sesiones grupales en vivo por semana</li></ul></div>
                 </div>
-                <a class="botao botao--claro botao--pulso" href="https://gesicomm.com/solicitar-prueba" data-demo>Probalo 3 días gratis</a>
+                <a class="botao botao--claro botao--pulso" href="/solicitar-prueba" data-demo>Probalo 3 días gratis</a>
                 <div class="precio__ticket"><b>Así funciona tu prueba</b><span>Hoy cargás tus datos y tu tarjeta</span><span>3 días de prueba gratis</span><span>Al cuarto día, US$47 al mes</span></div>
                 <p class="precio__chica">Se paga aparte: la publicidad que le pagás a Meta, los mensajes de la API de WhatsApp (los cobra Meta) y tu mercadería. Primero te pedimos nombre, correo y WhatsApp; después, la tarjeta. El primer cobro llega al terminar los 3 días de prueba. El cobro se hace a través de Hotmart y rige su reembolso de 7 días. Cancelás cuando quieras, sin permanencia; al cancelar se borran todos tus datos. Hoy 0 % de comisión por tus ventas.</p>
                 <a class="precio__enlace" href="/precios">Ver el plan completo y calcular lo que pagás hoy por partes</a>
@@ -1337,7 +1353,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
                 <div>
                     <h2 class="chamada__titulo">Dejá de armar tu tienda por partes. Empezá hoy.</h2>
                     <p class="chamada__texto">Probá Gesicom 3 días con tu propio negocio. Después, US$47 al mes. Cancelás cuando quieras, sin permanencia; al cancelar se borran tus datos.</p>
-                    <a class="botao botao--claro botao--pulso" href="https://gesicomm.com/solicitar-prueba" data-demo>Probalo 3 días gratis</a>
+                    <a class="botao botao--claro botao--pulso" href="/solicitar-prueba" data-demo>Probalo 3 días gratis</a>
                     <a class="chamada__secundario" href="https://wa.me/595981722333" target="_blank" rel="noopener">¿Dudas? Escribinos por WhatsApp</a>
                 </div>
             </div>
@@ -1671,7 +1687,7 @@ window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!==
 })();
 </script>
 <script id="gc-medicion-prueba">
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-demo]');if(!a)return;if(document.querySelector('[data-plan="ano"][aria-pressed="true"]')){var u=new URL(a.href);u.searchParams.set('billing','annual');a.href=u.href;}try{window.fbq&&window.fbq('trackCustom','ClicPrueba',{pagina:location.pathname,ubicacion:a.getAttribute('data-campo')||''});}catch(_){}});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-demo]');if(!a)return;if(document.querySelector('[data-plan="ano"][aria-pressed="true"]')){var u=new URL(a.href,location.href);u.searchParams.set('billing','annual');a.href=u.href;}try{window.fbq&&window.fbq('trackCustom','ClicPrueba',{pagina:location.pathname,ubicacion:a.getAttribute('data-campo')||''});}catch(_){}});
 </script>
 </body>
 
