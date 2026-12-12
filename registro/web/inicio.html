@@ -15,10 +15,7 @@
             demonstracao: '/empezar', // campo link_demonstracao: registro de la prueba de 3 días
         };
     </script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media=\'all\'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"></noscript>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=optional" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=optional"></noscript>
 <style>
 /* ==========================================================================
    DESIGN SYSTEM · Site SaaS 01 (escuro grafite com laranja, painéis animados)
@@ -1025,6 +1022,9 @@ ul { padding: 0; list-style: none; }
 .chip__icone--marca { background: #fff; }
 .chip__icone--marca svg { width: 1.05rem; height: 1.05rem; }
 .card-caso > * { min-width: 0; }
+/* Velocidad: las burbujas del hero sin filtro goo ni mezcla (eran 5 s de dibujo en celular) */
+.hero__bolhas-grupo { filter: none !important; }
+.hero__bolha { mix-blend-mode: normal !important; will-change: transform; }
 .rodape__firma { margin-top: var(--esp-4); font-family: var(--fonte-titulo); font-weight: 600; font-size: var(--fs-lead); }
 </style>
 <style id="css-gesicom-comun">
@@ -1200,13 +1200,16 @@ ul { padding: 0; list-style: none; }
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
 n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];
 var cargar=function(){t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)};
-var listo=function(){'requestIdleCallback' in f?f.requestIdleCallback(cargar,{timeout:2500}):setTimeout(cargar,1200)};
+var hecho=0,ya=function(){if(hecho)return;hecho=1;cargar()};
+['pointerdown','keydown','scroll','touchstart'].forEach(function(x){f.addEventListener(x,ya,{once:true,passive:true})});
+var listo=function(){setTimeout(ya,4000)};
 b.readyState==='complete'?listo():f.addEventListener('load',listo,{once:true})}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','3636737413142726');
 fbq('track','PageView');
 window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!=='function')return;var id=eventId||(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():'ev-'+Date.now()+'-'+Math.random().toString(16).slice(2));window.fbq('track',evento,params||{},{eventID:id});}catch{}};
 </script>
+<link rel="preload" as="image" href="/brand/sitio/hero-ondas-mobile.2c98ec2269b2.webp" media="(max-width: 767px)" fetchpriority="high"><link rel="preload" as="image" href="/brand/sitio/hero-ondas-desktop.a943a587e00e.webp" media="(min-width: 768px)" fetchpriority="high">
 <style>.wa-flotante{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:55;display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:#25D366;box-shadow:0 10px 28px rgb(0 0 0 / .35);transition:transform .2s ease}.wa-flotante:hover{transform:scale(1.07)}.wa-flotante:focus-visible{outline:3px solid #76E4FF;outline-offset:3px}.wa-flotante svg{width:32px;height:32px}body::after{content:"";display:block;height:88px}@media (prefers-reduced-motion:reduce){.wa-flotante{transition:none}.wa-flotante:hover{transform:none}}</style>
 </head>
 

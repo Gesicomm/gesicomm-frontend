@@ -51,7 +51,9 @@ PIXEL = """<script id="gc-meta-pixel">
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
 n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];
 var cargar=function(){t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)};
-var listo=function(){'requestIdleCallback' in f?f.requestIdleCallback(cargar,{timeout:2500}):setTimeout(cargar,1200)};
+var hecho=0,ya=function(){if(hecho)return;hecho=1;cargar()};
+['pointerdown','keydown','scroll','touchstart'].forEach(function(x){f.addEventListener(x,ya,{once:true,passive:true})});
+var listo=function(){setTimeout(ya,4000)};
 b.readyState==='complete'?listo():f.addEventListener('load',listo,{once:true})}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','3636737413142726');
@@ -137,10 +139,14 @@ def main(carpeta):
         texto = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + NOSCRIPT, texto, count=1)
         texto = texto.replace('</body>', MEDICION + '</body>', 1)
         texto = texto.replace('</body>', BOTON_WA + '</body>', 1)
-        texto, nf = re.subn(r'<link href="(https://fonts\.googleapis\.com/css2\?[^"]+)" rel="stylesheet">',
-                            r'<link rel="preload" as="style" href="\1"><link rel="stylesheet" href="\1" media="print" onload="this.media=\'all\'"><noscript><link rel="stylesheet" href="\1"></noscript>', texto)
+        texto = re.sub(r'\s*<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"( crossorigin)?>', '', texto)
+        texto, nf = re.subn(r'<link href="https://fonts\.googleapis\.com/css2\?[^"]+" rel="stylesheet">', lambda m: FUENTES_SITIO, texto)
         assert nf == 1, (origen, 'fuentes', nf)
         texto, nh = re.subn(r'(<img src="/brand/sitio/hero-ondas-desktop\.[0-9a-f]+\.webp")', r'\1 fetchpriority="high"', texto)
+        if nh:
+            movil = re.search(r'srcset="(/brand/sitio/hero-ondas-mobile\.[0-9a-f]+\.webp)"', texto).group(1)
+            escritorio = re.search(r'src="(/brand/sitio/hero-ondas-desktop\.[0-9a-f]+\.webp)"', texto).group(1)
+            texto = texto.replace('</head>', f'<link rel="preload" as="image" href="{movil}" media="(max-width: 767px)" fetchpriority="high"><link rel="preload" as="image" href="{escritorio}" media="(min-width: 768px)" fetchpriority="high">\n</head>', 1)
         texto = re.sub(r'<img src="(https://cdn\.shopify\.com/[^"]+)"(?![^>]*loading=)', r'<img src="\1" loading="lazy" decoding="async"', texto)
         texto = texto.replace('</head>', '<style>' + BOTON_WA_CSS + '</style>\n</head>', 1)
         assert 'wa-flotante{' in texto, origen
@@ -155,12 +161,23 @@ FUENTES = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?famil
            '&amp;family=Instrument+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap">')
 
 
+# Fuentes de Google sin bloquear la página y en modo "optional": el texto aparece al instante
+# y la fuente no se cambia a mitad de la visita (sin saltos de diseño).
+FUENTES_URL = ('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500'
+               '&amp;family=Instrument+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=optional')
+FUENTES_SITIO = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+                 f'<link rel="stylesheet" href="{FUENTES_URL}" media="print" onload="this.media=' + "'all'" + f'"><noscript><link rel="stylesheet" href="{FUENTES_URL}"></noscript>')
+
+
 def vestir_registro(logo):
     """Le pone la piel del sitio a /solicitar-prueba y /crear-cuenta. Se puede correr varias veces."""
     piel = (Path(__file__).parent / 'piel-registro.css').read_text()
     bloque = f'<!--gc-piel-sitio-->{FUENTES}<style id="gc-piel-sitio">\n{piel}</style><!--/gc-piel-sitio-->'
     empezar = WEB / 'empezar.html'
     t = re.sub(r'/brand/sitio/gesicom-logo-oscuro\.[0-9a-f]+\.webp', logo, empezar.read_text())
+    t = re.sub(r'<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"( crossorigin)?>\n', '', t)
+    t = re.sub(r'<link rel="preload" as="style" href="https://fonts\.googleapis\.com/[^"]+">.*?</noscript>|<link rel="preload" as="font".*?</style>',
+               lambda m: FUENTES_SITIO, t, count=1, flags=re.S)
     empezar.write_text(t)
     for nombre in ('solicitar-prueba.html', 'crear-cuenta.html'):
         ruta = WEB / nombre
