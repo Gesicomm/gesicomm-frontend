@@ -78,12 +78,16 @@
     try { localStorage.setItem(id, '1'); } catch {}
   }
 
+  const registrarPrueba = datos => unaVez('StartTrial', {
+    content_name: 'Gesicom suscripción', content_category: 'negocio',
+    content_ids: ['gesicom-suscripcion'], value: 47, currency: 'USD', predicted_ltv: 47,
+  }, datos);
   const suscribirme = () => fbq('trackCustom', 'ClicSuscribirmeGesicom');
-  window.__gesicomMeta = { checkout, continuar, suscribirme, identificar, unaVez, atribucion: name => attribution.get(name) };
+  window.__gesicomMeta = { checkout, continuar, suscribirme, identificar, unaVez, registrarPrueba, atribucion: name => attribution.get(name) };
   fbq('init', pixelId);
   fbq('track', 'PageView');
   if (pathname === '/' && hostname !== 'proveedores.gesicomm.com') {
-    fbq('track', 'ViewContent', { content_name: 'Gesicom', value: 47, currency: 'USD' });
+    fbq('track', 'ViewContent', { content_name: 'Gesicom', content_category: 'negocio', content_ids: ['gesicom-suscripcion'], value: 47, currency: 'USD' });
   }
 
   window.__gcTrackMeta = (event, params, eventId) => {

@@ -7,7 +7,7 @@
 <meta name="description" content="Montá tu negocio digital con 3 días de prueba gratis, sumate como proveedor o convertite en partner certificado de Gesicom.">
 <link rel="icon" type="image/png" sizes="32x32" href="/brand/identidad/gesicom-favicon-32.png?v=29ba210a">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=optional" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=optional"></noscript>
-<script id="gc-meta-pixel" src="/gesicom-meta.js?v=20261213"></script>
+<script id="gc-meta-pixel" src="/gesicom-meta.js?v=20261213-2"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -189,7 +189,7 @@ h2{margin:14px 0 6px;font:700 clamp(24px,2.4vw,28px)/1.15 'Instrument Sans',syst
     var origen=[meta?.atribucion('utm_campaign'),meta?.atribucion('utm_content')].filter(Boolean);
     if(origen.length)texto+='\nOrigen: '+origen.join(' / ');
     meta?.identificar({correo:v('correo'),telefono:v('whatsapp'),nombre:v('nombre'),pais:v('pais')});
-    window.__gcTrackMeta?.('Lead',{content_name:'Partner Certificado',content_category:'partner'});
+    window.__gcTrackMeta?.('Lead',{content_name:'Partner Certificado',content_category:'partner',content_ids:['partner-certificado']});
     try{window.fbq&&window.fbq('trackCustom','SolicitudPartner');}catch(_){}
     var url='https://wa.me/595981722333?text='+encodeURIComponent(texto);
     d.close();

@@ -15,7 +15,12 @@ export const planesService = {
    * lo piden al montar cada pantalla: comparten la misma respuesta (ver
    * compartirPorSesion en utils/sesion.js).
    */
-  miEstado: () => compartirPorSesion('suscripciones/mi-estado', () => API.get('/suscripciones/mi-estado').then(r => r.data)),
+  miEstado: () => compartirPorSesion('suscripciones/mi-estado', () => API.get('/suscripciones/mi-estado').then(({ data }) => {
+    if (data?.tiene_suscripcion_activa && data.meta_prueba_hotmart) {
+      void window.__gesicomMeta?.registrarPrueba?.(data.meta_prueba_hotmart).catch(() => {});
+    }
+    return data;
+  })),
 
   /**
    * Arranca el pago de un plan.

@@ -1,8 +1,14 @@
 // @vitest-environment-options {"url": "https://gesicomm.com"}
-import { webcrypto } from 'node:crypto';
+import { createHash, webcrypto } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, waitFor } from '@testing-library/dom';
+
+import API from '../../services/api';
+import { planesService } from '../../services/planesService';
+import { invalidarCacheSesion } from '../../utils/sesion';
+
+vi.mock('../../services/api', () => ({ default: { get: vi.fn() } }));
 
 const script = readFileSync('public/gesicom-meta.js', 'utf8');
 const paginas = ['index.html', ...readdirSync('registro/web').filter(file => file.endsWith('.html')).map(file => 'registro/web/' + file)];
@@ -17,6 +23,7 @@ function montarCheckout() {
 beforeEach(() => {
   window.history.replaceState({}, '', '/');
   sessionStorage.clear();
+  invalidarCacheSesion();
   localStorage.clear();
   vi.stubGlobal('crypto', webcrypto);
   window.fbq = vi.fn();
@@ -42,8 +49,8 @@ describe('Píxel y atribución de Gesicom', () => {
   it.each(paginas)('%s carga el script una sola vez en el head', file => {
     const html = readFileSync(file, 'utf8');
     const parsed = new DOMParser().parseFromString(html, 'text/html');
-    expect(parsed.head.querySelectorAll('script[src="/gesicom-meta.js?v=20261213"]')).toHaveLength(1);
-    expect(parsed.querySelectorAll('script[src="/gesicom-meta.js?v=20261213"]')).toHaveLength(1);
+    expect(parsed.head.querySelectorAll('script[src="/gesicom-meta.js?v=20261213-2"]')).toHaveLength(1);
+    expect(parsed.querySelectorAll('script[src="/gesicom-meta.js?v=20261213-2"]')).toHaveLength(1);
   });
 
   it('inicializa una vez, envía PageView y registra ViewContent en la portada', () => {
@@ -52,7 +59,7 @@ describe('Píxel y atribución de Gesicom', () => {
     expect(window.fbq.mock.calls).toEqual([
       ['init', '1465153415687489'],
       ['track', 'PageView'],
-      ['track', 'ViewContent', { content_name: 'Gesicom', value: 47, currency: 'USD' }],
+      ['track', 'ViewContent', { content_name: 'Gesicom', content_category: 'negocio', content_ids: ['gesicom-suscripcion'], value: 47, currency: 'USD' }],
     ]);
   });
 
@@ -80,6 +87,28 @@ describe('Píxel y atribución de Gesicom', () => {
     fireEvent.click(link);
     expect(new URL(link.href).searchParams.get('sck')).toBe('venta');
     expect(window.fbq).toHaveBeenCalledWith('trackCustom', 'ClicSuscribirmeGesicom');
+  });
+
+  it('recupera la prueba confirmada al entrar al panel con el mismo ID del checkout', async () => {
+    window.history.replaceState({}, '', '/mi-dashboard');
+    window.eval(script);
+    API.get.mockResolvedValueOnce({ data: { tiene_suscripcion_activa: true } });
+    await planesService.miEstado();
+    expect(window.fbq.mock.calls.some(call => call[1] === 'StartTrial')).toBe(false);
+
+    invalidarCacheSesion();
+    API.get.mockResolvedValueOnce({ data: {
+      tiene_suscripcion_activa: true,
+      meta_prueba_hotmart: { correo: ' ANA@example.com ', pais: 'Paraguay' },
+    } });
+    await planesService.miEstado();
+    const hash = createHash('sha256').update('gesicom:StartTrial:ana@example.com').digest('hex');
+    await waitFor(() => expect(window.fbq).toHaveBeenCalledWith('track', 'StartTrial', {
+      content_name: 'Gesicom suscripción', content_category: 'negocio',
+      content_ids: ['gesicom-suscripcion'], value: 47, currency: 'USD', predicted_ltv: 47,
+    }, { eventID: 'gesicom-starttrial-' + hash }));
+    await window.__gesicomMeta.registrarPrueba({ correo: 'ana@example.com' });
+    expect(window.fbq.mock.calls.filter(call => call[1] === 'StartTrial')).toHaveLength(1);
   });
 
   it('registra solamente los clics de suscripción y workshop, incluso tras confirmar el alta', async () => {
@@ -118,7 +147,7 @@ describe('Píxel y atribución de Gesicom', () => {
       ['trackCustom', 'ClicSuscribirmeGesicom'],
     ]);
     expect(window.fbq).toHaveBeenCalledWith('track', 'AddToCart', {
-      content_name: 'Gesicom suscripción', content_category: 'negocio', value: 0, currency: 'USD', billing: 'annual',
+      content_name: 'Gesicom suscripción', content_category: 'negocio', content_ids: ['gesicom-suscripcion'], value: 0, currency: 'USD', billing: 'annual',
     }, { eventID: expect.any(String) });
     expect(window.fbq.mock.calls.some(call => ['Purchase', 'InitiateCheckout'].includes(call[1]))).toBe(false);
     await window.__gesicomMeta.unaVez('StartTrial', {}, { correo: 'ana@example.com' });
