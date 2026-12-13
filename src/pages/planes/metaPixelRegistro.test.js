@@ -111,8 +111,17 @@ describe('Píxel y atribución de Gesicom', () => {
     expect(window.fbq.mock.calls.filter(call => call[1] === 'StartTrial')).toHaveLength(1);
   });
 
-  it('registra solamente los clics de suscripción y workshop, incluso tras confirmar el alta', async () => {
-    window.history.replaceState({}, '', '/crear-cuenta?plan=founder&billing=annual&utm_campaign=demo&fbclid=fb123');
+  it.each([
+    { opcion: 'aceptar sin src', src: '', aceptar: true },
+    { opcion: 'aceptar con src', src: 'campana-original', aceptar: true },
+    { opcion: 'rechazar', src: '', aceptar: false },
+  ])('separa la suscripción del workshop al $opcion', async ({ src, aceptar }) => {
+    const atribucion = {
+      utm_source: 'meta', utm_medium: 'paid', utm_campaign: 'demo', utm_content: 'video',
+      utm_term: 'negocio', fbclid: 'fb123', sck: 'segmento', ...(src ? { src } : {}),
+    };
+    const consulta = new URLSearchParams({ plan: 'founder', billing: 'annual', ...atribucion });
+    window.history.replaceState({}, '', '/crear-cuenta?' + consulta);
     const oferta = { oferta: '2vonlzpl', mensualidad: 470, periodicidad: 'anual', desde: 1, firma: 'firma' };
     const timers = vi.spyOn(window, 'setTimeout').mockImplementation(callback => {
       queueMicrotask(callback);
@@ -136,15 +145,33 @@ describe('Píxel y atribución de Gesicom', () => {
     await waitFor(() => expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled());
     const pago = document.querySelector('#pago iframe');
     expect(new URL(pago.src).searchParams.get('off')).toBe('2vonlzpl');
-    expect(new URL(pago.src).searchParams.get('utm_campaign')).toBe('demo');
-    fireEvent.click(document.getElementById('ver-workshop'));
-    const taller = new URL(document.querySelector('#pago iframe').src);
-    expect(taller.pathname).toBe('/I108621857H');
-    expect(taller.searchParams.get('fbclid')).toBe('fb123');
+    expect(Object.fromEntries(new URL(pago.src).searchParams)).toMatchObject(atribucion);
+    if (aceptar) {
+      fireEvent.click(document.getElementById('ver-workshop'));
+      const taller = new URL(document.querySelector('#pago iframe').src);
+      expect(taller.pathname).toBe('/I108621857H');
+      expect(Object.fromEntries(taller.searchParams)).toMatchObject({
+        ...atribucion, src: src || 'ws-inicio-rapido', checkoutMode: '2', email: 'ana@example.com',
+      });
+      const carritos = window.fbq.mock.calls.filter(call => call[1] === 'AddToCart');
+      expect(carritos).toHaveLength(2);
+      expect(carritos[1]).toEqual(['track', 'AddToCart', {
+        content_name: 'Workshop de inicio rápido', content_category: 'workshop',
+        content_ids: ['ws-inicio-rapido'], value: 27, currency: 'USD',
+      }, { eventID: expect.any(String) }]);
+      expect(carritos[1][3].eventID).not.toBe(carritos[0][3].eventID);
+    } else {
+      fireEvent.click(document.getElementById('omitir-workshop'));
+      expect(HTMLDialogElement.prototype.close).toHaveBeenCalledWith('omitir');
+      expect(window.fbq.mock.calls.filter(call => call[1] === 'AddToCart')).toHaveLength(1);
+    }
+
     await waitFor(() => expect(window.fbq.mock.calls.some(call => call[1] === 'StartTrial')).toBe(true));
     expect(window.fbq.mock.calls.filter(call => call[0] === 'trackCustom')).toEqual([
       ['trackCustom', 'ClicSuscribirmeGesicom'],
-      ['trackCustom', 'ClicSuscribirmeGesicom'],
+      ...(!aceptar ? [['trackCustom', 'RechazaWorkshopInicio', {
+        content_ids: ['ws-inicio-rapido'], content_category: 'workshop',
+      }]] : []),
     ]);
     expect(window.fbq).toHaveBeenCalledWith('track', 'AddToCart', {
       content_name: 'Gesicom suscripción', content_category: 'negocio', content_ids: ['gesicom-suscripcion'], value: 0, currency: 'USD', billing: 'annual',

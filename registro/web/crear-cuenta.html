@@ -124,7 +124,12 @@
      encabezado.focus();
    }
  });
- document.getElementById('omitir-workshop').addEventListener('click', () => dialogo.close('omitir'));
+ document.getElementById('omitir-workshop').addEventListener('click', () => {
+   window.fbq?.('trackCustom', 'RechazaWorkshopInicio', {
+     content_ids: ['ws-inicio-rapido'], content_category: 'workshop',
+   });
+   dialogo.close('omitir');
+ });
  document.getElementById('ver-workshop').addEventListener('click', () => {
    dialogo.close('pagar');
    const titulo = document.createElement('h2');
@@ -136,11 +141,16 @@
    const marco = document.createElement('iframe');
    marco.title = 'Pago del workshop en Hotmart';
    marco.referrerPolicy = 'no-referrer';
-   marco.src = window.__gesicomMeta?.checkout(urlWorkshop) || urlWorkshop;
+   const checkoutWorkshop = new URL(window.__gesicomMeta?.checkout(urlWorkshop) || urlWorkshop);
+   if (!checkoutWorkshop.searchParams.get('src')) checkoutWorkshop.searchParams.set('src', 'ws-inicio-rapido');
+   marco.src = checkoutWorkshop.href;
    pago.replaceChildren(titulo, explicacion, marco);
    pago.hidden = false;
    titulo.focus();
-   window.__gesicomMeta?.suscribirme();
+   window.__gcTrackMeta?.('AddToCart', {
+     content_name: 'Workshop de inicio rápido', content_category: 'workshop',
+     content_ids: ['ws-inicio-rapido'], value: 27, currency: 'USD',
+   });
  });
 
  try {
