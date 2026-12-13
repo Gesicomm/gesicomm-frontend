@@ -185,6 +185,11 @@ h2{margin:14px 0 6px;font:700 clamp(24px,2.4vw,28px)/1.15 'Instrument Sans',syst
     if(!f.reportValidity())return;
     var v=function(n){return f.elements[n].value.trim();};
     var texto='Hola, quiero ser partner certificado de Gesicom.\n\nNombre: '+v('nombre')+'\nWhatsApp: '+v('whatsapp')+'\nCorreo: '+v('correo')+'\nPaís y ciudad: '+v('pais')+(v('hoy')?'\nA qué me dedico: '+v('hoy'):'');
+    var meta=window.__gesicomMeta;
+    var origen=[meta?.atribucion('utm_campaign'),meta?.atribucion('utm_content')].filter(Boolean);
+    if(origen.length)texto+='\nOrigen: '+origen.join(' / ');
+    meta?.identificar({correo:v('correo'),telefono:v('whatsapp'),nombre:v('nombre'),pais:v('pais')});
+    window.__gcTrackMeta?.('Lead',{content_name:'Partner Certificado',content_category:'partner'});
     try{window.fbq&&window.fbq('trackCustom','SolicitudPartner');}catch(_){}
     var url='https://wa.me/595981722333?text='+encodeURIComponent(texto);
     d.close();

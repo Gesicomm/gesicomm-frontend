@@ -59,10 +59,8 @@
      if (!registro.ok || !(await registro.json()).prospecto?.id) {
        throw Error('No pudimos guardar tus datos. Volvé a intentar en unos minutos.');
      }
-     window.__gcTrackMeta?.('Lead', {
-       content_name: 'Prueba gratuita Gesicom',
-       content_ids: [anual ? 'hotmart-starter-founder-anual' : 'hotmart-starter-founder'],
-     });
+     window.__gesicomMeta?.identificar({ correo: correoLimpio, telefono: telefonoLimpio, nombre: nombreLimpio });
+     window.__gcTrackMeta?.('Lead', { content_name: 'Gesicom prueba', content_category: 'negocio' });
      try {
        const anterior = JSON.parse(sessionStorage.getItem(key) || '{}');
        sessionStorage.setItem(key, JSON.stringify({ ...anterior, nombre: nombreLimpio, correo: correoLimpio, telefono: telefonoLimpio }));

@@ -1,4 +1,5 @@
 // @vitest-environment-options {"url": "https://gesicomm.com"}
+import { webcrypto } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, waitFor } from '@testing-library/dom';
@@ -16,6 +17,8 @@ function montarCheckout() {
 beforeEach(() => {
   window.history.replaceState({}, '', '/');
   sessionStorage.clear();
+  localStorage.clear();
+  vi.stubGlobal('crypto', webcrypto);
   window.fbq = vi.fn();
   vi.spyOn(document, 'addEventListener');
   HTMLDialogElement.prototype.showModal = vi.fn();
@@ -109,11 +112,16 @@ describe('Píxel y atribución de Gesicom', () => {
     const taller = new URL(document.querySelector('#pago iframe').src);
     expect(taller.pathname).toBe('/I108621857H');
     expect(taller.searchParams.get('fbclid')).toBe('fb123');
-    expect(window.fbq.mock.calls).toEqual([
-      ['init', '1465153415687489'],
-      ['track', 'PageView'],
+    await waitFor(() => expect(window.fbq.mock.calls.some(call => call[1] === 'StartTrial')).toBe(true));
+    expect(window.fbq.mock.calls.filter(call => call[0] === 'trackCustom')).toEqual([
       ['trackCustom', 'ClicSuscribirmeGesicom'],
       ['trackCustom', 'ClicSuscribirmeGesicom'],
     ]);
+    expect(window.fbq).toHaveBeenCalledWith('track', 'AddToCart', {
+      content_name: 'Gesicom suscripción', content_category: 'negocio', value: 0, currency: 'USD', billing: 'annual',
+    }, { eventID: expect.any(String) });
+    expect(window.fbq.mock.calls.some(call => ['Purchase', 'InitiateCheckout'].includes(call[1]))).toBe(false);
+    await window.__gesicomMeta.unaVez('StartTrial', {}, { correo: 'ana@example.com' });
+    expect(window.fbq.mock.calls.filter(call => call[1] === 'StartTrial')).toHaveLength(1);
   });
 });

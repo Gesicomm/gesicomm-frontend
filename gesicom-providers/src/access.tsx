@@ -87,6 +87,12 @@ export function Access({ onSession }: { onSession: () => void }) {
       if (mode === 'register') {
         try {
           const result = await acceso<{ message: string }>('registro', data);
+          const meta = (window as Window & {
+            __gesicomMeta?: { unaVez: (event: string, params: Record<string, string>, user: Record<string, string>) => Promise<void> };
+          }).__gesicomMeta;
+          void meta?.unaVez('CompleteRegistration', {
+            content_name: 'Proveedor Gesicom', content_category: 'proveedor',
+          }, { correo: String(data.email || ''), telefono: String(data.telefono || ''), nombre: String(data.nombre || ''), pais: 'py' }).catch(() => {});
           setMode('sent');
           setNotice(result.message);
         } catch (failure) {

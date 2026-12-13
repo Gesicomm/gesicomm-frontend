@@ -1,6 +1,6 @@
 (() => {
   const { hostname, pathname, search, origin } = window.location;
-  if (!['gesicomm.com', 'www.gesicomm.com'].includes(hostname) || window.__gesicomMeta) return;
+  if (!['gesicomm.com', 'www.gesicomm.com', 'proveedores.gesicomm.com'].includes(hostname) || window.__gesicomMeta) return;
 
   const key = 'gesicom:atribucion-hotmart';
   const fields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'src', 'sck'];
@@ -42,23 +42,61 @@
   document,'script','https://connect.facebook.net/en_US/fbevents.js');
 
   const fbq = window.fbq;
+  const pixelId = '1465153415687489';
+  const nuevoId = () => window.crypto?.randomUUID?.() || 'ev-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+  const sent = new Set();
+
+  function identificar({ correo, telefono, nombre, apellido, pais } = {}) {
+    const nombres = String(nombre || '').trim().split(/\s+/);
+    const em = String(correo || '').trim().toLowerCase();
+    const fn = (apellido ? nombres.join(' ') : nombres.shift()).toLowerCase();
+    const ln = (apellido || nombres.join(' ')).trim().toLowerCase();
+    const countries = {paraguay:'py', argentina:'ar', bolivia:'bo', brasil:'br', chile:'cl',
+      colombia:'co', ecuador:'ec', espana:'es', mexico:'mx', peru:'pe', uruguay:'uy'};
+    const input = String(pais || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    const country = /^[a-z]{2}$/.test(input) ? input : countries[input] || countries[input.split(/[,/]/)[0].trim()];
+    const phone = String(telefono || '').trim();
+    let ph = phone.replace(/\D/g, '');
+    if (phone.startsWith('00')) ph = ph.slice(2);
+    else if (country === 'py' && ph.startsWith('0')) ph = '595' + ph.slice(1);
+    else if (!phone.startsWith('+') && !ph.startsWith('595')) ph = '';
+    const datos = Object.fromEntries(Object.entries({ em, ph, fn, ln, country }).filter(([, value]) => value));
+    if (Object.keys(datos).length) fbq('init', pixelId, datos);
+  }
+
+  async function unaVez(event, params, datos) {
+    const email = String(datos.correo || '').trim().toLowerCase();
+    if (!email || !window.crypto?.subtle) return;
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('gesicom:' + event + ':' + email));
+    const hash = Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
+    const id = 'gesicom-' + event.toLowerCase() + '-' + hash;
+    if (sent.has(id)) return;
+    try { if (localStorage.getItem(id)) return; } catch {}
+    sent.add(id);
+    identificar(datos);
+    window.__gcTrackMeta(event, params, id);
+    try { localStorage.setItem(id, '1'); } catch {}
+  }
+
   const suscribirme = () => fbq('trackCustom', 'ClicSuscribirmeGesicom');
-  window.__gesicomMeta = { checkout, continuar, suscribirme };
-  fbq('init', '1465153415687489');
+  window.__gesicomMeta = { checkout, continuar, suscribirme, identificar, unaVez, atribucion: name => attribution.get(name) };
+  fbq('init', pixelId);
   fbq('track', 'PageView');
-  if (pathname === '/') {
+  if (pathname === '/' && hostname !== 'proveedores.gesicomm.com') {
     fbq('track', 'ViewContent', { content_name: 'Gesicom', value: 47, currency: 'USD' });
   }
 
   window.__gcTrackMeta = (event, params, eventId) => {
-    const id = eventId || window.crypto?.randomUUID?.() || 'ev-' + Date.now() + '-' + Math.random().toString(16).slice(2);
-    fbq('track', event, params || {}, { eventID: id });
+    fbq('track', event, params || {}, { eventID: eventId || nuevoId() });
   };
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a[href]');
     if (!link) return;
     const url = new URL(link.href, origin);
-    if (isHotmart(url)) {
+    if (link.matches('.wa-flotante')) window.__gcTrackMeta('Contact', { content_category: 'whatsapp', pagina: location.pathname });
+    if (attribution.size && url.origin === 'https://proveedores.gesicomm.com' && url.searchParams.get('registro') === '1') {
+      link.href = addAttribution(url);
+    } else if (isHotmart(url)) {
       link.href = addAttribution(url);
       suscribirme();
     } else if (attribution.size && url.origin === origin && ['/empezar', '/solicitar-prueba', '/crear-cuenta'].includes(url.pathname)) {
