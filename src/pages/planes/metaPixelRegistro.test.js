@@ -49,8 +49,8 @@ describe('Píxel y atribución de Gesicom', () => {
   it.each(paginas)('%s carga el script una sola vez en el head', file => {
     const html = readFileSync(file, 'utf8');
     const parsed = new DOMParser().parseFromString(html, 'text/html');
-    expect(parsed.head.querySelectorAll('script[src="/gesicom-meta.js?v=20261213-2"]')).toHaveLength(1);
-    expect(parsed.querySelectorAll('script[src="/gesicom-meta.js?v=20261213-2"]')).toHaveLength(1);
+    expect(parsed.head.querySelectorAll('script[src="/gesicom-meta.js?v=20261213-3"]')).toHaveLength(1);
+    expect(parsed.querySelectorAll('script[src="/gesicom-meta.js?v=20261213-3"]')).toHaveLength(1);
   });
 
   it('inicializa una vez, envía PageView y registra ViewContent en la portada', () => {

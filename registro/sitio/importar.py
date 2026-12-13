@@ -46,7 +46,7 @@ LEGALES_CSS = ('.rodape__legal{display:flex;flex-wrap:wrap;gap:var(--esp-2) var(
                '.rodape__legal a{color:var(--cor-texto-suave);min-height:44px;display:inline-flex;align-items:center}'
                '.rodape__legal a:hover{color:var(--cor-texto)}')
 
-PIXEL = '<script id="gc-meta-pixel" src="/gesicom-meta.js?v=20261213-2"></script>\n'
+PIXEL = '<script id="gc-meta-pixel" src="/gesicom-meta.js?v=20261213-3"></script>\n'
 # Si la persona eligió "Anual", el botón de prueba lleva ?billing=annual (lo usa /solicitar-prueba).
 # Cuántas visitas tocan el botón de prueba, y desde qué página. No es un evento estándar:
 # no cambia cómo optimizan las campañas. "Lead" se sigue enviando en /solicitar-prueba.
