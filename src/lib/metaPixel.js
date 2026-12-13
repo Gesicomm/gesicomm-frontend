@@ -12,27 +12,9 @@
 
 const pixelesInicializados = new Set();
 
-/**
- * Pixel propio de gesicomm.com (el sitio institucional y el panel), no el de
- * una tienda de cliente. Se inicializa una sola vez a nivel App — ver
- * InicializarPixelPlataforma en App.jsx — para que quede activo entre rutas
- * (landing, login, planes, checkout) sin depender de por dónde entró la
- * visita.
- */
-export const PIXEL_ID_GESICOMM = '3636737413142726';
+// La plataforma carga su único píxel desde el head de sus páginas.
+const enGesicom = () => ['gesicomm.com', 'www.gesicomm.com'].includes(window.location.hostname);
 
-/**
- * Pixel de la TIENDA que se está viendo, si hay uno. Los eventos de una
- * landing son de ese pixel y de ninguno más.
- *
- * Por qué hace falta: fbq('track', …) dispara el evento en TODOS los pixels
- * inicializados. En el dominio propio de una tienda no pasa nada porque el
- * de plataforma no se carga (ver App.jsx), pero entrando por /l/:slug en
- * gesicomm.com —que es como se comparte una landing antes de tener dominio—
- * conviven los dos: cada compra de un cliente se le contaba también al pixel
- * de Gesicomm, y los PageView del panel al de la tienda. Con trackSingle el
- * evento va sólo a donde corresponde, sin depender de qué más esté cargado.
- */
 let pixelDeTienda = null;
 
 export function inicializarPixel(pixelId, opts = {}) {
@@ -41,6 +23,7 @@ export function inicializarPixel(pixelId, opts = {}) {
   if (!id || typeof window === 'undefined') return;
   // Antes de cualquier navegación interna, que saca el fbclid de la URL.
   capturarFbclid();
+  if (enGesicom()) return;
 
   if (!window.fbq) {
     /* eslint-disable */
@@ -52,7 +35,7 @@ export function inicializarPixel(pixelId, opts = {}) {
     /* eslint-enable */
   }
 
-  if (id !== PIXEL_ID_GESICOMM) pixelDeTienda = id;
+  pixelDeTienda = id;
 
   if (pixelesInicializados.has(id)) return;
 
@@ -144,6 +127,7 @@ export function esperarCookiesFacebook(maxMs = 1000) {
  */
 export function trackearEvento(eventName, eventId, params, pixelId = pixelDeTienda) {
   if (typeof window === 'undefined' || !window.fbq) return;
+  if (enGesicom() && (['InitiateCheckout', 'Purchase'].includes(eventName) || pixelId)) return;
   // trackSingle = sólo ese pixel. track (sin id) le pega a todos los
   // inicializados, que es lo que mezclaba los eventos entre tiendas y la
   // plataforma. Sin pixel de tienda —el panel de Gesicomm— se usa track.
@@ -159,6 +143,7 @@ export function trackearEvento(eventName, eventId, params, pixelId = pixelDeTien
  */
 export function trackearEventoPersonalizado(eventName, eventId, params, pixelId = pixelDeTienda) {
   if (typeof window === 'undefined' || !window.fbq) return;
+  if (enGesicom() && pixelId) return;
   if (pixelId) window.fbq('trackSingleCustom', pixelId, eventName, params, { eventID: eventId });
   else window.fbq('trackCustom', eventName, params, { eventID: eventId });
 }

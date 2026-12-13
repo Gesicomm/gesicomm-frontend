@@ -5,7 +5,6 @@ import { planesService } from '../../services/planesService';
 import { tiendaService } from '../../services/tiendaService';
 import { verificarSesionDetallada } from '../../utils/auth';
 import { formatMoneda } from '../../utils/currency';
-import { trackearEvento, generarEventId } from '../../lib/metaPixel';
 import './planes.css';
 import RutaDelPlan from '../../components/RutaDelPlan';
 import { accesoDelPlan } from '../../lib/rutasPlan';
@@ -160,13 +159,11 @@ export default function CheckoutPlan() {
       if (!resultado?.payment_url) {
         throw new Error('La pasarela no devolvió una URL de pago.');
       }
-      trackearEvento('InitiateCheckout', generarEventId(), {
-        content_name: plan.nombre,
-        content_ids: [plan.codigo],
-        value: Number(plan.precio || 0),
-        currency: plan.moneda || 'PYG',
-      });
-      window.location.href = resultado.payment_url;
+      const destino = window.__gesicomMeta?.checkout(resultado.payment_url) || resultado.payment_url;
+      if (new URL(destino, window.location.origin).origin === 'https://pay.hotmart.com') {
+        window.__gesicomMeta?.suscribirme();
+      }
+      window.location.href = destino;
     } catch (err) {
       setError(err.response?.data?.error || err.response?.data?.message || err.message || 'No pudimos iniciar el pago.');
       setPagando(false);

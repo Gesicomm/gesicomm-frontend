@@ -46,23 +46,7 @@ LEGALES_CSS = ('.rodape__legal{display:flex;flex-wrap:wrap;gap:var(--esp-2) var(
                '.rodape__legal a{color:var(--cor-texto-suave);min-height:44px;display:inline-flex;align-items:center}'
                '.rodape__legal a:hover{color:var(--cor-texto)}')
 
-PIXEL = """<script id="gc-meta-pixel">
-!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];
-var cargar=function(){t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)};
-var hecho=0,ya=function(){if(hecho)return;hecho=1;cargar()};
-['pointerdown','keydown','scroll','touchstart'].forEach(function(x){f.addEventListener(x,ya,{once:true,passive:true})});
-var listo=function(){setTimeout(ya,4000)};
-b.readyState==='complete'?listo():f.addEventListener('load',listo,{once:true})}(window,
-document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init','3636737413142726');
-fbq('track','PageView');
-window.__gcTrackMeta=function(evento,params,eventId){try{if(typeof window.fbq!=='function')return;var id=eventId||(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():'ev-'+Date.now()+'-'+Math.random().toString(16).slice(2));window.fbq('track',evento,params||{},{eventID:id});}catch{}};
-</script>
-"""
-NOSCRIPT = ('<noscript><img height="1" width="1" style="display:none" alt="" '
-            'src="https://www.facebook.com/tr?id=3636737413142726&amp;ev=PageView&amp;noscript=1"></noscript>\n')
+PIXEL = '<script id="gc-meta-pixel" src="/gesicom-meta.js"></script>\n'
 # Si la persona eligió "Anual", el botón de prueba lleva ?billing=annual (lo usa /solicitar-prueba).
 # Cuántas visitas tocan el botón de prueba, y desde qué página. No es un evento estándar:
 # no cambia cómo optimizan las campañas. "Lead" se sigue enviando en /solicitar-prueba.
@@ -136,7 +120,6 @@ def main(carpeta):
         texto = texto.replace('</style>\n</head>', LEGALES_CSS + '\n</style>\n</head>', 1)
         assert 'Probalo 3 días gratis' in texto
         texto = texto.replace('</head>', PIXEL + '</head>', 1)
-        texto = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + NOSCRIPT, texto, count=1)
         texto = texto.replace('</body>', MEDICION + '</body>', 1)
         texto = texto.replace('</body>', BOTON_WA + '</body>', 1)
         texto = re.sub(r'\s*<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"( crossorigin)?>', '', texto)
