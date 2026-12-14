@@ -49,8 +49,16 @@ describe('Píxel y atribución de Gesicom', () => {
   it.each(paginas)('%s carga el script una sola vez en el head', file => {
     const html = readFileSync(file, 'utf8');
     const parsed = new DOMParser().parseFromString(html, 'text/html');
-    expect(parsed.head.querySelectorAll('script[src="/gesicom-meta.js?v=20261213-3"]')).toHaveLength(1);
-    expect(parsed.querySelectorAll('script[src="/gesicom-meta.js?v=20261213-3"]')).toHaveLength(1);
+    const version = file === 'index.html' ? '20261214-1' : '20261213-3';
+    expect(parsed.head.querySelectorAll(`script[src="/gesicom-meta.js?v=${version}"]`)).toHaveLength(1);
+    expect(parsed.querySelectorAll('script[src^="/gesicom-meta.js?"]')).toHaveLength(1);
+  });
+
+  it('omite el píxel en la autorización de Team AI', () => {
+    window.history.replaceState({}, '', '/team-ai#autorizar=' + 'x'.repeat(43));
+    window.eval(script);
+    expect(window.fbq).not.toHaveBeenCalled();
+    expect(window.__gesicomMeta).toBeUndefined();
   });
 
   it('inicializa una vez, envía PageView y registra ViewContent en la portada', () => {

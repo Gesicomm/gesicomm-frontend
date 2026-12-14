@@ -6,12 +6,13 @@ const boton = 'inline-flex min-h-10 shrink-0 items-center justify-center gap-2 r
 const secundario = boton + ' border border-border bg-surface hover:border-border-strong';
 const titulo = 'text-[length:var(--ui-text-label)] font-semibold';
 
-export default function ClavesTeamAI() {
+export default function ClavesTeamAI({ guia } = {}) {
   const id = useId();
   const [cuenta, setCuenta] = useState(null);
   const [intento, setIntento] = useState(0);
   const [nombre, setNombre] = useState('Mi asistente');
   const [nueva, setNueva] = useState(null);
+  const [manual, setManual] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
@@ -78,15 +79,24 @@ export default function ClavesTeamAI() {
   }
 
   const activas = cuenta?.claves.filter(c => !c.revocada_at) || [];
-  return (
+  const guiado = guia && cuenta?.url === 'https://teamai.gesicomm.com/mcp' && cuenta.puedeEmitir;
+  return <>
+    {guiado && guia}
     <section aria-labelledby={id} className="min-w-0 space-y-4 rounded-xl border border-primary/40 bg-surface-2/60 p-4 text-[length:var(--ui-text-body)] leading-normal text-fg">
       <h3 id={id} className="flex items-center gap-2 text-[length:var(--ui-text-card)] font-bold">
-        <ShieldCheck size={20} aria-hidden="true" className="shrink-0 text-primary-text" /> Gesicom Team AI
+        <ShieldCheck size={20} aria-hidden="true" className="shrink-0 text-primary-text" /> {guia ? 'Mis accesos' : 'Gesicom Team AI'}
       </h3>
       {!cuenta && !error && <p role="status">Consultando tus claves…</p>}
+      {guiado && !activas.length && <p>Cuando autorices un asistente, aparecerá acá.</p>}
+      {guiado && <button type="button" disabled={ocupado} aria-expanded={manual} className={secundario}
+        onClick={() => { setManual(!manual); setNueva(null); setAviso(''); }}>
+        {manual ? 'Ocultar conexión manual' : 'Conectar con una clave manual'}
+      </button>}
+      {(!guiado || manual) && <>
       {cuenta?.url ? (
         <>
-          <p>En tu asistente agregá un servidor MCP remoto. Elegí <strong>Streamable HTTP</strong> y pegá esta URL.</p>
+          {guiado ? <p>Usá una clave manual solo si tu asistente te pide autenticación Bearer. Con la guía de arriba alcanza para conectar por OAuth.</p>
+            : <p>En tu asistente agregá un servidor MCP remoto. Elegí <strong>Streamable HTTP</strong> y pegá esta URL.</p>}
           <div className="flex flex-wrap items-center gap-2">
             <code className="min-w-0 flex-auto select-all break-all rounded-lg border border-border bg-surface p-2">{cuenta.url}</code>
             <button type="button" className={secundario} onClick={() => copiar(cuenta.url, 'URL copiada.')}><Copy size={16} /> Copiar URL</button>
@@ -117,9 +127,10 @@ export default function ClavesTeamAI() {
         </form>
       ) : <p>Tu cuenta no puede crear nuevas claves en este momento. Revisá tu suscripción y tus permisos.</p>)}
 
+      </>}
       {activas.length > 0 && (
         <div>
-          <h4 className={titulo}>Claves sin revocar</h4>
+          <h4 className={titulo}>{guiado ? 'Conexiones sin revocar' : 'Claves sin revocar'}</h4>
           <ul className="divide-y divide-border">
             {activas.map(c => (
               <li className="flex flex-wrap items-center justify-between gap-2 py-2" key={c.id}>
@@ -141,5 +152,5 @@ export default function ClavesTeamAI() {
       {aviso && <p role="status" className="font-semibold text-success">{aviso}</p>}
       {!cuenta && error && <button type="button" className={secundario} onClick={() => { setError(''); setIntento(i => i + 1); }}>Reintentar</button>}
     </section>
-  );
+  </>;
 }

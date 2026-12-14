@@ -12,6 +12,7 @@ import './login.css';
 import { AvisoSesionExpirada } from '../components/EstadoSesion';
 import { AVISO_SESION_EXPIRADA, sembrarEnSesion, tomarAvisoSesion } from '../utils/sesion';
 import { sembrarSesionDelLogin } from '../utils/auth';
+import { retomarTeamAI } from '../lib/solicitudTeamAI';
 import { planesService } from '../services/planesService';
 import precargarSeccion from '../utils/precargaSeccion';
 import { trackearEvento, trackearEventoPersonalizado, generarEventId } from '../lib/metaPixel';
@@ -334,6 +335,7 @@ export default function Login() {
             ? '/primer-ingreso'
           : res.usuario?.tipo_ingreso_inicial === 'proveedor' ? '/proveedor' : '/seleccionar-modulo';
       trackearEventoPersonalizado('Login', generarEventId());
+      if (retomarTeamAI(navigate, res.usuario, location.state?.from)) return;
       navigate(location.state?.from === '/proveedor' && res.usuario?.rol !== 'administrador' ? '/proveedor' : rutaDestino);
     } catch (err) {
       // Si el backend indica que necesita verificar el correo, llevar a la pantalla OTP
@@ -388,6 +390,7 @@ export default function Login() {
           sembrarSesionDelLogin(acceso.usuario);
           if (Array.isArray(acceso.tiendas)) sembrarEnSesion('tiendas/mias', acceso.tiendas);
           trackearEvento('CompleteRegistration', generarEventId(), { content_name: 'activacion_con_plan' });
+          if (retomarTeamAI(navigate, acceso.usuario, location.state?.from)) return;
           navigate('/seleccionar-modulo', { replace: true });
         } catch {
           switchForm('login');
@@ -438,6 +441,7 @@ export default function Login() {
       }
       setSuccess(res.message);
       setTimeout(() => {
+        if (retomarTeamAI(navigate, res.usuario, location.state?.from)) return;
         const destinoCuenta = tokenSuscripcion || res.suscripcion_vinculada
           ? '/seleccionar-modulo'
           : ['solo_pedidos', 'colaborador'].includes(res.usuario?.rol)

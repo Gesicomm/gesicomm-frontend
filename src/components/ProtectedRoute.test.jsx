@@ -40,6 +40,7 @@ describe('ProtectedRoute', () => {
     window.sessionStorage.clear();
     olvidarSesion(); // limpia también el aviso memorizado en el módulo
     vi.stubGlobal('fetch', vi.fn());
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   });
 
   afterEach(() => {
@@ -80,7 +81,7 @@ describe('ProtectedRoute', () => {
     montar();
 
     expect(await screen.findByText('Tu sesión expiró')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeInTheDocument();
   });
 
   it('sin sesión previa va al login sin avisar nada', async () => {
@@ -88,7 +89,7 @@ describe('ProtectedRoute', () => {
 
     montar();
 
-    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Iniciar sesión' })).toBeInTheDocument();
     expect(screen.queryByText('Tu sesión expiró')).not.toBeInTheDocument();
   });
 
@@ -101,6 +102,6 @@ describe('ProtectedRoute', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Reintentar/i })).toBeInTheDocument();
     });
-    expect(screen.queryByRole('heading', { name: 'Iniciar sesión' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Iniciar sesión' })).not.toBeInTheDocument();
   });
 });

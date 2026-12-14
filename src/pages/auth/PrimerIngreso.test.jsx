@@ -27,11 +27,12 @@ it('guarda la elección de usar Gesicom y continúa al destino previsto', async 
   expect(post).toHaveBeenCalledWith('/auth/primer-ingreso', { tipo: 'usuario' });
 });
 
-it('guarda la elección de proveedor y abre la postulación', async () => {
+it('indica que el alta de proveedores se coordina manualmente y evita confundirla con el ingreso de alumnos', () => {
   render(<MemoryRouter>
     <Routes><Route path="/" element={<PrimerIngreso />} /><Route path="/" element={<Destino />} /></Routes>
   </MemoryRouter>);
 
-  fireEvent.click(screen.getByRole('button', { name: /Completar mi postulación/i }));
-  await vi.waitFor(() => expect(post).toHaveBeenCalledWith('/auth/primer-ingreso', { tipo: 'proveedor' }));
+  expect(screen.getByText(/La incorporación de proveedores se coordina manualmente/i)).toBeVisible();
+  expect(screen.queryByRole('button', { name: /Completar mi postulación/i })).toBeNull();
+  expect(post).not.toHaveBeenCalled();
 });

@@ -12,7 +12,9 @@ import './styles/panelComponents.css'
 import './styles/gesicomTheme.css'
 import { registerChunkRecovery } from './lib/chunkRecovery'
 import { prepararActivacion } from './lib/prepararActivacion'
+import { prepararSolicitudTeamAI } from './lib/solicitudTeamAI'
 
+prepararSolicitudTeamAI(window)
 prepararActivacion(window)
 registerChunkRecovery(window, import.meta.url)
 

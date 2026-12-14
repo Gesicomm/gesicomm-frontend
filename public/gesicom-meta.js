@@ -1,5 +1,7 @@
 (() => {
   const { hostname, pathname, search, origin } = window.location;
+  // La autorización llega en el fragmento antes de arrancar el router.
+  if (/^\/team-ai\/?$/.test(pathname)) return;
   if (!['gesicomm.com', 'www.gesicomm.com', 'proveedores.gesicomm.com'].includes(hostname) || window.__gesicomMeta) return;
 
   const key = 'gesicom:atribucion-hotmart';
