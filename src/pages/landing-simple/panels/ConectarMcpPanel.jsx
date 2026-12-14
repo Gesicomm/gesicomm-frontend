@@ -15,6 +15,7 @@ import {
   Globe,
 } from 'lucide-react';
 import { landingSimpleService } from '../../../services/landingSimpleService';
+import TeamAI from './TeamAI.mjs';
 import { apiBaseURL } from '../../../utils/apiBase';
 
 const CUENTA_TOKEN_KEY = 'gesicomm:mcp-token:cuenta';
@@ -285,6 +286,7 @@ GESICOMM_TOKEN = "${token || '<TU_TOKEN>'}"${landingId ? `\nGESICOMM_LANDING_ID 
         )}
       </div>
 
+      <TeamAI />
       {error && (
         <div className="flex items-center gap-2 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger font-medium">
           <AlertCircle size={15} />
