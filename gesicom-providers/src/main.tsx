@@ -57,7 +57,7 @@ function App() {
     <header className="mobile-header"><Brand /><button className="icon-button" aria-label="Abrir navegación" aria-controls="primary-nav" aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu size={23} /></button></header>
     <aside className={'sidebar' + (menu ? ' open' : '')}>
       <div className="sidebar-brand"><Brand /></div>
-      <div className="workspace"><span className="avatar">{(profile?.nombre_comercial || account.usuario.nombre).slice(0, 2).toUpperCase()}</span><div><strong>{profile?.nombre_comercial || account.usuario.nombre}</strong><small>Espacio de proveedor</small></div><ChevronDown size={15} aria-hidden="true" /></div>
+      <div className="workspace"><span className="avatar">{profile?.logo_url ? <img src={profile.logo_url} alt="" /> : (profile?.nombre_comercial || account.usuario.nombre).slice(0, 2).toUpperCase()}</span><div><strong>{profile?.nombre_comercial || account.usuario.nombre}</strong><small>Espacio de proveedor</small></div><ChevronDown size={15} aria-hidden="true" /></div>
       <nav aria-label="Navegación principal" id="primary-nav">{navigation.filter(item => profile || item.path === '/configuracion').map(({ path, title, icon: Icon }) => <NavLink key={path} to={path} end={path === '/'} onClick={() => setMenu(false)}><Icon size={19} />{title}</NavLink>)}</nav>
       <button className="logout" onClick={logout}><LogOut size={18} />Cerrar sesión</button>
     </aside>

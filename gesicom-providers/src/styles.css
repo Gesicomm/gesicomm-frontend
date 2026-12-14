@@ -440,7 +440,7 @@ dialog.wide > .variant-stock { margin: 0 var(--space-6) var(--space-6); }
 .api-steps > li > div > * { min-width: 0; }
 
 /* Despacho propio (Configuración) */
-.dispatch { margin-top: var(--space-6); }
+.dispatch { margin-top: var(--space-6); padding: var(--space-6); gap: var(--space-5); }
 .dispatch-head { display: flex; gap: var(--space-3); align-items: flex-start; }
 .dispatch-head h2 { margin: 0 0 var(--space-1); font-size: 1.375rem; } /* entre la página (32 px) y una tarjeta (18 px) */
 .dispatch-head p { margin: 0; color: var(--muted); max-width: 68ch; }
@@ -454,7 +454,7 @@ dialog.wide > .variant-stock { margin: 0 var(--space-6) var(--space-6); }
 .form .dispatch-days .checkbox-label { gap: var(--space-2); min-height: 2.65rem; }
 .dispatch-next { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-3); border-radius: var(--radius-sm); background: var(--canvas); }
 .dispatch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
-@media (max-width: 43rem) { .dispatch-grid { grid-template-columns: 1fr; } }
+@media (max-width: 43rem) { .dispatch-grid { grid-template-columns: 1fr; } .dispatch { padding: var(--space-4); } }
 
 /* Entrega propia (detalle del pedido) */
 .order-departure { display: block; margin-top: var(--space-1); color: var(--muted); font-size: var(--text-help); }
@@ -503,3 +503,13 @@ dialog.wide > .variant-stock { margin: 0 var(--space-6) var(--space-6); }
 .payout-list dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .payout-missing { display: flex; gap: var(--space-2); align-items: flex-start; color: var(--amber-text, var(--text)); }
 .payout-missing svg { flex: none; margin-top: .15rem; }
+
+/* Logo del comercio (Configuración) y en la barra lateral */
+.avatar { overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: contain; background: var(--surface); }
+.logo-field { display: flex; gap: var(--space-4); align-items: flex-start; padding-bottom: var(--space-4); border-bottom: 1px solid var(--border); }
+.logo-preview { display: grid; place-items: center; flex: none; width: 5rem; height: 5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); color: var(--muted); font-weight: 700; font-size: 1.25rem; overflow: hidden; }
+.logo-preview img { width: 100%; height: 100%; object-fit: contain; }
+.logo-copy { display: grid; gap: var(--space-2); min-width: 0; }
+.logo-copy p { margin: 0; max-width: 60ch; }
+@media (max-width: 43rem) { .logo-preview { width: 4rem; height: 4rem; } }
