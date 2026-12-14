@@ -513,3 +513,21 @@ dialog.wide > .variant-stock { margin: 0 var(--space-6) var(--space-6); }
 .logo-copy { display: grid; gap: var(--space-2); min-width: 0; }
 .logo-copy p { margin: 0; max-width: 60ch; }
 @media (max-width: 43rem) { .logo-preview { width: 4rem; height: 4rem; } }
+
+/* Pagos de tiendas (pago anticipado) */
+.payments { display: grid; gap: var(--space-4); padding: var(--space-6); margin-bottom: var(--space-6); }
+.payments-head { display: flex; gap: var(--space-4); justify-content: space-between; align-items: flex-start; }
+.payments-head h2 { margin: 0 0 var(--space-1); font-size: 1.375rem; }
+.payments-head p { margin: 0; color: var(--muted); max-width: 68ch; }
+.payments-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.payments-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: var(--space-4); align-items: center; padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.payments-main { display: grid; gap: var(--space-1); min-width: 0; }
+.payments-main small { color: var(--muted); overflow-wrap: anywhere; }
+.payments-amount { white-space: nowrap; }
+.payment-box { border-color: var(--amber-text); }
+@media (max-width: 43rem) {
+  .payments { padding: var(--space-4); }
+  .payments-head { flex-direction: column; }
+  .payments-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .payments-list li .button { grid-column: 1 / -1; justify-self: start; }
+}

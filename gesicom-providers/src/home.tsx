@@ -30,8 +30,8 @@ export function Home({ profile }: { profile: Profile }) {
     {!!data?.pedidos && <section>
       <h2 className="history-title">Pedidos</h2>
       <div className="metrics">{[
-        ['Confirmado', 'Para preparar'], ['Preparado', 'Pendientes de despacho'],
-        ['Despachado', 'Enviados'], ['Entregado', 'Entregados'],
+        ['Esperando pago', 'Esperando pago'], ['Confirmado', 'Para preparar'], ['Preparado', 'Pendientes de despacho'],
+        ['Despachado', 'Enviados'],
       ].map(([estado, label]) => <Link className="panel metric metric-link" to={'/pedidos?estado=' + estado} key={estado}>
         <strong>{data.pedidos?.estados[estado] || 0}</strong><span>{label}</span>
       </Link>)}</div>

@@ -78,6 +78,12 @@ export default function NotificationBell({
       navigate('/gestion-logistica', { state: { tab: 'rendicion', liquidacion: notification.entidad_id } });
       return;
     }
+    // Pago anticipado a proveedores: la sección "Pagos a proveedores" está
+    // arriba de todo en Gestión logística.
+    if (['PAGO_PROVEEDOR_PENDIENTE', 'PAGO_PROVEEDOR_CONFIRMADO', 'PAGO_PROVEEDOR_OBSERVADO', 'PEDIDO_CANCELADO_SIN_PAGO'].includes(notification.tipo)) {
+      navigate('/gestion-logistica', { state: { tab: 'tablero' } });
+      return;
+    }
     if (notification.entidad_tipo === 'raha_solicitud') {
       navigate('/mi-tienda?tab=raha');
       return;

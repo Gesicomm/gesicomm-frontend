@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { fecha, guaranies, json, portal, usePortal } from './api';
 import { Dialog, Empty, Feedback, Loading, NumberField, Section } from './ui';
 import { PayoutBox, type Collect } from './payout';
+import { StorePayments } from './payments';
 
 // Rendición con las tiendas. El saldo viene con el signo de la base:
 // positivo = la tienda le debe al proveedor; acá siempre se muestra desde el proveedor.
@@ -51,7 +52,8 @@ export function Settlements() {
   const data = result.data;
 
   return <>
-    <Section title="Liquidaciones" description="Lo que cobraste, lo que te corresponde por tus productos y envíos, y quién le paga a quién con cada tienda. Se cierran solas cada lunes." />
+    <Section title="Liquidaciones" description="Las tiendas te pagan tus productos por adelantado. Acá también rendís lo que cobró tu delivery: lo cobrado menos tus envíos se lo transferís a cada tienda. Se cierran solas cada lunes." />
+    <StorePayments initial={(location.state as { pago?: number } | null)?.pago ?? null} />
     {data && <dl className="result-strip settle-summary">
       <div><dt>Te deben</dt><dd>{guaranies.format(data.resumen.a_cobrar)}</dd></div>
       <div><dt>Debés</dt><dd>{guaranies.format(data.resumen.a_pagar)}</dd></div>

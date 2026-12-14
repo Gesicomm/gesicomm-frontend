@@ -69,3 +69,30 @@ p.lp-muted { font-size: 1rem; }
 .lp-aviso { display: flex; gap: .5rem; align-items: flex-start; }
 .lp-aviso svg { flex: none; margin-top: .15rem; color: #b45309; }
 @media (max-width: 640px) { .lp-cobro-grid { grid-template-columns: 1fr; } }
+
+/* Pagos a proveedores (pago anticipado) */
+.pp { margin-bottom: 1.25rem; }
+.pp-total { margin: 0; font-size: 1rem; }
+.pp-proveedor { display: grid; gap: 1rem; padding: 1.25rem; border: 1px solid var(--vit-border, var(--color-border)); border-radius: 0.75rem; background: var(--vit-card-bg, var(--color-surface)); }
+.pp-cabecera { display: flex; gap: 0.75rem; align-items: center; }
+.pp-cabecera h4 { margin: 0; font-size: 1.125rem; }
+.pp-cabecera p { margin: 0.15rem 0 0; }
+.pp-logo { flex: none; width: 2.75rem; height: 2.75rem; border-radius: 0.6rem; object-fit: contain; border: 1px solid var(--vit-border, var(--color-border)); background: #fff; }
+.pp-iniciales { display: grid; place-items: center; font-weight: 700; color: var(--vit-muted, var(--color-fg-muted)); }
+.pp-pagar, .pp-observado { display: grid; gap: 1rem; }
+.pp-pedidos { display: grid; gap: 0.5rem; margin: 0; padding: 0; border: 0; }
+.pp-pedidos legend { font-weight: 650; margin-bottom: 0.5rem; }
+.pp-pedido { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; padding: 0.75rem 1rem; border: 1px solid var(--vit-border, var(--color-border)); border-radius: 0.6rem; cursor: pointer; font-size: 1rem; }
+.pp-pedido input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--color-primary, #0a7a5c); }
+.pp-pedido-datos { display: grid; gap: 0.15rem; min-width: 0; }
+.pp-pedido-monto { display: grid; justify-items: end; gap: 0.15rem; text-align: end; }
+.pp-vence { font-size: 0.8125rem; color: var(--vit-muted, var(--color-fg-muted)); }
+.pp-urgente { color: var(--color-danger, #b42318); font-weight: 650; }
+.pp-revision { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; border-radius: 0.6rem; background: color-mix(in srgb, var(--vit-text, #111) 4%, transparent); }
+.pp-revision p { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0; max-width: 60ch; }
+.pp-revision svg { flex: none; margin-top: 0.15rem; }
+@media (max-width: 540px) {
+  .pp-proveedor { padding: 1rem; }
+  .pp-pedido { grid-template-columns: auto minmax(0, 1fr); }
+  .pp-pedido-monto { grid-column: 2; justify-items: start; text-align: start; }
+}

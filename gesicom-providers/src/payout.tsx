@@ -7,19 +7,30 @@ import { Feedback, Loading } from './ui';
 // liquidaciones. Los carga en Configuración (o desde la liquidación, si
 // faltan) y la tienda los ve cuando le toca pagar. Y al revés: cuando paga
 // él, ve los de la tienda.
-export type Payout = { banco: string; titular: string; documento: string; cuenta: string; alias: string | null };
+export type Payout = { banco: string; titular: string; documento: string; cuenta: string; alias_tipo?: AliasType | null; alias: string | null };
+type AliasType = 'CI' | 'RUC' | 'CELULAR' | 'EMAIL';
+// El alias de transferencia (SIPAP) siempre es de un tipo; el backend lo valida según ese tipo.
+const aliasTypes: [AliasType, string, string, string][] = [
+  ['CI', 'Cédula (CI)', 'Ej.: 4567890', 'numeric'], ['RUC', 'RUC', 'Ej.: 80012345-6', 'text'],
+  ['CELULAR', 'Celular', 'Ej.: 0981123456', 'tel'], ['EMAIL', 'Correo electrónico', 'Ej.: cobros@miempresa.com.py', 'email'],
+];
+const aliasLabel = (type?: AliasType | null) => 'Alias' + (type ? ' (' + (aliasTypes.find(([value]) => value === type)?.[1] || type).toLowerCase() + ')' : '');
 export type Collect = { de: 'PROVEEDOR' | 'TIENDA'; datos: Payout | null; donde_se_cargan: string };
 
 const labels: [keyof Payout, string][] = [['banco', 'Banco'], ['titular', 'Titular'], ['documento', 'CI o RUC'], ['cuenta', 'Número de cuenta'], ['alias', 'Alias']];
+const shown = (data: Payout) => labels.filter(([field]) => data[field]).map(([field, label]) => [field, field === 'alias' ? aliasLabel(data.alias_tipo) : label, String(data[field])] as const);
 
 export function PayoutForm({ initial, saved, cancel }: { initial: Payout | null; saved: (data: Payout) => void; cancel?: () => void }) {
   const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
+  const [aliasType, setAliasType] = useState<AliasType | ''>(initial?.alias_tipo || '');
+  const selected = aliasTypes.find(([value]) => value === aliasType);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const body = Object.fromEntries(labels.map(([field]) => [field, String(form.get(field) || '').trim()]));
+    const body: Record<string, string> = { ...Object.fromEntries(labels.map(([field]) => [field, String(form.get(field) || '').trim()])), alias_tipo: aliasType };
+    if (!aliasType) body.alias = '';
     setBusy(true); setError(null);
     try { saved((await portal<{ datos: Payout }>('/liquidaciones/datos-cobro', json('PUT', body))).datos); }
     catch (failure) { setError(failure as Error); }
@@ -32,7 +43,10 @@ export function PayoutForm({ initial, saved, cancel }: { initial: Payout | null;
       <label>Titular de la cuenta<input name="titular" required minLength={2} maxLength={120} defaultValue={initial?.titular} autoComplete="off" /></label>
       <label>CI o RUC del titular<input name="documento" required minLength={3} maxLength={30} defaultValue={initial?.documento} autoComplete="off" /></label>
       <label>Número de cuenta<input name="cuenta" required minLength={3} maxLength={40} defaultValue={initial?.cuenta} inputMode="numeric" autoComplete="off" /></label>
-      <label>Alias (opcional)<input name="alias" maxLength={80} defaultValue={initial?.alias ?? ''} autoComplete="off" /><small>Si tu banco usa alias para transferir (CI, teléfono o correo).</small></label>
+      <label>Tipo de alias (opcional)<select value={aliasType} onChange={event => setAliasType(event.target.value as AliasType | '')}>
+        <option value="">Sin alias</option>{aliasTypes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select><small>Si tu banco te deja transferir con alias, elegí con qué lo registraste.</small></label>
+      {selected && <label>{selected[1]} del alias<input name="alias" required maxLength={80} defaultValue={initial?.alias_tipo === aliasType ? initial?.alias ?? '' : ''} placeholder={selected[2]} inputMode={selected[3] as 'numeric' | 'text' | 'tel' | 'email'} autoComplete="off" /></label>}
     </div>
     {error && <Feedback error={error} />}
     <div className="actions">
@@ -43,12 +57,12 @@ export function PayoutForm({ initial, saved, cancel }: { initial: Payout | null;
 }
 
 function PayoutList({ data }: { data: Payout }) {
-  return <dl className="payout-list">{labels.filter(([field]) => data[field]).map(([field, label]) => <div key={field}><dt>{label}</dt><dd>{data[field]}</dd></div>)}</dl>;
+  return <dl className="payout-list">{shown(data).map(([field, label, value]) => <div key={field}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
 }
 
 function CopyButton({ data }: { data: Payout }) {
   const [copied, setCopied] = useState(false);
-  const text = labels.filter(([field]) => data[field]).map(([field, label]) => label + ': ' + data[field]).join('\n');
+  const text = shown(data).map(([, label, value]) => label + ': ' + value).join('\n');
   async function copy() {
     try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { /* sin portapapeles */ }
   }
@@ -62,7 +76,7 @@ export function PayoutSettings() {
   return <section className="panel form dispatch" aria-labelledby="payout-title">
     <header className="dispatch-head">
       <span className="tile-icon"><Landmark size={21} /></span>
-      <div><h2 id="payout-title">Datos de cobro</h2><p>La cuenta a la que te transfieren las tiendas cuando una liquidación te deja saldo a favor. Las tiendas los ven solo cuando les toca pagarte.</p></div>
+      <div><h2 id="payout-title">Datos de cobro</h2><p>La cuenta a la que las tiendas te transfieren tus productos antes de que prepares cada pedido. La ven solo cuando tienen que pagarte.</p></div>
     </header>
     {result.loading ? <Loading /> : result.error ? <Feedback error={result.error} retry={result.refresh} /> : <>
       <PayoutForm initial={result.data?.datos ?? null} saved={() => { setSavedNow(true); result.refresh(); }} />

@@ -6,7 +6,9 @@ const base = '/proveedores-liquidaciones';
 export const proveedoresLiquidacionesService = {
   datosCobro: async () => (await api.get(`${base}/datos-cobro`)).data.datos,
   guardarDatosCobro: async datos => (await api.put(`${base}/datos-cobro`, datos)).data.datos,
-  listar: async ({ pagina = 1, estado } = {}) => (await api.get(base, { params: { pagina, ...(estado ? { estado } : {}) } })).data,
+  listar: async ({ pagina = 1, estado, proveedor } = {}) => (await api.get(base, { params: { pagina, ...(estado ? { estado } : {}), ...(proveedor ? { proveedor } : {}) } })).data,
+  // El delivery de cada proveedor, para el selector de couriers de Rendición.
+  couriers: async () => (await api.get(`${base}/couriers`)).data,
   detalle: async id => (await api.get(`${base}/${id}`)).data,
   cerrar: async id => (await api.post(`${base}/${id}/cerrar`)).data,
   ajustar: async (id, datos) => (await api.post(`${base}/${id}/ajustes`, datos)).data,

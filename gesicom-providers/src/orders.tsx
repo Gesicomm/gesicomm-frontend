@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { fecha, guaranies, json, portal, usePortal } from './api';
 import { Dialog, Empty, Feedback, Loading, NumberField, Section } from './ui';
 import { CarrierTracking, type Tracking } from './tracking';
 import { salida } from './dispatch';
 
 export const orderStates: Record<string, string> = {
-  Confirmado: 'Para preparar', Preparado: 'Pendiente de despacho', Despachado: 'Enviado',
+  'Esperando pago': 'Esperando pago', Confirmado: 'Para preparar', Preparado: 'Pendiente de despacho', Despachado: 'Enviado',
   Entregado: 'Entregado', Perdido: 'Perdido', Devuelto: 'Devuelto', Cancelado: 'Cancelado', Reprogramado: 'Reprogramado',
 };
 export type Order = { id: number; numero: number; referencia: string; comprador: string; created_at: string; updated_at: string; importe: number; estado: string; unidades: number; despacho_propio?: boolean; sale_en?: string | null };
@@ -22,7 +22,24 @@ type Detail = Order & {
   items: { linea: number; producto_id: number; nombre: string; sku: string; cantidad: number; variante_id?: number; costo_unitario: number }[];
   historial: { detalle: string; observaciones: string | null; created_at: string }[];
   entrega: Delivery | null; fecha_reprogramada?: string | null; motivo_reprogramacion?: string | null;
+  pagar_antes?: string | null; pago?: { id: number; estado: string; monto: number; observacion: string | null } | null;
 };
+
+// Antes de preparar, la tienda paga los productos: qué falta y dónde verlo.
+function PaymentBox({ order }: { order: Detail }) {
+  const navigate = useNavigate();
+  const review = order.pago?.estado === 'Enviado';
+  return <section className="delivery-box payment-box" aria-labelledby="payment-title">
+    <h3 id="payment-title">{review ? 'La tienda te pagó: revisá el comprobante' : 'Esperando el pago de la tienda'}</h3>
+    {review
+      ? <p>Confirmá que te llegó la transferencia y el pedido pasa a «Para preparar».</p>
+      : order.pago?.estado === 'Observado'
+        ? <p>Observaste el pago: «{order.pago.observacion}». La tienda tiene que subir otro comprobante.</p>
+        : <p>La tienda tiene que transferirte {guaranies.format(order.importe)} antes de que lo prepares.</p>}
+    {order.pagar_antes && !review && <p className="help">Si no paga antes del {fecha.format(new Date(order.pagar_antes))}, el pedido se cancela solo. No lo prepares todavía.</p>}
+    {order.pago && <button className={'button ' + (review ? 'primary' : 'secondary')} onClick={() => navigate('/liquidaciones', { state: { pago: order.pago!.id } })}>{review ? 'Revisar el pago' : 'Ver el pago'}</button>}
+  </section>;
+}
 
 // Lo que el proveedor registra después de despachar, con su delivery.
 const deliveryActions: Record<string, string> = {
@@ -97,7 +114,7 @@ function OwnDelivery({ order, done }: { order: Detail; done: () => void }) {
 type List = { items: Order[]; pagina: number; limite: number; total: number };
 
 export function OrderStatus({ state }: { state: string }) {
-  const color = ['Entregado', 'Despachado'].includes(state) ? 'green' : ['Confirmado', 'Preparado', 'Reprogramado'].includes(state) ? 'amber' : 'red';
+  const color = ['Entregado', 'Despachado'].includes(state) ? 'green' : ['Esperando pago', 'Confirmado', 'Preparado', 'Reprogramado'].includes(state) ? 'amber' : 'red';
   return <span className={'badge ' + color}>{orderStates[state] || state}</span>;
 }
 
@@ -126,9 +143,10 @@ function OrderDetails({ id, close, done }: { id: number; close: () => void; done
   return <Dialog title={order ? 'Pedido ' + order.referencia : 'Detalle del pedido'} close={close}>
     {result.loading ? <Loading /> : result.error ? <Feedback error={result.error} retry={result.refresh} /> : order && <>
       <div className="actions"><OrderStatus state={order.estado} /><strong>{guaranies.format(order.importe)}</strong></div>
+      {order.estado === 'Esperando pago' && <PaymentBox order={order} />}
       <section className="order-info"><h3>Datos de entrega</h3><p>{order.comprador}</p><p>{[order.direccion, order.ciudad, order.departamento].filter(Boolean).join(', ') || 'Dirección pendiente'}</p>{order.telefono && <p>{order.telefono}</p>}</section>
-      {order.despacho_propio && order.entrega && <OwnDelivery order={order} done={() => { result.refresh(); done(); }} />}
-      {!order.despacho_propio && <section className="delivery-box"><h3>Entrega</h3><p>Este pedido trae productos de otros vendedores: llevá los tuyos a la tienda y la tienda se lo entrega al cliente. Tus productos te los paga en tu liquidación.</p></section>}
+      {order.despacho_propio && order.entrega && order.estado !== 'Esperando pago' && <OwnDelivery order={order} done={() => { result.refresh(); done(); }} />}
+      {!order.despacho_propio && <section className="delivery-box"><h3>Entrega</h3><p>Este pedido trae productos de otros vendedores: llevá los tuyos a la tienda y la tienda se lo entrega al cliente. Tus productos te los paga la tienda por adelantado.</p></section>}
       <section><h3>Productos</h3><div className="table-scroll" tabIndex={0} aria-label="Productos del pedido"><table><thead><tr><th>Producto</th><th className="num">Cantidad</th><th className="num">Precio unitario</th></tr></thead>
         <tbody>{order.items.map((item, index) => <tr key={item.linea + ':' + index}><td><strong>{item.nombre}</strong><br /><small>{item.sku}{item.variante_id ? ' · Variante ' + item.variante_id : ''}</small></td><td className="num">{item.cantidad}</td><td className="num">{guaranies.format(item.costo_unitario)}</td></tr>)}</tbody>
       </table></div></section>

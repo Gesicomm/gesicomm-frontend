@@ -48,7 +48,7 @@ describe('Liquidaciones con proveedores: datos de cobro', () => {
     fireEvent.change(screen.getByLabelText('CI o RUC del titular'), { target: { value: cuenta.documento } });
     fireEvent.change(screen.getByLabelText('Número de cuenta'), { target: { value: cuenta.cuenta } });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar datos de cobro' }));
-    await waitFor(() => expect(servicio.guardarDatosCobro).toHaveBeenCalledWith({ ...cuenta, alias: '' }));
+    await waitFor(() => expect(servicio.guardarDatosCobro).toHaveBeenCalledWith({ ...cuenta, alias: '', alias_tipo: '' }));
     expect(await screen.findByText('MCG Vital ve estos datos para transferirte.')).toBeTruthy();
     expect(servicio.detalle).toHaveBeenCalledTimes(2);
   });

@@ -16,6 +16,7 @@ import { PerdidaModal } from "./PerdidaModal";
 import { ResumenPedidoPanel } from "./ResumenPedidoPanel";
 import { HistorialPedidoPanel } from "./HistorialPedidoPanel";
 import { RendicionTab } from "./RendicionTab";
+import PagosProveedores from "../tienda/PagosProveedores";
 import { SeguimientoPanel } from "./SeguimientoPanel";
 import { ConfirmacionPedidoWhatsappModal } from "./ConfirmacionPedidoWhatsappModal";
 import {
@@ -398,6 +399,10 @@ export function ControlCourier({ etapaFija } = {}) {
       </div>
 
       <div className="courier-container" style={{ marginTop: '1.25rem' }}>
+        {/* Pedidos con productos de proveedores que esperan el pago de la
+            tienda: arriba de todo, porque sin pago no se preparan y a las
+            24 h se cancelan. Sin nada pendiente no ocupa lugar. */}
+        {!openVentaWhatsApp && <PagosProveedores />}
         {openVentaWhatsApp ? (
           <VentaWhatsApp
             onVolver={() => { setOpenVentaWhatsApp(false); seleccionarTab('tablero'); cargarDatos(); setRefrescarKey(k => k + 1); }}

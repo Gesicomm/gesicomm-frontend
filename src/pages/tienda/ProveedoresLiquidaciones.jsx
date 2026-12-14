@@ -25,16 +25,27 @@ function saldoTexto(saldo, proveedor) {
 // Datos de cobro: la cuenta a la que le transfieren a la tienda cuando una
 // liquidación la deja con saldo a favor. Valen para todas sus liquidaciones;
 // el proveedor los ve solo cuando le toca pagar.
-const CAMPOS_COBRO = [['banco', 'Banco'], ['titular', 'Titular'], ['documento', 'CI o RUC'], ['cuenta', 'Número de cuenta'], ['alias', 'Alias']];
+export const CAMPOS_COBRO = [['banco', 'Banco'], ['titular', 'Titular'], ['documento', 'CI o RUC'], ['cuenta', 'Número de cuenta'], ['alias', 'Alias']];
+// El alias de transferencia (SIPAP) siempre es de un tipo; el backend lo valida según ese tipo.
+const TIPOS_ALIAS = [
+  ['CI', 'Cédula (CI)', 'Ej.: 4567890', 'numeric'], ['RUC', 'RUC', 'Ej.: 80012345-6', 'text'],
+  ['CELULAR', 'Celular', 'Ej.: 0981123456', 'tel'], ['EMAIL', 'Correo electrónico', 'Ej.: cobros@mitienda.com.py', 'email'],
+];
+const etiquetaAlias = tipo => 'Alias' + (tipo ? ` (${(TIPOS_ALIAS.find(([valor]) => valor === tipo)?.[1] || tipo).toLowerCase()})` : '');
+const mostrados = datos => CAMPOS_COBRO.filter(([campo]) => datos[campo]).map(([campo, texto]) => [campo, campo === 'alias' ? etiquetaAlias(datos.alias_tipo) : texto, datos[campo]]);
 
 function FormDatosCobro({ inicial, guardado, cancelar }) {
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  const [tipoAlias, setTipoAlias] = useState(inicial?.alias_tipo || '');
+  const elegido = TIPOS_ALIAS.find(([valor]) => valor === tipoAlias);
   async function enviar(e) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    const datos = { ...Object.fromEntries(CAMPOS_COBRO.map(([campo]) => [campo, String(f.get(campo) || '').trim()])), alias_tipo: tipoAlias };
+    if (!tipoAlias) datos.alias = '';
     setOcupado(true); setError('');
-    try { guardado(await servicio.guardarDatosCobro(Object.fromEntries(CAMPOS_COBRO.map(([campo]) => [campo, String(f.get(campo) || '').trim()])))); }
+    try { guardado(await servicio.guardarDatosCobro(datos)); }
     catch (err) { setError(mensajeError(err)); }
     finally { setOcupado(false); }
   }
@@ -44,7 +55,10 @@ function FormDatosCobro({ inicial, guardado, cancelar }) {
       <label className="raha-field">Titular de la cuenta<input name="titular" required minLength={2} maxLength={120} defaultValue={inicial?.titular} autoComplete="off" /></label>
       <label className="raha-field">CI o RUC del titular<input name="documento" required minLength={3} maxLength={30} defaultValue={inicial?.documento} autoComplete="off" /></label>
       <label className="raha-field">Número de cuenta<input name="cuenta" required minLength={3} maxLength={40} defaultValue={inicial?.cuenta} inputMode="numeric" autoComplete="off" /></label>
-      <label className="raha-field">Alias (opcional)<input name="alias" maxLength={80} defaultValue={inicial?.alias || ''} autoComplete="off" /><small className="lp-muted">Si tu banco usa alias para transferir (CI, teléfono o correo).</small></label>
+      <label className="raha-field">Tipo de alias (opcional)<select value={tipoAlias} onChange={e => setTipoAlias(e.target.value)}>
+        <option value="">Sin alias</option>{TIPOS_ALIAS.map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
+      </select><small className="lp-muted">Si tu banco te deja transferir con alias, elegí con qué lo registraste.</small></label>
+      {elegido && <label className="raha-field">{elegido[1]} del alias<input name="alias" required maxLength={80} defaultValue={inicial?.alias_tipo === tipoAlias ? inicial?.alias || '' : ''} placeholder={elegido[2]} inputMode={elegido[3]} autoComplete="off" /></label>}
     </div>
     {error && <p className="raha-alert raha-error" role="alert">{error}</p>}
     <div className="lp-acciones">
@@ -54,13 +68,13 @@ function FormDatosCobro({ inicial, guardado, cancelar }) {
   </form>;
 }
 
-function ListaDatosCobro({ datos }) {
-  return <dl className="lp-cobro-lista">{CAMPOS_COBRO.filter(([campo]) => datos[campo]).map(([campo, texto]) => <div key={campo}><dt>{texto}</dt><dd>{datos[campo]}</dd></div>)}</dl>;
+export function ListaDatosCobro({ datos }) {
+  return <dl className="lp-cobro-lista">{mostrados(datos).map(([campo, texto, valor]) => <div key={campo}><dt>{texto}</dt><dd>{valor}</dd></div>)}</dl>;
 }
 
-function CopiarDatos({ datos }) {
+export function CopiarDatos({ datos }) {
   const [copiado, setCopiado] = useState(false);
-  const texto = CAMPOS_COBRO.filter(([campo]) => datos[campo]).map(([campo, etiqueta]) => `${etiqueta}: ${datos[campo]}`).join('\n');
+  const texto = mostrados(datos).map(([, etiqueta, valor]) => `${etiqueta}: ${valor}`).join('\n');
   async function copiar() {
     try { await navigator.clipboard.writeText(texto); setCopiado(true); setTimeout(() => setCopiado(false), 2500); } catch { /* sin portapapeles */ }
   }
@@ -107,7 +121,13 @@ function Estado({ estado }) {
   return <span className={`raha-badge ${clase}`}>{texto}</span>;
 }
 
-export default function ProveedoresLiquidaciones({ abrir = null }) {
+/**
+ * Rendición con el delivery de los proveedores de Gesicom. En Rendición se
+ * muestra al elegir "Delivery de <proveedor>" en el selector de couriers
+ * (`proveedor`); sin `proveedor`, las de todos (por ejemplo, al llegar desde
+ * la campana con `abrir`).
+ */
+export default function ProveedoresLiquidaciones({ abrir = null, proveedor = null, nombre = '' }) {
   const [filtro, setFiltro] = useState('pendientes');
   const [pagina, setPagina] = useState(1);
   const [datos, setDatos] = useState(null);
@@ -119,25 +139,26 @@ export default function ProveedoresLiquidaciones({ abrir = null }) {
 
   const cargar = useCallback(async () => {
     setCargando(true); setError('');
-    try { setDatos(await servicio.listar({ pagina, estado: filtro })); }
+    try { setDatos(await servicio.listar({ pagina, estado: filtro, proveedor })); }
     catch (e) { if (e?.response?.status === 403) setSinAcceso(true); else setError(mensajeError(e)); }
     finally { setCargando(false); }
-  }, [filtro, pagina]);
+  }, [filtro, pagina, proveedor]);
   useEffect(() => { cargar(); }, [cargar]);
+  useEffect(() => { setPagina(1); setAbierta(null); }, [proveedor]);
   useEffect(() => { if (abrir) setAbierta(abrir); }, [abrir]);
 
   if (sinAcceso) return null;
   if (abierta) return <Detalle id={abierta} volver={() => { setAbierta(null); cargar(); }} />;
   // Sin nada que mostrar y sin pendientes, la sección no ocupa lugar.
   if (!cargando && !error && filtro === 'pendientes' && pagina === 1 && !datos?.items.length && !datos?.resumen.en_curso) {
-    return <section className="lp" aria-labelledby="lp-titulo"><h3 id="lp-titulo">Liquidaciones con proveedores</h3>
-      <p className="lp-muted">Cuando entregues pedidos con productos de proveedores de Gesicom, acá vas a ver cada semana lo que cobró cada uno, lo que le corresponde y quién le paga a quién. <button type="button" className="lp-link" onClick={() => setFiltro('')}>Ver todas</button></p>
+    return <section className="lp" aria-labelledby="lp-titulo"><h3 id="lp-titulo">{nombre || 'Delivery de proveedores'}</h3>
+      <p className="lp-muted">No hay nada pendiente de rendir. Cuando su delivery entregue pedidos y cobre, acá vas a ver cuánto te tiene que transferir. <button type="button" className="lp-link" onClick={() => setFiltro('')}>Ver todas</button></p>
     </section>;
   }
 
   return <section className="lp" aria-labelledby="lp-titulo">
-    <h3 id="lp-titulo">Liquidaciones con proveedores</h3>
-    <p className="lp-muted">Lo que cobró cada proveedor, lo que le corresponde por sus productos y envíos, y quién le paga a quién. Se cierran solas cada lunes.</p>
+    <h3 id="lp-titulo">{nombre || 'Delivery de proveedores'}</h3>
+    <p className="lp-muted">Lo que cobró su delivery de tus pedidos, menos sus envíos: eso te transfiere. Los productos ya los pagaste por adelantado; si un pedido no llega al cliente, te devuelve lo pagado. Se cierra sola cada lunes.</p>
     <MisDatosCobro />
     {datos && <dl className="lp-resumen">
       <div><dt>Te deben</dt><dd>{gs.format(datos.resumen.a_cobrar)}</dd></div>

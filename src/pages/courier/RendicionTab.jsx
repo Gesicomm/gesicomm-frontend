@@ -5,6 +5,12 @@ import { numeroPedidoVisible } from './pedidoNumero';
 import { previsualizarLiquidacion, confirmarLiquidacion, getLiquidacionesPorCourier, getSaldosPendientesRendicion } from "../../services/courierApi";
 import { MovilExpressRendiciones } from "./MovilExpressRendiciones";
 import ProveedoresLiquidaciones from "../tienda/ProveedoresLiquidaciones";
+import { proveedoresLiquidacionesService } from "../../services/proveedoresLiquidacionesService";
+
+// El delivery de un proveedor va en el mismo selector que los couriers, con
+// otro valor: su rendición es la liquidación con el proveedor (con
+// comprobante y datos de cobro), no la previsualización por fechas.
+const PREFIJO_PROVEEDOR = "proveedor:";
 
 function hoy() {
   return new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Asuncion' });
@@ -20,7 +26,9 @@ function inicioDeMes() {
  * se decide quién le debe dinero a quién, no se gestionan pedidos.
  */
 export function RendicionTab({ couriers = [], liquidacion = null }) {
-  const [courierId, setCourierId] = useState("");
+  // Desde la campana (`liquidacion`) se abre directo la del proveedor.
+  const [courierId, setCourierId] = useState(liquidacion ? PREFIJO_PROVEEDOR : "");
+  const [deliveries, setDeliveries] = useState([]);
   const [fechaDesde, setFechaDesde] = useState(inicioDeMes());
   const [fechaHasta, setFechaHasta] = useState(hoy());
   const [ajusteManual, setAjusteManual] = useState(0);
@@ -35,11 +43,21 @@ export function RendicionTab({ couriers = [], liquidacion = null }) {
   // debe, en vez de un formulario vacío.
   const [saldos, setSaldos] = useState(null);
 
-  const cargarSaldos = () => getSaldosPendientesRendicion().then(setSaldos).catch(() => setSaldos([]));
+  const cargarSaldos = () => {
+    getSaldosPendientesRendicion().then(setSaldos).catch(() => setSaldos([]));
+    proveedoresLiquidacionesService.couriers().then(setDeliveries).catch(() => setDeliveries([]));
+  };
   useEffect(() => { cargarSaldos(); }, []);
+  const proveedorElegido = courierId.startsWith(PREFIJO_PROVEEDOR) ? courierId.slice(PREFIJO_PROVEEDOR.length) : null;
+  const delivery = deliveries.find(d => String(d.proveedor_id) === proveedorElegido);
+  // Lo que falta rendir con cada delivery de proveedor, con el signo de los
+  // couriers: positivo = te transfiere (la base guarda positivo = le debés).
+  const pendientesProveedores = deliveries.filter(d => d.saldo !== 0 || d.por_saldar > 0)
+    .map(d => ({ courier_id: PREFIJO_PROVEEDOR + d.proveedor_id, nombre: d.nombre, saldo_final: -d.saldo, pedidos: d.pedidos_en_curso, proveedor: true }));
+  const todosPendientes = saldos === null ? null : [...saldos, ...pendientesProveedores];
 
   useEffect(() => {
-    if (courierId) {
+    if (courierId && !courierId.startsWith(PREFIJO_PROVEEDOR)) {
       getLiquidacionesPorCourier(courierId).then(setHistorial).catch(() => setHistorial([]));
     } else {
       setHistorial([]);
@@ -104,6 +122,7 @@ export function RendicionTab({ couriers = [], liquidacion = null }) {
   // Precarga courier y fechas (desde el pedido más viejo sin rendir hasta
   // hoy) y calcula el desglose de una.
   const rendir = (s) => {
+    if (s.proveedor) { setCourierId(String(s.courier_id)); return; }
     const desde = s.desde || fechaDesde;
     const hasta = hoy();
     setCourierId(String(s.courier_id));
@@ -126,17 +145,17 @@ export function RendicionTab({ couriers = [], liquidacion = null }) {
 
       <section className="rend-pendientes" aria-labelledby="rend-pendientes-titulo">
         <h3 id="rend-pendientes-titulo">Pendiente de rendir</h3>
-        {saldos === null ? (
+        {todosPendientes === null ? (
           <p className="rend-vacio">Calculando saldos…</p>
-        ) : saldos.length === 0 ? (
+        ) : todosPendientes.length === 0 ? (
           <p className="rend-vacio">No hay pedidos entregados ni perdidos pendientes de rendir.</p>
         ) : (
           <ul>
-            {saldos.map((s) => (
+            {todosPendientes.map((s) => (
               <li key={s.courier_id}>
                 <div className="rend-pendiente-datos">
                   <strong>{s.nombre}</strong>
-                  <span>{s.cantidad_pedidos} pedido{s.cantidad_pedidos === 1 ? "" : "s"}{s.desde ? ` desde ${s.desde.split("-").reverse().join("/")}` : ""}</span>
+                  <span>{s.proveedor ? "Delivery de un proveedor de Gesicom" : `${s.cantidad_pedidos} pedido${s.cantidad_pedidos === 1 ? "" : "s"}${s.desde ? ` desde ${s.desde.split("-").reverse().join("/")}` : ""}`}</span>
                   <span className={s.saldo_final > 0 ? "rend-saldo rend-saldo-favor" : s.saldo_final < 0 ? "rend-saldo rend-saldo-debe" : "rend-saldo"}>
                     {s.saldo_final > 0 ? "Te transfiere " : s.saldo_final < 0 ? "Le pagás " : "Sin saldo "}{formatGs(Math.abs(s.saldo_final))}
                   </span>
@@ -160,8 +179,14 @@ export function RendicionTab({ couriers = [], liquidacion = null }) {
               {couriers
                 .filter((c) => c.activo !== false || (saldos || []).some((s) => String(s.courier_id) === String(c.id)))
                 .map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+              {deliveries.length > 0 && (
+                <optgroup label="Delivery de proveedores">
+                  {deliveries.map((d) => <option key={d.proveedor_id} value={PREFIJO_PROVEEDOR + d.proveedor_id}>{d.nombre}</option>)}
+                </optgroup>
+              )}
             </select>
           </div>
+          {!courierId.startsWith(PREFIJO_PROVEEDOR) && <>
           <div className="np-row">
             <label>Desde</label>
             <input type="date" className="form-input" value={fechaDesde} onChange={(e) => setFechaDesde(e.target.value)} />
@@ -174,11 +199,15 @@ export function RendicionTab({ couriers = [], liquidacion = null }) {
             <label>Ajuste manual (Gs.)</label>
             <input type="number" className="form-input" value={ajusteManual} onChange={(e) => setAjusteManual(e.target.value)} />
           </div>
+          </>}
         </div>
 
-        <button type="button" className="btn-primary" style={{ alignSelf: "flex-start", display: "flex", alignItems: "center", gap: "0.5rem" }} onClick={() => previsualizar()} disabled={cargando}>
+        {!courierId.startsWith(PREFIJO_PROVEEDOR) && <button type="button" className="btn-primary" style={{ alignSelf: "flex-start", display: "flex", alignItems: "center", gap: "0.5rem" }} onClick={() => previsualizar()} disabled={cargando}>
           <RefreshCw size={15} /> {cargando ? "Calculando..." : "Previsualizar"}
-        </button>
+        </button>}
+        {courierId.startsWith(PREFIJO_PROVEEDOR) && (
+          <ProveedoresLiquidaciones abrir={proveedorElegido ? null : liquidacion} proveedor={proveedorElegido} nombre={delivery?.nombre || ''} />
+        )}
 
         {error && <div className="field-error">{error}</div>}
         {exito && (
@@ -250,12 +279,6 @@ export function RendicionTab({ couriers = [], liquidacion = null }) {
           y no se muestran si el comercio no trabaja con ellos. */}
       <MovilExpressRendiciones />
 
-      {/* La plata con los proveedores de Gesicom: lo que cobraron con su
-          delivery, sus productos y envíos. `liquidacion` llega desde la
-          campana (state de la navegación) y abre esa liquidación. Los pedidos que entregó
-          el proveedor no entran en la rendición del courier: se rinden acá.
-          Solo lo ve el dueño; para un colaborador no se muestra. */}
-      <ProveedoresLiquidaciones abrir={liquidacion} />
     </div>
   );
 }
