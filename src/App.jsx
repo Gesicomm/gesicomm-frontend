@@ -70,6 +70,7 @@ const TutorEdicion = lazy(() => import('./pages/TutorEdicion'));
 const PartnerCertificado = lazy(() => import('./pages/partner/PartnerCertificado'));
 const AuthTracking = lazy(() => import('./pages/admin/AuthTracking'));
 const SeleccionModulo = lazy(() => import('./pages/auth/SeleccionModulo'));
+const ConexionTeamAI = lazy(() => import('./pages/auth/ConexionTeamAI'));
 const PrimerIngreso = lazy(() => import('./pages/auth/PrimerIngreso'));
 const Onboarding = lazy(() => import('./pages/onboarding/Onboarding'));
 const SeleccionarTienda = lazy(() => import('./pages/onboarding/SeleccionarTienda'));
@@ -454,6 +455,9 @@ function App() {
         } />
 
         {/* Pantalla de Selección de Módulo */}
+        <Route path="/team-ai" element={
+          <ProtectedRoute><ConexionTeamAI /></ProtectedRoute>
+        } />
         <Route path="/seleccionar-modulo" element={
           <ProtectedRoute><SeleccionModulo /></ProtectedRoute>
         } />

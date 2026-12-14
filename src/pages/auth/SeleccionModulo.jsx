@@ -82,6 +82,7 @@ export default function SeleccionModulo() {
         </section>;
       })}
     </div>
+    {usuario?.rol === 'usuario' && <p className="module-picker__footer"><Link to="/team-ai">Conectar mi asistente a Gesicom Team AI</Link></p>}
     {(!acceso.rutas.fisico || !acceso.rutas.personal) && <p className="module-picker__footer">Podés consultar las opciones para ampliar tu acceso. <Link to="/planes">Ver planes</Link></p>}
     </div>
   </main>;

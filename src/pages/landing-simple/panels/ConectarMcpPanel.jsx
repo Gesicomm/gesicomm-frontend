@@ -15,6 +15,7 @@ import {
   Globe,
 } from 'lucide-react';
 import { landingSimpleService } from '../../../services/landingSimpleService';
+import TeamAI from './ClavesTeamAI';
 import { apiBaseURL } from '../../../utils/apiBase';
 
 const CUENTA_TOKEN_KEY = 'gesicomm:mcp-token:cuenta';
@@ -248,6 +249,7 @@ GESICOMM_TOKEN = "${token || '<TU_TOKEN>'}"${landingId ? `\nGESICOMM_LANDING_ID 
 
   return (
     <div className="space-y-5 rounded-2xl border border-border bg-surface p-5 text-fg shadow-sm">
+      <TeamAI key={tiendaId || 'cuenta'} />
       {/* Encabezado */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-3">

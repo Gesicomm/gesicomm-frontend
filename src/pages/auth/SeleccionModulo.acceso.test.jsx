@@ -14,16 +14,18 @@ beforeEach(() => { vi.clearAllMocks(); user.rol = 'usuario'; sesion.estado='aute
 function DestinoPlanes() { const location = useLocation(); return <p>Planes para {location.state?.rutaRequerida}</p>; }
 afterEach(() => vi.useRealTimers());
 it.each([
- [{ fisico:true,personal:false }, 'Gestión de E-commerce', 'Marca Personal'],
- [{ fisico:false,personal:true }, 'Marca Personal', 'Gestión de E-commerce'],
+ [{ fisico:true,personal:false }, 'Productos físicos', 'Productos digitales'],
+ [{ fisico:false,personal:true }, 'Productos digitales', 'Productos físicos'],
 ])('el selector habilita solo la ruta contratada (%j)', async (rutas, abierto, cerrado) => {
  planesService.miEstado.mockResolvedValue({ rutas, tiene_suscripcion_activa:true });
  render(<MemoryRouter><Routes><Route path="/" element={<SeleccionModulo />} /><Route path="/planes" element={<DestinoPlanes />} /></Routes></MemoryRouter>);
  expect(await screen.findByRole('button',{name:'Entrar a '+abierto})).toBeEnabled();
- const card = screen.getByRole('heading',{name:cerrado}).closest('section');
+ expect(screen.getByRole('link',{name:'Conectar mi asistente a Gesicom Team AI'})).toHaveAttribute('href','/team-ai');
+ const card = screen.getByRole('button',{name:'Ver planes para '+cerrado}).closest('section');
+ expect(card.querySelector('h2')).toHaveTextContent(cerrado);
  expect(card).toHaveTextContent('No incluido en tu plan actual');
  fireEvent.click(screen.getByRole('button',{name:'Ver planes para '+cerrado}));
- expect(await screen.findByText('Planes para '+(cerrado==='Marca Personal'?'personal':'fisico'))).toBeInTheDocument();
+ expect(await screen.findByText('Planes para '+(cerrado==='Productos digitales'?'personal':'fisico'))).toBeInTheDocument();
  expect(sessionStorage.getItem('moduloActivo')).toBeNull();
  expect(planesService.checkout).not.toHaveBeenCalled();
  expect(planesService.crearCheckoutIntent).not.toHaveBeenCalled();
@@ -31,8 +33,9 @@ it.each([
 it('ambas rutas habilita los dos espacios', async () => {
  planesService.miEstado.mockResolvedValue({ rutas:{fisico:true,personal:true} });
  render(<MemoryRouter><SeleccionModulo /></MemoryRouter>);
- expect(await screen.findByRole('button',{name:'Entrar a Gestión de E-commerce'})).toBeEnabled();
- expect(screen.getByRole('button',{name:'Entrar a Marca Personal'})).toBeEnabled();
+ expect(await screen.findByRole('button',{name:'Entrar a Productos físicos'})).toBeEnabled();
+ expect(screen.getByRole('button',{name:'Entrar a Productos digitales'})).toBeEnabled();
+ expect(screen.getByRole('button',{name:'Entrar a Servicios'})).toBeEnabled();
 });
 it('una URL directa a e-commerce no saltea la restricción de marca personal', async () => {
  planesService.miEstado.mockResolvedValue({ rutas:{fisico:false,personal:true} });
@@ -55,8 +58,10 @@ it('al vencer revalida y bloquea una pantalla que permanecía abierta', async ()
 it('admin conserva los dos espacios sin depender de un plan comercial', async () => {
  user.rol='administrador';
  render(<MemoryRouter><SeleccionModulo /></MemoryRouter>);
- expect(await screen.findByRole('button',{name:'Entrar a Gestión de E-commerce'})).toBeEnabled();
- expect(screen.getByRole('button',{name:'Entrar a Marca Personal'})).toBeEnabled();
+ expect(await screen.findByRole('button',{name:'Entrar a Productos físicos'})).toBeEnabled();
+ expect(screen.getByRole('button',{name:'Entrar a Productos digitales'})).toBeEnabled();
+ expect(screen.getByRole('button',{name:'Entrar a Servicios'})).toBeEnabled();
+ expect(screen.queryByRole('link',{name:'Conectar mi asistente a Gesicom Team AI'})).not.toBeInTheDocument();
  expect(planesService.miEstado).not.toHaveBeenCalled();
 });
 
@@ -71,7 +76,7 @@ it('el acceso bloqueado muestra precios de planes que suman la ruta y conservan 
    {codigo:'oculto',nombre:'Plan oculto',acceso_rutas:'ambas',precio:1,activo:false,features:[]},
  ]);
  render(<MemoryRouter><Routes><Route path="/" element={<SeleccionModulo />} /><Route path="/planes" element={<Planes />} /></Routes></MemoryRouter>);
- fireEvent.click(await screen.findByRole('button',{name:'Ver planes para Marca Personal'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Ver planes para Productos digitales'}));
  expect(await screen.findByRole('heading',{name:'Obtener Marca personal'})).toBeInTheDocument();
  expect(await screen.findByRole('heading',{name:'Ambas mensual'})).toBeInTheDocument();
  expect(screen.getByText(/397.000/)).toBeInTheDocument();
