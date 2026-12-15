@@ -121,7 +121,7 @@ function Observado({ pagoId, pedidos, recargar }) {
   }
   const monto = pedidos.reduce((s, x) => s + x.importe, 0);
   return <form className="pp-observado" onSubmit={enviar}>
-    <p className="lp-aviso"><CircleAlert size={18} /><span>El proveedor observó el pago #{pagoId} ({gs.format(monto)} por {pedidos.map(x => x.referencia).join(', ')}): «{pedidos[0].pago_observacion}». Corregí la transferencia y subí el comprobante antes del {vence.format(new Date(pedidos[0].pagar_antes))}.</span></p>
+    <p className="lp-aviso"><CircleAlert size={18} /><span>El proveedor observó el pago #{pagoId} ({gs.format(monto)} por {pedidos.map(x => x.referencia).join(', ')}): «{pedidos[0].pago_observacion}». Tenés hasta el {vence.format(new Date(pedidos[0].pagar_antes))} para corregir la transferencia y subir el comprobante.</span></p>
     <label className="raha-field">Nuevo comprobante<input type="file" name="comprobante" accept="image/jpeg,image/png,image/webp,application/pdf" required /></label>
     {error && <p className="raha-alert raha-error" role="alert">{error}</p>}
     <div className="lp-acciones"><button type="button" className="raha-button" onClick={() => servicio.descargarComprobante(pagoId)}><Download size={16} />Ver el anterior</button>

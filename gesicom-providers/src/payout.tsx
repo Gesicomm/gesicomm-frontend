@@ -14,7 +14,8 @@ const aliasTypes: [AliasType, string, string, string][] = [
   ['CI', 'Cédula (CI)', 'Ej.: 4567890', 'numeric'], ['RUC', 'RUC', 'Ej.: 80012345-6', 'text'],
   ['CELULAR', 'Celular', 'Ej.: 0981123456', 'tel'], ['EMAIL', 'Correo electrónico', 'Ej.: cobros@miempresa.com.py', 'email'],
 ];
-const aliasLabel = (type?: AliasType | null) => 'Alias' + (type ? ' (' + (aliasTypes.find(([value]) => value === type)?.[1] || type).toLowerCase() + ')' : '');
+const aliasNames: Record<AliasType, string> = { CI: 'cédula', RUC: 'RUC', CELULAR: 'celular', EMAIL: 'correo electrónico' };
+const aliasLabel = (type?: AliasType | null) => 'Alias' + (type ? ' (' + aliasNames[type] + ')' : '');
 export type Collect = { de: 'PROVEEDOR' | 'TIENDA'; datos: Payout | null; donde_se_cargan: string };
 
 const labels: [keyof Payout, string][] = [['banco', 'Banco'], ['titular', 'Titular'], ['documento', 'CI o RUC'], ['cuenta', 'Número de cuenta'], ['alias', 'Alias']];

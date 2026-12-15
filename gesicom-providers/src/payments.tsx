@@ -75,7 +75,7 @@ function PaymentDetail({ id, close, done }: { id: number; close: () => void; don
       </header>
       {payment.comprobante && <section><h3>Comprobante</h3>
         <a className="button secondary" href={proofUrl(payment.id)}><Download size={17} />{payment.comprobante.nombre}</a>
-        <p className="help">Subido el {fecha.format(new Date(payment.comprobante.subido_en))}. Fijate en tu banco que te haya llegado antes de confirmar.</p>
+        <p className="help">Lo subió el {fecha.format(new Date(payment.comprobante.subido_en))}: fijate en tu banco que te haya llegado antes de confirmar.</p>
       </section>}
       <section><h3>Pedidos</h3><div className="table-scroll" tabIndex={0} aria-label="Pedidos de este pago"><table>
         <thead><tr><th>Pedido</th><th>Cliente</th><th className="num">Unidades</th><th className="num">Importe</th></tr></thead>

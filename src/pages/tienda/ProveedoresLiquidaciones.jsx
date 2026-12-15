@@ -31,7 +31,8 @@ const TIPOS_ALIAS = [
   ['CI', 'Cédula (CI)', 'Ej.: 4567890', 'numeric'], ['RUC', 'RUC', 'Ej.: 80012345-6', 'text'],
   ['CELULAR', 'Celular', 'Ej.: 0981123456', 'tel'], ['EMAIL', 'Correo electrónico', 'Ej.: cobros@mitienda.com.py', 'email'],
 ];
-const etiquetaAlias = tipo => 'Alias' + (tipo ? ` (${(TIPOS_ALIAS.find(([valor]) => valor === tipo)?.[1] || tipo).toLowerCase()})` : '');
+const NOMBRE_ALIAS = { CI: 'cédula', RUC: 'RUC', CELULAR: 'celular', EMAIL: 'correo electrónico' };
+const etiquetaAlias = tipo => 'Alias' + (tipo ? ` (${NOMBRE_ALIAS[tipo] || tipo})` : '');
 const mostrados = datos => CAMPOS_COBRO.filter(([campo]) => datos[campo]).map(([campo, texto]) => [campo, campo === 'alias' ? etiquetaAlias(datos.alias_tipo) : texto, datos[campo]]);
 
 function FormDatosCobro({ inicial, guardado, cancelar }) {
