@@ -76,7 +76,8 @@ function OwnDelivery({ order, done }: { order: Detail; done: () => void }) {
 
   return <section className="delivery-box" aria-labelledby="delivery-title">
     <h3 id="delivery-title">Entrega con tu delivery</h3>
-    {departs(order) && <p>Sale <strong>{salida.format(new Date(order.sale_en!))}</strong>.</p>}
+    {departs(order) && <p>Sale <strong>{salida.format(new Date(order.sale_en!))}</strong></p>}
+    {['Confirmado', 'Preparado', 'Despachado', 'Reprogramado'].includes(order.estado) && <p>{delivery.pago_anticipado ? 'Ya está pagado: no hay nada para cobrarle al cliente.' : <>Cobrale al cliente <strong>{guaranies.format(delivery.monto_a_cobrar)}</strong></>}</p>}
     {retrying && order.fecha_reprogramada && <p>Reprogramado para el <strong>{order.fecha_reprogramada.split('-').reverse().join('/')}</strong>{order.motivo_reprogramacion ? ' — ' + order.motivo_reprogramacion : ''}.</p>}
     {delivery.motivo_bloqueo && <p className="help">{delivery.motivo_bloqueo}</p>}
     {!departs(order) && !delivery.puede_registrar && !delivery.motivo_bloqueo && ['Confirmado', 'Preparado'].includes(order.estado) && <p className="help">Cuando lo despaches, vas a poder registrar acá la entrega.</p>}

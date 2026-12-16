@@ -402,7 +402,7 @@ export function ControlCourier({ etapaFija } = {}) {
         {/* Pedidos con productos de proveedores que esperan el pago de la
             tienda: arriba de todo, porque sin pago no se preparan y a las
             24 h se cancelan. Sin nada pendiente no ocupa lugar. */}
-        {!openVentaWhatsApp && <PagosProveedores />}
+        {!openVentaWhatsApp && <PagosProveedores refrescar={refrescarKey} />}
         {openVentaWhatsApp ? (
           <VentaWhatsApp
             onVolver={() => { setOpenVentaWhatsApp(false); seleccionarTab('tablero'); cargarDatos(); setRefrescarKey(k => k + 1); }}

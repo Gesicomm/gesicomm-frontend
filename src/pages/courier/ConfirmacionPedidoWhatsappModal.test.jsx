@@ -39,3 +39,9 @@ test('respeta la plantilla personalizada y agrega entrega y pago anticipado', ()
   expect(texto.match(/Silla/g)).toHaveLength(1);
   expect(texto).toContain('Pago: Anticipado · Transferencia');
 });
+
+test('con productos de un proveedor, avisa que primero hay que pagarle', () => {
+  render(<ConfirmacionPedidoWhatsappModal open envio={{ ...pedido, proveedores_por_pagar: ['MCG Vital'] }} onClose={() => {}} />);
+  expect(screen.getByRole('status')).toHaveTextContent(/pagale los productos a MCG Vital/);
+  expect(screen.queryByText(/pendiente de preparación/)).not.toBeInTheDocument();
+});

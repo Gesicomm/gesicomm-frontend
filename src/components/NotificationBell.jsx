@@ -80,7 +80,7 @@ export default function NotificationBell({
     }
     // Pago anticipado a proveedores: la sección "Pagos a proveedores" está
     // arriba de todo en Gestión logística.
-    if (['PAGO_PROVEEDOR_PENDIENTE', 'PAGO_PROVEEDOR_CONFIRMADO', 'PAGO_PROVEEDOR_OBSERVADO', 'PEDIDO_CANCELADO_SIN_PAGO'].includes(notification.tipo)) {
+    if (['PAGO_PROVEEDOR_PENDIENTE', 'PAGO_PROVEEDOR_CONFIRMADO', 'PAGO_PROVEEDOR_OBSERVADO', 'PAGO_PROVEEDOR_SIN_CONFIRMAR', 'PEDIDO_CANCELADO_SIN_PAGO'].includes(notification.tipo)) {
       navigate('/gestion-logistica', { state: { tab: 'tablero' } });
       return;
     }

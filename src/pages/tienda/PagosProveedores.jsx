@@ -17,14 +17,15 @@ const unidades = n => `${n} ${n === 1 ? 'unidad' : 'unidades'}`;
  * solo. Se pueden pagar varios pedidos del mismo proveedor con una sola
  * transferencia. Sin nada pendiente, la sección no se muestra.
  */
-export default function PagosProveedores() {
+export default function PagosProveedores({ refrescar = 0 }) {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState('');
   const cargar = useCallback(async () => {
     try { setDatos(await servicio.pendientes()); setError(''); }
     catch (e) { if (e?.response?.status === 403) setDatos({ proveedores: [] }); else setError(mensajeError(e)); }
   }, []);
-  useEffect(() => { cargar(); }, [cargar]);
+  // `refrescar` cambia cuando se confirma o se mueve un pedido en la misma pantalla.
+  useEffect(() => { cargar(); }, [cargar, refrescar]);
 
   if (!datos?.proveedores.length) return error ? <p className="raha-alert raha-error" role="alert">{error}</p> : null;
   const total = datos.proveedores.reduce((suma, p) => suma + p.total_por_pagar, 0);

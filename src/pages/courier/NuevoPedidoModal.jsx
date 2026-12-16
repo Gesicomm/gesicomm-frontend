@@ -380,6 +380,9 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
   const productoEsRaha = (producto) => {
     if (!producto) return false;
     if (producto.es_raha === true || producto.origen_despacho === "RAHA") return true;
+    // Los de un proveedor del portal (MCG Vital, etc.) tampoco son editables,
+    // pero los entrega él: no son de RAHA.
+    if (producto.proveedor_entrega) return false;
     return producto.puede_editar === false;
   };
 
@@ -388,6 +391,15 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
     if (item.es_raha === true || item.producto_raha === true || item.origen_despacho === "RAHA") return true;
     const producto = productoPorId.get(Number(item.producto_id)) || item.producto || item.Producto;
     return productoEsRaha(producto);
+  };
+
+  const proveedorDelItem = (item) => (
+    (productoPorId.get(Number(item?.producto_id)) || item?.producto || item?.Producto)?.proveedor_entrega || ''
+  );
+  /** El proveedor que entrega el pedido: solo si todos los productos son suyos. */
+  const proveedorUnico = (lista) => {
+    const nombre = proveedorDelItem(lista[0]);
+    return nombre && lista.every(item => proveedorDelItem(item) === nombre) ? nombre : '';
   };
 
   // Ítems a considerar para calcular tarifa de courier: en modo "completar"
@@ -399,6 +411,9 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
   const pedidoRaha = useMemo(() => (
     itemsBasePedido.some(item => itemEsRaha(item))
   ), [itemsBasePedido, productoPorId]);
+  const pedidoProveedor = useMemo(() => proveedorUnico(itemsBasePedido), [itemsBasePedido, productoPorId]);
+  // Lo despacha otro (RAHA o el proveedor): no usa depósitos ni couriers de la tienda.
+  const despachoAjeno = pedidoRaha || Boolean(pedidoProveedor);
   const itemsParaTarifa = itemsBasePedido.map(it => ({
         ...it,
         subtotal: Number(it.subtotal) || (Number(it.precio_unitario) * Number(it.cantidad)),
@@ -431,7 +446,7 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
   }, [open, pedidoRaha, form.ciudad, form.departamento, form.pago_anticipado, cantidadParaRaha, modoCompletar, vaAConfirmar]);
   const itemsStockPedido = useMemo(() => (
     itemsBasePedido
-      .filter(it => !itemEsRaha(it))
+      .filter(it => !itemEsRaha(it) && !proveedorDelItem(it))
       .map(it => ({
         producto_id: it.producto_id ? Number(it.producto_id) : null,
         variante_id: it.variante_id ? Number(it.variante_id) : null,
@@ -453,7 +468,7 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
       : null
   ), [courierIdsDepositoSeleccionado]);
   const couriersParaOrigen = useMemo(() => {
-    if (pedidoRaha) return [];
+    if (despachoAjeno) return [];
     // Un courier archivado no se ofrece para pedidos nuevos; si ya estaba
     // asignado a este pedido, se sigue mostrando para no perder el dato.
     const vigentes = couriers.filter(c => c.activo !== false || String(c.id) === String(form.courier_id));
@@ -464,12 +479,12 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
     const deProveedor = vigentes.filter(c => c.proveedor);
     if (!courierIdsPermitidos) return deProveedor;
     return vigentes.filter(c => c.proveedor || courierIdsPermitidos.has(Number(c.id)));
-  }, [couriers, courierIdsPermitidos, depositoSeleccionadoId, pedidoRaha, form.courier_id]);
+  }, [couriers, courierIdsPermitidos, depositoSeleccionadoId, despachoAjeno, form.courier_id]);
   const deliveryZonasParaOrigen = useMemo(() => {
-    if (pedidoRaha) return [];
+    if (despachoAjeno) return [];
     if (!depositoSeleccionadoId || !courierIdsPermitidos) return deliveryZonas;
     return (deliveryZonas || []).filter(z => !z.courier_id || courierIdsPermitidos.has(Number(z.courier_id)));
-  }, [courierIdsPermitidos, deliveryZonas, depositoSeleccionadoId, pedidoRaha]);
+  }, [courierIdsPermitidos, deliveryZonas, depositoSeleccionadoId, despachoAjeno]);
 
   // El courier elegido, resuelto una vez. `proveedor` lo marca el backend
   // (hoy 'movil-express'): el nombre es editable y no sirve para reconocerlo.
@@ -594,7 +609,7 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
   }, [open, movilExpressElegido, form.ciudad, form.origen_preferido_id, direccionParaCotizar, linkMapsParaCotizar]);
 
   useEffect(() => {
-    if (!open || !pedidoRaha) return;
+    if (!open || !despachoAjeno) return;
     setForm(prev => (
       prev.origen_preferido_id || prev.courier_id
         ? { ...prev, origen_preferido_id: "", courier_id: "" }
@@ -605,10 +620,10 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
     setStockOrigenLoading(false);
     setCouriersDepositoError("");
     setErrors(prev => ({ ...prev, origen_preferido_id: null }));
-  }, [open, pedidoRaha]);
+  }, [open, despachoAjeno]);
 
   useEffect(() => {
-    if (pedidoRaha || !open || !depositoSeleccionadoId || courierIdsPorDeposito[depositoSeleccionadoId]) return;
+    if (despachoAjeno || !open || !depositoSeleccionadoId || courierIdsPorDeposito[depositoSeleccionadoId]) return;
     let cancelado = false;
     setCouriersDepositoLoading(depositoSeleccionadoId);
     setCouriersDepositoError("");
@@ -632,10 +647,10 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
     return () => {
       cancelado = true;
     };
-  }, [courierIdsPorDeposito, depositoSeleccionadoId, open, pedidoRaha]);
+  }, [courierIdsPorDeposito, depositoSeleccionadoId, open, despachoAjeno]);
 
   useEffect(() => {
-    if (pedidoRaha || !depositoSeleccionadoId || !courierIdsPermitidos || !form.courier_id) return;
+    if (despachoAjeno || !depositoSeleccionadoId || !courierIdsPermitidos || !form.courier_id) return;
     if (courierIdsPermitidos.has(Number(form.courier_id))) return;
     // Un courier de proveedor no está vinculado a ningún depósito: cambiar de
     // origen no tiene por qué desasignarlo.
@@ -645,10 +660,10 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
         ? { ...prev, courier_id: "", costo_envio: 0 }
         : prev
     ));
-  }, [courierIdsPermitidos, courierElegido, depositoSeleccionadoId, form.courier_id, pedidoRaha]);
+  }, [courierIdsPermitidos, courierElegido, depositoSeleccionadoId, form.courier_id, despachoAjeno]);
 
   useEffect(() => {
-    if (pedidoRaha || !open || !depositoSeleccionadoId || itemsStockPedido.length === 0) {
+    if (despachoAjeno || !open || !depositoSeleccionadoId || itemsStockPedido.length === 0) {
       setStockOrigen(null);
       setStockOrigenError("");
       setStockOrigenLoading(false);
@@ -678,7 +693,7 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
     return () => {
       cancelado = true;
     };
-  }, [depositoSeleccionadoId, itemsStockPedidoKey, open, pedidoRaha]);
+  }, [depositoSeleccionadoId, itemsStockPedidoKey, open, despachoAjeno]);
 
   const problemaStockOrigen = useMemo(() => (
     form.origen_preferido_id && stockOrigen?.origen && stockOrigen.origen.ok === false
@@ -723,7 +738,7 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
   // Si se está completando un pedido sin courier asignado, intenta
   // autocompletarlo apenas ciudad + couriers + métodos de pago están listos.
   useEffect(() => {
-    if (!open || pedidoRaha) return;
+    if (!open || despachoAjeno) return;
     if (form.courier_id) return;
     if (!form.ciudad) return;
     const esAnticipado = form.pago_anticipado;
@@ -733,7 +748,7 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
       setForm(prev => (prev.courier_id ? prev : { ...prev, courier_id: resultado.courierId, costo_envio: resultado.costo }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, modoCompletar, couriersParaOrigen, deliveryZonasParaOrigen, metodosPago, form.ciudad, form.departamento, pedidoRaha]);
+  }, [open, modoCompletar, couriersParaOrigen, deliveryZonasParaOrigen, metodosPago, form.ciudad, form.departamento, despachoAjeno]);
 
   const optionsDepartamentos = useMemo(() => (
     geografia.map(d => ({
@@ -1015,7 +1030,7 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
   };
 
   const aplicarTarifaConItems = (nuevosItems) => {
-    if (nuevosItems.some(item => itemEsRaha(item))) {
+    if (nuevosItems.some(item => itemEsRaha(item)) || proveedorUnico(nuevosItems)) {
       setForm(prev => ({ ...prev, origen_preferido_id: "", courier_id: "" }));
       return;
     }
@@ -1296,11 +1311,11 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
     delete formSinMetodoPago.metodo_pago_id;
     const comunes = {
       ...formSinMetodoPago,
-      courier_id: pedidoRaha ? null : (form.courier_id ? Number(form.courier_id) : null),
+      courier_id: despachoAjeno ? null : (form.courier_id ? Number(form.courier_id) : null),
       costo_envio: Number(form.costo_envio) || 0,
       delivery_a_cargo: deliveryLoPagaNegocio ? "negocio" : "cliente",
       pago_anticipado: form.pago_anticipado === true,
-      origen_preferido_id: pedidoRaha ? null : (form.origen_preferido_id ? Number(form.origen_preferido_id) : null),
+      origen_preferido_id: despachoAjeno ? null : (form.origen_preferido_id ? Number(form.origen_preferido_id) : null),
       monto: precioTotalVendido,
       ...(incluirMetodoAnticipado ? { metodo_pago_id: Number(form.metodo_pago_id) } : {})
     };
@@ -1943,7 +1958,7 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
                     <span>{avisoCoberturaMex}</span>
                   </div>
                 )}
-                {form.ciudad && !pedidoRaha && !coberturaDeliveryActual && !form.courier_id && (
+                {form.ciudad && !despachoAjeno && !coberturaDeliveryActual && !form.courier_id && (
                   <div className="np-inline-notice">
                     <AlertCircle size={15} />
                     <span>
@@ -2003,17 +2018,17 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
                 <label>Origen de despacho</label>
                 <select
                   className={`form-input ${errors.origen_preferido_id ? 'input-error' : ''}`}
-                  value={pedidoRaha ? "__RAHA__" : form.origen_preferido_id}
+                  value={despachoAjeno ? "__RAHA__" : form.origen_preferido_id}
                   aria-invalid={Boolean(errors.origen_preferido_id)}
-                  disabled={pedidoRaha}
+                  disabled={despachoAjeno}
                   onChange={e => {
                     setForm({ ...form, origen_preferido_id: e.target.value });
                     if (errors.origen_preferido_id) setErrors({ ...errors, origen_preferido_id: null });
                     setSubmitError(null);
                   }}
                 >
-                  {pedidoRaha ? (
-                    <option value="__RAHA__">RAHA</option>
+                  {despachoAjeno ? (
+                    <option value="__RAHA__">{pedidoProveedor || "RAHA"}</option>
                   ) : (
                     <>
                       <option value="">Automático según stock</option>
@@ -2026,7 +2041,9 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
                   )}
                 </select>
                 <span className="np-hint">
-                  {pedidoRaha
+                  {pedidoProveedor
+                    ? `Lo prepara ${pedidoProveedor} cuando le pagues los productos. No usa depósitos ni stock local de la tienda.`
+                    : pedidoRaha
                     ? 'Este producto sale desde RAHA. No usa depósitos ni stock local de la tienda.'
                     : form.origen_preferido_id
                     ? 'El pedido completo se reserva desde este depósito. Si no tiene stock suficiente, el sistema lo va a avisar y no se confirma.'
@@ -2106,12 +2123,12 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
                   <label style={{ color: 'var(--color-primary-text)' }}><Truck size={14} style={{ display: 'inline', marginRight: '4px' }} /> Courier asignado</label>
                   <select
                     className="form-input"
-                    value={pedidoRaha ? "__RAHA__" : form.courier_id}
+                    value={despachoAjeno ? "__RAHA__" : form.courier_id}
                     onChange={e => handleCourierChange(e.target.value)}
-                    disabled={pedidoRaha || courierBloqueado || Boolean(form.origen_preferido_id && couriersDepositoLoading === String(form.origen_preferido_id))}
+                    disabled={despachoAjeno || courierBloqueado || Boolean(form.origen_preferido_id && couriersDepositoLoading === String(form.origen_preferido_id))}
                   >
-                    {pedidoRaha ? (
-                      <option value="__RAHA__">RAHA</option>
+                    {despachoAjeno ? (
+                      <option value="__RAHA__">{pedidoProveedor || "RAHA"}</option>
                     ) : (
                       <>
                         <option value="">
@@ -2133,7 +2150,9 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
                     )}
                   </select>
                   <span className="np-hint">
-                    {pedidoRaha
+                    {pedidoProveedor
+                      ? `Lo entrega ${pedidoProveedor} con su delivery. Cargá cuánto paga el cliente por el envío.`
+                      : pedidoRaha
                       ? "Asignado a RAHA. El pedido se crea en RAHA y no usa couriers locales."
                       : courierBloqueado
                       ? `Courier fijado al confirmar (${courierAsignado?.nombre || 'asignado'}). No se puede cambiar en pedidos ya confirmados.`
@@ -2160,7 +2179,7 @@ export function NuevoPedidoModal({ open, onClose, onSubmit, envio = null, client
                     onChange={val => { costoManualVersion.current += 1; setForm({ ...form, costo_envio: val }); }}
                     prefix=""
                   />
-                  {pedidoRaha && (cotizandoRaha || avisoTarifaRaha) && <span className="np-hint" role="status">{cotizandoRaha ? 'Consultando tarifa RAHA…' : avisoTarifaRaha}</span>}
+                  {despachoAjeno && (cotizandoRaha || avisoTarifaRaha) && <span className="np-hint" role="status">{cotizandoRaha ? 'Consultando tarifa RAHA…' : avisoTarifaRaha}</span>}
                   {movilExpressElegido && (cotizandoMex || avisoTarifaMex) && <span className="np-hint" role="status">{cotizandoMex ? 'Consultando el costo a Móvil Express…' : avisoTarifaMex}</span>}
                 </div>
 

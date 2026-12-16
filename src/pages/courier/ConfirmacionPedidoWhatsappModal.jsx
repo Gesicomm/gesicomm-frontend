@@ -61,8 +61,16 @@ export function ConfirmacionPedidoWhatsappModal({ open, envio, tienda, onClose }
 
         <div style={{ padding: "1.25rem", display: "flex", flexDirection: "column", gap: "0.85rem" }}>
           <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-fg-muted)" }}>
-            Pedido #{numeroPedidoVisible(envio)} confirmado. Ya está en Gestión Logística, pendiente de preparación. Podés revisar y enviar el resumen al cliente.
+            Pedido #{numeroPedidoVisible(envio)} confirmado. {envio.proveedores_por_pagar?.length
+              ? 'Ya está en Gestión Logística.'
+              : 'Ya está en Gestión Logística, pendiente de preparación.'} Podés revisar y enviar el resumen al cliente.
           </p>
+
+          {envio.proveedores_por_pagar?.length > 0 && (
+            <p role="status" style={{ margin: 0, padding: "0.75rem 1rem", borderRadius: "0.6rem", border: "1px solid var(--color-primary)", fontSize: "1rem" }}>
+              <strong>Falta un paso:</strong> pagale los productos a {envio.proveedores_por_pagar.join(' y ')} y subí el comprobante en «Pagos a proveedores». Tenés 24 h o el pedido se cancela solo.
+            </p>
+          )}
 
           {!telefono && (
             <div className="field-error">Este pedido no tiene teléfono cargado: no se puede enviar por WhatsApp.</div>

@@ -408,6 +408,18 @@ describe('NuevoPedidoModal · edición de un pedido existente', () => {
     expect(screen.getAllByText(/Debes agregar al menos un producto/).length).toBeGreaterThan(0);
   });
 
+  it('un producto de un proveedor del portal lo entrega él, no RAHA', async () => {
+    productService.buscar.mockResolvedValueOnce({
+      productos: [{ id: 201, nombre: 'ZMA', precio_base: 30000, puede_editar: false, proveedor_entrega: 'MCG Vital' }],
+    });
+    const { container } = render(<NuevoPedidoModal open envio={pedidoEntregado} onClose={() => {}} onSubmit={vi.fn()} deliveryZonas={[]} />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 2 })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: /Continuar/i }));
+    await waitFor(() => expect(screen.getByText(/Lo prepara MCG Vital/)).toBeInTheDocument());
+    expect(screen.getByText(/Lo entrega MCG Vital con su delivery/)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/RAHA/);
+  });
+
   it('muestra RAHA como origen y courier cuando el pedido tiene producto RAHA', async () => {
     productService.buscar.mockResolvedValueOnce({
       productos: [{ id: 201, nombre: 'Cafeteira', precio_base: 166138, puede_editar: false }],
