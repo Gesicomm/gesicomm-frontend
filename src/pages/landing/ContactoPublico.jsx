@@ -12,6 +12,7 @@ import ContactoView from '../landing-simple/templates/ContactoView';
 import CartDrawer from './CartDrawer';
 import { useStoreCart } from './useStoreCart';
 import LandingCodigoPublica from '../landing-simple/LandingCodigoPublica';
+import { usePixelTienda } from './usePixelTienda';
 import { esPlantillaLegalGenerica, normalizarEstiloPaginaFooter, plantillaLegalPara } from '../landing-simple/plantillasLegalesCodigo';
 
 function tiendaParaPlantillaContacto(data) {
@@ -52,6 +53,7 @@ export default function ContactoPublico() {
     return () => { activo = false; };
   }, []);
 
+  usePixelTienda(slug, data, estado === 'ok');
   useDocumentSeo(data?.seo_titulo || data?.titulo || 'Contacto', data?.seo_descripcion || '');
 
   const catalogoCompleto = data?.catalogo_items?.length ? data.catalogo_items : (data?.items || []);

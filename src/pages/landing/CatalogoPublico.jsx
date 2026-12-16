@@ -14,6 +14,7 @@ import CatalogoView from '../landing-simple/templates/CatalogoView';
 import CartDrawer from './CartDrawer';
 import { useStoreCart } from './useStoreCart';
 import LandingCodigoPublica from '../landing-simple/LandingCodigoPublica';
+import { usePixelTienda } from './usePixelTienda';
 
 /**
  * Catálogo completo de la landing (todos los items seleccionados en el
@@ -86,6 +87,8 @@ export default function CatalogoPublico() {
     return () => { activo = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug, filtros, pagina]);
+
+  usePixelTienda(slug, data, estadoCarga === 'ok');
 
   function handleFiltrosChange(patch) {
     setFiltros(prev => ({ ...prev, ...patch }));

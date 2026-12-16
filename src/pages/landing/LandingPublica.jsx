@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { obtenerLandingPublica, obtenerProductoLanding, registrarEventoLanding, registrarVisitaLanding } from '../../services/landingPublicaService';
-import { esperarCookiesFacebook, generarEventId, inicializarPixel, trackearEvento } from '../../lib/metaPixel';
+import { useParams, useNavigate } from 'react-router-dom';
+import { obtenerLandingPublica, obtenerProductoLanding, registrarVisitaLanding } from '../../services/landingPublicaService';
+import { inicializarPixel } from '../../lib/metaPixel';
 import { inicializarGA } from '../../lib/googleAnalytics';
 import { inicializarTikTokPixel } from '../../lib/tiktokPixel';
 import { cargarFuenteGoogle } from '../../lib/landingDiseno';
 import { useDocumentSeo, faviconDeLanding } from '../../hooks/useDocumentSeo';
 import TiendaPaginaView from './TiendaPaginaView';
+import { usePixelTienda } from './usePixelTienda';
 import LandingCodigoPublica from '../landing-simple/LandingCodigoPublica';
 import './landingPublica.css';
 
@@ -18,11 +19,9 @@ export default function LandingPublica({ vistaCodigo = null, categorySlug = null
   const { slug, productId, categorySlug: categorySlugParam } = useParams();
   const categoriaVista = categorySlug || categorySlugParam || null;
   const navigate = useNavigate();
-  const { pathname } = useLocation();
   const [estado, setEstado] = useState('cargando'); // 'cargando' | 'no-encontrada' | 'no-disponible' | 'ok'
   const [data, setData] = useState(null);
   const visitaEnviadaRef = useRef(null);
-  const pageviewEnviadoRef = useRef(null);
   // Si ya había una página pintada (header, tema, producto anterior), al
   // navegar a otra ficha no la tiramos abajo para mostrar la pantalla negra
   // de "cargando": eso se sentía como un refresh completo del sitio. Se
@@ -89,24 +88,7 @@ export default function LandingPublica({ vistaCodigo = null, categorySlug = null
   // PageView por cada página que se ve, no por cada carga de la landing:
   // inicio → checkout o → una categoría no cambia slug ni productId (el
   // efecto de arriba no vuelve a correr), pero para Meta es otra página.
-  useEffect(() => {
-    if (estado !== 'ok') return;
-    const clave = `${slug || 'home'}:${pathname}`;
-    if (pageviewEnviadoRef.current === clave) return;
-    pageviewEnviadoRef.current = clave;
-    const eventId = generarEventId();
-    const urlOrigen = window.location.href;
-    trackearEvento('PageView', eventId, {});
-    // Es el primer evento de la visita: se espera a que el Pixel cree _fbp
-    // para que la Conversions API lo reciba con el mismo navegador.
-    esperarCookiesFacebook().then(({ fbc, fbp }) => registrarEventoLanding(slug, {
-      event_name: 'PageView',
-      event_id: eventId,
-      event_source_url: urlOrigen,
-      fbc,
-      fbp,
-    }));
-  }, [estado, slug, pathname]);
+  usePixelTienda(slug, data, estado === 'ok');
 
   // La pestaña del navegador mostraba el favicon estático de Gesicom
   // (index.html) en TODAS las páginas publicadas. Ver faviconDeLanding:

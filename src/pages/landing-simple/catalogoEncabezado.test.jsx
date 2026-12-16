@@ -14,6 +14,7 @@ vi.mock('../../services/landingPublicaService', () => ({
   // backend dentro del GET, lo que lo hacía incacheable). Sin este mock el
   // import queda undefined y el componente explota al cargar.
   registrarVisitaLanding: vi.fn(),
+  registrarEventoLanding: vi.fn(),
 }));
 import { obtenerCatalogoLandingPublica } from '../../services/landingPublicaService';
 

@@ -35,6 +35,11 @@ export function inicializarPixel(pixelId, opts = {}) {
     /* eslint-enable */
   }
 
+  // Al navegar sin recargar (pushState), fbevents.js manda solo un PageView
+  // propio, con event_id "ob3_plugin-set_...". Se sumaba al que ya manda la
+  // tienda (usePixelTienda) y, con otro id, Meta no podía deduplicarlos.
+  window.fbq.disablePushState = true;
+
   pixelDeTienda = id;
 
   if (pixelesInicializados.has(id)) return;

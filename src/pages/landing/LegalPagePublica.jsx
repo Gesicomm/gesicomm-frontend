@@ -5,6 +5,7 @@ import { cargarFuenteGoogle } from '../../lib/landingDiseno';
 import { useDocumentSeo } from '../../hooks/useDocumentSeo';
 import TiendaPaginaView from './TiendaPaginaView';
 import LandingCodigoPublica from '../landing-simple/LandingCodigoPublica';
+import { usePixelTienda } from './usePixelTienda';
 import { esPlantillaLegalGenerica, normalizarEstiloPaginaFooter, plantillaLegalPara } from '../landing-simple/plantillasLegalesCodigo';
 
 const TITULOS = {
@@ -65,6 +66,7 @@ export default function LegalPagePublica({ tipoPagina }) {
     return () => { activo = false; };
   }, [slug, tipoPagina]);
 
+  usePixelTienda(slug, data, estado === 'ok');
   useDocumentSeo(data?.seo || {
     titulo: `${TITULOS[tipoPagina] || 'Pagina legal'} - ${data?.tienda?.nombre || data?.titulo || ''}`,
     descripcion: data?.descripcion || '',
