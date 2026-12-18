@@ -17,15 +17,17 @@ const solicitud = { id: 1, estado: 'borrador', version: 1, datos: {}, documentos
 // ('Validar cuenta', 'Actualizar estado…') se repiten una vez por tarjeta.
 const tarjeta = nombre => screen.getByRole('heading', { name: nombre, level: 3 }).closest('article');
 const enRaha = () => within(tarjeta('Rahá'));
+// La lista de proveedores llega del backend: se espera a que aparezca Rahá.
+const renderizar = async ui => { render(ui); await screen.findByRole('heading', { name: 'Rahá', level: 3 }); };
 beforeEach(() => {
   cleanup(); vi.clearAllMocks();
   rahaService.obtener.mockResolvedValue({ ...solicitud });
-  vitrinaService.proveedores.mockImplementation(async (q = '') => ('mcg vital'.includes(q.toLowerCase()) ? [{ id: 21, nombre: 'MCG Vital', productos: 135, zonas: 1, envio_desde: 20000, a_la_venta: true, conectado: false }] : []));
+  vitrinaService.proveedores.mockImplementation(async (q = '') => [...(q === '' || q === 'raha' ? [{ tipo: 'logistica', clave: 'raha', nombre: 'Rahá', descripcion: 'Productos y logística para abastecer tu tienda y entregar a tus clientes.', etiquetas: ['Mercadería', 'Logística', 'Almacenamiento', 'Fulfillment', 'Envíos y entregas'], dato_destacado: 'Más de 3.500 productos · Entregas estimadas de 24 a 48 horas' }] : []), ...(q === '' || q === 'vital' ? [{ tipo: 'gesicom', id: 21, nombre: 'MCG Vital', productos: 135, zonas: 1, envio_desde: 20000, a_la_venta: true, conectado: false }] : [])]);
   speedboxService.obtener.mockResolvedValue({ connections: [], checks: {}, events: [], orders: [], production_request_url: 'https://example.test/produccion' });
 });
 
 it('shows the provider and opens its existing document application on demand', async () => {
-  render(<ConexionLogistica tienda={{ id: 1, nombre: 'Mi negocio' }} />);
+  await renderizar(<ConexionLogistica tienda={{ id: 1, nombre: 'Mi negocio' }} />);
   expect(screen.getByAltText('Rahá')).toHaveAttribute('src', '/providers/raha.png');
   for (const etiqueta of ['Mercadería', 'Logística', 'Almacenamiento', 'Fulfillment', 'Envíos y entregas']) {
     expect(enRaha().getByText(etiqueta)).toBeVisible();
@@ -42,7 +44,7 @@ it('shows the provider and opens its existing document application on demand', a
 
 it.each(['borrador', 'en_revision', 'enviada_raha', 'observada', 'rechazada'])('blocks validation for %s, including a legacy validation link', async estado => {
   rahaService.obtener.mockResolvedValue({ ...solicitud, estado });
-  render(<ConexionLogistica abrirValidacion />);
+  await renderizar(<ConexionLogistica abrirValidacion />);
   await waitFor(() => expect(rahaService.obtener).toHaveBeenCalled());
   expect(enRaha().getByRole('button', { name: 'Validar cuenta' })).toBeDisabled();
   expect(enRaha().getByRole('tooltip', { hidden: true })).toHaveTextContent('Rahá tiene que aprobar tu solicitud');
@@ -52,7 +54,7 @@ it.each(['borrador', 'en_revision', 'enviada_raha', 'observada', 'rechazada'])('
 
 it('unlocks the real keys and sandbox checks after approval', async () => {
   rahaService.obtener.mockResolvedValue({ ...solicitud, estado: 'aprobada' });
-  render(<ConexionLogistica />);
+  await renderizar(<ConexionLogistica />);
   await enRaha().findByText('Validación pendiente');
   fireEvent.click(enRaha().getByRole('button', { name: 'Validar cuenta' }));
   expect(await screen.findByLabelText('Public key')).toBeVisible();
@@ -62,7 +64,7 @@ it('unlocks the real keys and sandbox checks after approval', async () => {
 
 it('refreshes approval and enables the next step without reloading the page', async () => {
   rahaService.obtener.mockResolvedValueOnce({ ...solicitud, estado: 'en_revision' }).mockResolvedValue({ ...solicitud, estado: 'aprobada' });
-  render(<ConexionLogistica />);
+  await renderizar(<ConexionLogistica />);
   await screen.findByText('Enviada a Raha');
   fireEvent.click(enRaha().getByRole('button', { name: 'Actualizar estado de Rahá' }));
   await enRaha().findByText('Validación pendiente');
@@ -71,7 +73,7 @@ it('refreshes approval and enables the next step without reloading the page', as
 
 it('keeps validation locked when the status cannot be fetched and allows retrying', async () => {
   rahaService.obtener.mockRejectedValueOnce(new Error('offline'));
-  render(<ConexionLogistica />);
+  await renderizar(<ConexionLogistica />);
   await enRaha().findByRole('alert');
   expect(enRaha().getByRole('button', { name: 'Validar cuenta' })).toBeDisabled();
   fireEvent.click(enRaha().getByRole('button', { name: 'Actualizar estado de Rahá' }));
@@ -82,35 +84,37 @@ it('keeps validation locked when the status cannot be fetched and allows retryin
 it('opens legacy validation links after approval and allows production only when all checks passed', async () => {
   rahaService.obtener.mockResolvedValue({ ...solicitud, estado: 'aprobada' });
   speedboxService.obtener.mockResolvedValue({ connections: [], checks: { spec: true, store: true, order: true, updates: true, webhook: true }, events: [], orders: [], production_request_url: 'https://example.test/produccion' });
-  render(<ConexionLogistica abrirValidacion />);
+  await renderizar(<ConexionLogistica abrirValidacion />);
   expect(await screen.findByLabelText('Public key')).toBeVisible();
   expect(screen.getByRole('link', { name: 'Solicitar habilitación en producción' })).toHaveAttribute('href', 'https://example.test/produccion');
 });
 
 it('locks validation again if refreshing an approved application fails', async () => {
   rahaService.obtener.mockResolvedValueOnce({ ...solicitud, estado: 'aprobada' }).mockRejectedValue(new Error('offline'));
-  render(<ConexionLogistica />);
+  await renderizar(<ConexionLogistica />);
   await enRaha().findByText('Validación pendiente');
   fireEvent.click(enRaha().getByRole('button', { name: 'Actualizar estado de Rahá' }));
   await enRaha().findByRole('alert');
   expect(enRaha().getByRole('button', { name: 'Validar cuenta' })).toBeDisabled();
 });
 
-it('un solo buscador arriba filtra todos los proveedores, Rahá incluido', async () => {
+it('un solo buscador arriba: manda la búsqueda al backend y muestra solo lo que devuelve', async () => {
   render(<ConexionLogistica tienda={{ id: 1 }} />);
   const buscador = screen.getByLabelText('Buscar proveedor');
   expect(await screen.findByRole('heading', { name: /MCG Vital/, level: 3 })).toBeTruthy();
   expect(tarjeta('Rahá')).toBeTruthy();
+  expect(vitrinaService.proveedores).toHaveBeenLastCalledWith('');
   // El buscador va antes que cualquier proveedor.
   expect(buscador.compareDocumentPosition(tarjeta('Rahá')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
   fireEvent.change(buscador, { target: { value: 'raha' } });
-  expect(screen.getByRole('heading', { name: 'Rahá', level: 3 })).toBeTruthy();
+  await waitFor(() => expect(vitrinaService.proveedores).toHaveBeenLastCalledWith('raha'));
   await waitFor(() => expect(screen.queryByRole('heading', { name: /MCG Vital/, level: 3 })).toBeNull());
+  expect(screen.getByRole('heading', { name: 'Rahá', level: 3 })).toBeTruthy();
 
   fireEvent.change(buscador, { target: { value: 'vital' } });
-  expect(await screen.findByRole('heading', { name: /MCG Vital/, level: 3 })).toBeTruthy();
-  expect(screen.queryByRole('heading', { name: 'Rahá', level: 3 })).toBeNull();
+  await waitFor(() => expect(screen.queryByRole('heading', { name: 'Rahá', level: 3 })).toBeNull());
+  expect(screen.getByRole('heading', { name: /MCG Vital/, level: 3 })).toBeTruthy();
 
   fireEvent.change(buscador, { target: { value: 'zzz' } });
   expect(await screen.findByText('No encontramos proveedores con "zzz".')).toBeTruthy();

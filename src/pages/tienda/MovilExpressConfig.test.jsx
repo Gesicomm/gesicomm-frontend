@@ -6,6 +6,7 @@ import ConexionLogistica from './ConexionLogistica';
 import { movilExpressService } from '../../services/movilExpressService';
 import { rahaService } from '../../services/rahaService';
 import { speedboxService } from '../../services/speedboxService';
+import { vitrinaService } from '../../services/vitrinaService';
 
 vi.mock('../../services/movilExpressService', () => ({
   movilExpressService: {
@@ -15,6 +16,7 @@ vi.mock('../../services/movilExpressService', () => ({
 }));
 vi.mock('../../services/rahaService', () => ({ rahaService: { obtener: vi.fn() } }));
 vi.mock('../../services/speedboxService', () => ({ speedboxService: { obtener: vi.fn() } }));
+vi.mock('../../services/vitrinaService', () => ({ vitrinaService: { proveedores: vi.fn() } }));
 
 const estado = (conexion = {}, extra = {}) => ({
   habilitado: true,
@@ -222,16 +224,25 @@ describe('tarjeta en Conexión logística', () => {
     speedboxService.obtener.mockResolvedValue({ connections: [], checks: {}, events: [], orders: [] });
   });
 
-  // La tarjeta está escrita y lista, pero oculta a propósito con el filtro
-  // de ConexionLogistica.jsx hasta que Móvil Express entregue la clave y se
-  // habilite el convenio. Este test fija esa decisión: si alguien saca el
-  // filtro sin querer, falla acá y no en la pantalla de un comercio.
-  it('está oculta mientras no se habilite la conexión real', async () => {
+  // Móvil Express está oculto en el backend (LOGISTICOS, visible: false)
+  // hasta que entregue la clave y se habilite el convenio: el frontend solo
+  // dibuja lo que manda GET /vitrina/proveedores.
+  it('no se dibuja mientras el backend no la manda', async () => {
+    vitrinaService.proveedores.mockResolvedValue([{ tipo: 'logistica', clave: 'raha', nombre: 'Rahá', descripcion: 'Productos y logística para abastecer tu tienda y entregar a tus clientes.', etiquetas: ['Mercadería', 'Logística', 'Almacenamiento', 'Fulfillment', 'Envíos y entregas'], dato_destacado: 'Más de 3.500 productos' }]);
     render(<ConexionLogistica tienda={{ id: 7, nombre: 'Mi negocio' }} />);
     await waitFor(() => expect(rahaService.obtener).toHaveBeenCalled());
     expect(screen.queryByRole('heading', { name: 'Móvil Express', level: 3 })).not.toBeInTheDocument();
     // Rahá sí se ve: lo que está oculto es un proveedor, no la sección.
     expect(screen.getByRole('heading', { name: 'Rahá', level: 3 })).toBeVisible();
     expect(movilExpressService.obtener).not.toHaveBeenCalled();
+  });
+});
+
+describe('cuando el backend la habilita', () => {
+  it('dibuja la tarjeta de Móvil Express con su validación', async () => {
+    rahaService.obtener.mockResolvedValue({ id: 1, estado: 'borrador', version: 1, datos: {}, documentos: [], historial: [] });
+    vitrinaService.proveedores.mockResolvedValue([{ tipo: 'logistica', clave: 'movil-express', nombre: 'Móvil Express', descripcion: 'Última milla', etiquetas: ['Logística'] }]);
+    render(<ConexionLogistica tienda={{ id: 7, nombre: 'Mi negocio' }} />);
+    expect(await screen.findByRole('heading', { name: 'Móvil Express', level: 3 })).toBeVisible();
   });
 });

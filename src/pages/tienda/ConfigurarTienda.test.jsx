@@ -36,6 +36,8 @@ vi.mock('../../services/courierApi', () => ({ getMetodosPago: vi.fn().mockResolv
 vi.mock('../../services/comboAdminService', () => ({ comboAdminService: { obtenerConfiguracion: vi.fn().mockResolvedValue(null) } }));
 vi.mock('../../services/rahaService', () => ({ rahaService: { obtener: vi.fn().mockResolvedValue({ estado: 'borrador' }) } }));
 vi.mock('../../services/speedboxService', () => ({ speedboxService: { obtener: vi.fn().mockResolvedValue({ connections: [] }) } }));
+// Mi negocio → Proveedor: la lista de proveedores la arma el backend (ya filtrada).
+vi.mock('../../services/vitrinaService', async importOriginal => ({ vitrinaService: { ...(await importOriginal()).vitrinaService, proveedores: vi.fn().mockResolvedValue([{ tipo: 'logistica', clave: 'raha', nombre: 'Rahá', descripcion: 'Productos y logística para abastecer tu tienda y entregar a tus clientes.', etiquetas: ['Mercadería', 'Logística', 'Almacenamiento', 'Fulfillment', 'Envíos y entregas'], dato_destacado: 'Más de 3.500 productos' }]) } }));
 
 vi.mock('./PagoParConfig', () => ({
   default: () => <div data-testid="pagopar-config">PagoPar config</div>,
@@ -136,7 +138,7 @@ describe('ConfigurarTienda — flujo integral de configuracion', () => {
     fireEvent.click(tabs.at(-2));
     expect(await screen.findByText('Mercadería')).toBeVisible();
     expect(screen.getByText('Fulfillment')).toBeVisible();
-    // Rahá visible; Móvil Express oculto hasta completar su conexión.
+    // Rahá visible; Móvil Express no viene del backend hasta habilitar su conexión.
     expect(screen.getByRole('heading', { name: 'Rahá', level: 3 })).toBeVisible();
     expect(screen.queryByRole('heading', { name: 'Móvil Express', level: 3 })).not.toBeInTheDocument();
   });
