@@ -12,8 +12,10 @@ const mcg = { id: 21, nombre: 'MCG Vital', logo_url: null, productos: 135, zonas
 const detalle = {
   id: 21, nombre: 'MCG Vital', productos: 135, a_la_venta: true, conectado: false, conectado_en: null,
   tarifas: [
-    { zona: 'Asunción (Asunción)', tipo_cobertura: 'CIUDAD', costo: 20000, tipo_pago: 'Ambos', rango_min: 1, rango_max: null, tiempo_entrega_min_hs: 24, tiempo_entrega_max_hs: 48 },
-    { zona: 'Central', tipo_cobertura: 'RESTO_DEPARTAMENTO', costo: 30000, tipo_pago: 'Al Recibir', rango_min: 1, rango_max: 5 },
+    { zona: 'Luque (Central)', ciudad: 'Luque', departamento: 'Central', tipo_cobertura: 'CIUDAD', costo: 25000, tipo_pago: 'Ambos', rango_min: 1, rango_max: null },
+    { zona: 'Asunción (Asunción)', ciudad: 'Asunción', departamento: 'Asunción', tipo_cobertura: 'CIUDAD', costo: 20000, tipo_pago: 'Ambos', rango_min: 1, rango_max: null, tiempo_entrega_min_hs: 24, tiempo_entrega_max_hs: 48 },
+    { zona: 'Central', ciudad: 'Central', departamento: 'Central', tipo_cobertura: 'RESTO_DEPARTAMENTO', costo: 30000, tipo_pago: 'Al Recibir', rango_min: 1, rango_max: 5 },
+    { zona: 'Resto del país', ciudad: 'Resto del país', departamento: null, tipo_cobertura: 'RESTO_PAIS', costo: 45000, tipo_pago: 'Ambos', rango_min: 1, rango_max: null },
   ],
   entrega: { delivery_propio: true, dias_de_salida: ['lunes', 'martes', 'sábado'], horarios_de_salida: ['14:00', '18:00'], corte_minutos: 30, notas: 'Sábados solo a la mañana' },
   cobro: { modo: 'LIQUIDACION', dias_de_liquidacion: ['lunes'] },
@@ -35,13 +37,21 @@ test('ver detalles muestra tarifario y condiciones; conectar exige aceptar', asy
   render(<ProveedoresGesicom />);
   fireEvent.click(await screen.findByRole('button', { name: 'Ver detalles y conectar' }));
 
-  const tabla = await screen.findByRole('table', { name: 'Tarifario de delivery de MCG Vital' });
-  expect(within(tabla).getAllByRole('row')[1]).toHaveTextContent('Asunción (Asunción)');
-  expect(within(tabla).getAllByRole('row')[2]).toHaveTextContent('Solo contra entrega');
-  expect(screen.getByText('lunes, martes y sábado')).toBeInTheDocument();
-  expect(screen.getByText(/14:00 y 18:00 · lo que confirmás hasta 30 minutos antes/)).toBeInTheDocument();
-  expect(screen.getByText('Sábados solo a la mañana')).toBeInTheDocument();
-  expect(screen.getByText(/se cierra los lunes/)).toBeInTheDocument();
+  const asuncion = await screen.findByRole('list', { name: 'Envíos en Asunción' });
+  expect(asuncion).toHaveTextContent('Asunción');
+  expect(asuncion).toHaveTextContent('Llega en 1 a 2 días');
+  const central = screen.getByRole('list', { name: 'Envíos en Central' });
+  const filas = within(central).getAllByRole('listitem');
+  expect(filas[0]).toHaveTextContent('Luque');
+  expect(filas[1]).toHaveTextContent('Otras ciudades de Central');
+  expect(filas[1]).toHaveTextContent('Solo contra entrega');
+  expect(filas[1]).toHaveTextContent('Hasta 5 unidades');
+  const grupos = screen.getAllByRole('heading', { level: 5 }).map(h => h.textContent);
+  expect(grupos).toEqual(['Asunción', 'Central', 'Resto del país']);
+  expect(screen.getByText('Gs. 20.000', { selector: 'dd' })).toBeInTheDocument();
+  expect(screen.getByText('lunes, martes y sábado', { exact: false })).toBeInTheDocument();
+  expect(screen.getByText('Sábados solo a la mañana', { exact: false })).toBeInTheDocument();
+  expect(screen.getByText(/liquidación que se cierra los lunes/)).toBeInTheDocument();
 
   const conectar = screen.getByRole('button', { name: 'Conectar con MCG Vital' });
   expect(conectar).toBeDisabled();

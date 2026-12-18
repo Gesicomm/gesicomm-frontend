@@ -1,21 +1,51 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, CircleAlert, Loader, Search, Truck, X } from 'lucide-react';
 import { vitrinaService } from '../../services/vitrinaService';
+import './conexion-logistica.css';
 
 const gs = new Intl.NumberFormat('es-PY', { style: 'currency', currency: 'PYG', maximumFractionDigits: 0 });
 const fecha = new Intl.DateTimeFormat('es-PY', { timeZone: 'America/Asuncion', dateStyle: 'medium' });
-const PAGO = { Ambos: 'Contra entrega o pagado antes', 'Al Recibir': 'Solo contra entrega', Anticipado: 'Solo pagado antes' };
-const COBERTURA = { CIUDAD: 'Ciudad', RESTO_DEPARTAMENTO: 'Resto del departamento', RESTO_PAIS: 'Resto del país' };
+const PAGO_ESPECIAL = { 'Al Recibir': 'Solo contra entrega', Anticipado: 'Solo pagado antes' };
 const mensajeError = (e, porDefecto) => e?.response?.data?.error || e?.response?.data?.message || porDefecto;
 
 function unidades({ rango_min: min, rango_max: max }) {
-  if (max === null || max === undefined) return min > 1 ? `${min} o más` : 'Cualquier cantidad';
-  return min === max ? `${min}` : `${min} a ${max}`;
+  if (max === null || max === undefined) return min > 1 ? `Desde ${min} unidades` : null;
+  if (min <= 1) return `Hasta ${max} ${max === 1 ? 'unidad' : 'unidades'}`;
+  return `De ${min} a ${max} unidades`;
+}
+// 24 → "1 día", 48 → "2 días", 36 → "36 horas".
+function duracion(horas) {
+  if (horas >= 24 && horas % 24 === 0) return `${horas / 24} ${horas === 24 ? 'día' : 'días'}`;
+  return `${horas} ${horas === 1 ? 'hora' : 'horas'}`;
 }
 function tiempo({ tiempo_entrega_min_hs: min, tiempo_entrega_max_hs: max }) {
-  if (!min && !max) return '—';
-  if (min && max && min !== max) return `${min} a ${max} h`;
-  return `${min || max} h`;
+  if (!min && !max) return null;
+  if (min && max && min !== max) {
+    if (min % 24 === 0 && max % 24 === 0) return `Llega en ${min / 24} a ${max / 24} días`;
+    return `Llega en ${min} a ${max} horas`;
+  }
+  return `Llega en ${duracion(min || max)}`;
+}
+
+/**
+ * El tarifario agrupado como lo piensa una persona: por departamento, con
+ * cada ciudad y su costo; "resto del departamento" al final de su grupo y
+ * "resto del país" en un grupo propio, último.
+ */
+function agrupar(tarifas) {
+  const grupos = new Map();
+  for (const t of tarifas) {
+    const pais = t.tipo_cobertura === 'RESTO_PAIS';
+    const titulo = pais ? 'Resto del país' : (t.departamento || t.ciudad || 'Otras zonas');
+    const etiqueta = pais ? 'Cualquier otra ciudad del país'
+      : t.tipo_cobertura === 'RESTO_DEPARTAMENTO' ? `Otras ciudades de ${t.departamento || 'este departamento'}` : t.ciudad;
+    const orden = pais ? 2 : t.tipo_cobertura === 'RESTO_DEPARTAMENTO' ? 1 : 0;
+    if (!grupos.has(titulo)) grupos.set(titulo, { titulo, pais, filas: [] });
+    grupos.get(titulo).filas.push({ ...t, etiqueta, orden });
+  }
+  return [...grupos.values()]
+    .map(g => ({ ...g, filas: g.filas.sort((a, b) => a.orden - b.orden || a.etiqueta.localeCompare(b.etiqueta, 'es') || a.rango_min - b.rango_min) }))
+    .sort((a, b) => (a.pais - b.pais) || (b.titulo === 'Asunción') - (a.titulo === 'Asunción') || a.titulo.localeCompare(b.titulo, 'es'));
 }
 const lista = palabras => (palabras.length < 2 ? palabras.join('') : `${palabras.slice(0, -1).join(', ')} y ${palabras[palabras.length - 1]}`);
 
@@ -138,46 +168,71 @@ function DetalleProveedor({ id, alCambiar }) {
   if (error && !d) return <p className="tarifario-error" role="alert">{error}</p>;
   if (!d) return <p className="tarifario-cargando" role="status"><Loader size={16} className="spin-icon" /> Abriendo detalles…</p>;
   const { entrega, cobro } = d;
+  const grupos = agrupar(d.tarifas);
+  const desde = d.tarifas.length ? Math.min(...d.tarifas.map(t => t.costo)) : null;
+  const diasLiquidacion = lista(cobro.dias_de_liquidacion) || 'lunes';
+  const salidaCargada = entrega.delivery_propio && entrega.horarios_de_salida.length > 0;
 
   return (
-    <div className="tarifario-panel">
-      <h4>Tarifario de delivery</h4>
-      {d.tarifas.length ? (
-        <div className="tarifario-tabla-envoltura">
-          <table className="tarifario-tabla">
-            <caption>Tarifario de delivery de {d.nombre}</caption>
-            <thead>
-              <tr><th scope="col">Zona</th><th scope="col">Cobertura</th><th scope="col">Pago</th><th scope="col">Unidades</th><th scope="col">Tiempo</th><th scope="col">Costo</th></tr>
-            </thead>
-            <tbody>
-              {d.tarifas.map((t, i) => (
-                <tr key={i}>
-                  <td>{t.zona}</td>
-                  <td>{COBERTURA[t.tipo_cobertura] || t.tipo_cobertura}</td>
-                  <td>{PAGO[t.tipo_pago] || t.tipo_pago}</td>
-                  <td>{unidades(t)}</td>
-                  <td className="tarifario-sin-corte">{tiempo(t)}</td>
-                  <td className="tarifario-costo">{gs.format(t.costo)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="tarifario-nota">Tus clientes solo pueden elegir estas zonas para los productos de {d.nombre}. El costo del envío se rinde en la liquidación con el proveedor.</p>
-        </div>
-      ) : (
-        <p className="tarifario-aviso"><CircleAlert size={16} aria-hidden="true" /> Todavía no cargó a dónde entrega. Podés conectarte, pero sus productos no se venden hasta que lo haga.</p>
-      )}
-
-      <h4>Entrega</h4>
-      <dl className="tarifario-condiciones">
-        <div><dt>Quién entrega</dt><dd>{entrega.delivery_propio ? `El delivery de ${d.nombre}` : `${d.nombre} todavía no configuró su delivery`}</dd></div>
-        <div><dt>Días de salida</dt><dd>{entrega.dias_de_salida.length ? lista(entrega.dias_de_salida) : 'Sin días cargados'}</dd></div>
-        <div><dt>Horarios de salida</dt><dd>{entrega.horarios_de_salida.length ? `${lista(entrega.horarios_de_salida)}${entrega.corte_minutos ? ` · lo que confirmás hasta ${entrega.corte_minutos} minutos antes sale en esa salida` : ''}` : 'Sin horarios cargados'}</dd></div>
-        {entrega.notas && <div><dt>Notas del proveedor</dt><dd>{entrega.notas}</dd></div>}
-        <div><dt>Cómo se cobra</dt><dd>{cobro.modo === 'PAGO_ANTICIPADO'
-          ? 'Pagás cada pedido por adelantado antes de que lo prepare.'
-          : `Al confirmar un pedido no pagás nada: se rinde en la liquidación, que se cierra los ${lista(cobro.dias_de_liquidacion) || 'lunes'}.`}</dd></div>
+    <div className="prov-detalle">
+      <dl className="prov-resumen">
+        <div><dt>Zonas de entrega</dt><dd>{d.tarifas.length || '—'}</dd></div>
+        <div><dt>Envío desde</dt><dd>{desde === null ? '—' : gs.format(desde)}</dd></div>
+        <div><dt>{cobro.modo === 'PAGO_ANTICIPADO' ? 'Pago' : 'Liquidación'}</dt><dd>{cobro.modo === 'PAGO_ANTICIPADO' ? 'Por adelantado' : `Los ${diasLiquidacion}`}</dd></div>
       </dl>
+
+      <section className="prov-bloque" aria-labelledby={`prov-tarifas-${d.id}`}>
+        <h4 id={`prov-tarifas-${d.id}`}><span className="prov-paso" aria-hidden="true">1</span>A dónde entrega y cuánto cuesta el envío</h4>
+        {!grupos.length ? (
+          <p className="tarifario-aviso"><CircleAlert size={16} aria-hidden="true" /> Todavía no cargó a dónde entrega. Podés conectarte, pero sus productos no se venden hasta que lo haga.</p>
+        ) : (
+          <>
+            <div className="prov-grupos">
+              {grupos.map(g => (
+                <div className="prov-grupo" key={g.titulo}>
+                  <h5>{g.titulo}</h5>
+                  <ul aria-label={`Envíos en ${g.titulo}`}>
+                    {g.filas.map((t, i) => {
+                      const extras = [PAGO_ESPECIAL[t.tipo_pago], unidades(t), tiempo(t)].filter(Boolean);
+                      return (
+                        <li key={`${t.etiqueta}-${i}`}>
+                          <span className="prov-ciudad">
+                            <strong>{t.etiqueta}</strong>
+                            {extras.length > 0 && <span className="prov-extras">{extras.map(x => <span key={x}>{x}</span>)}</span>}
+                          </span>
+                          <span className="prov-costo">{gs.format(t.costo)}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <p className="prov-nota">Tus clientes solo pueden elegir estas zonas para los productos de {d.nombre}. El envío se rinde en la liquidación con el proveedor.</p>
+          </>
+        )}
+      </section>
+
+      <section className="prov-bloque" aria-labelledby={`prov-entrega-${d.id}`}>
+        <h4 id={`prov-entrega-${d.id}`}><span className="prov-paso" aria-hidden="true">2</span>Cuándo sale el delivery</h4>
+        {!salidaCargada ? (
+          <p className="prov-pendiente">{d.nombre} todavía no cargó sus días y horarios de salida.</p>
+        ) : (
+          <ul className="prov-lista">
+            <li><strong>Días:</strong> {lista(entrega.dias_de_salida)}</li>
+            <li><strong>Horarios:</strong> {lista(entrega.horarios_de_salida)}</li>
+            {entrega.corte_minutos ? <li>Lo que confirmás hasta <strong>{entrega.corte_minutos} minutos antes</strong> de un horario sale en esa salida.</li> : null}
+            {entrega.notas && <li className="prov-cita">“{entrega.notas}”</li>}
+          </ul>
+        )}
+      </section>
+
+      <section className="prov-bloque" aria-labelledby={`prov-cobro-${d.id}`}>
+        <h4 id={`prov-cobro-${d.id}`}><span className="prov-paso" aria-hidden="true">3</span>Cómo se paga</h4>
+        <p>{cobro.modo === 'PAGO_ANTICIPADO'
+          ? 'Le pagás cada pedido por adelantado, antes de que lo prepare.'
+          : `Al confirmar un pedido no pagás nada. Todo se suma en una liquidación que se cierra los ${diasLiquidacion}, y ahí ves cuánto le debés o cuánto te transfiere.`}</p>
+      </section>
 
       {error && <p className="tarifario-error" role="alert">{error}</p>}
       {aviso && <p className="tarifario-ok" role="status"><CheckCircle2 size={16} aria-hidden="true" /> {aviso}</p>}

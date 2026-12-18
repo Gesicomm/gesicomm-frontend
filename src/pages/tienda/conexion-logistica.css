@@ -88,3 +88,30 @@
 @media (max-width: 640px) { .tarifario-condiciones > div { grid-template-columns: 1fr; gap: .25rem; } }
 .tarifario-conexion > .tarifario-boton { justify-self: start; }
 .tarifario-buscador input[type="search"], .tarifario-buscador input[type="search"]:focus { background: transparent !important; border: 0 !important; box-shadow: none !important; outline: none !important; padding: 0; min-height: 44px; }
+
+/* Ver detalles de un proveedor: resumen, envíos por departamento, salidas y pago. */
+.prov-detalle { display: grid; gap: 1rem; margin-top: 1rem; }
+.prov-resumen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 0; }
+.prov-resumen > div { padding: .85rem 1rem; border: 1px solid var(--vit-border); border-radius: 12px; background: var(--vit-surface, var(--color-surface-2)); }
+.prov-resumen dt { color: var(--vit-muted); font-size: var(--ui-text-help, .8125rem); font-weight: 600; }
+.prov-resumen dd { margin: .2rem 0 0; color: var(--vit-text, var(--color-fg)); font-size: var(--ui-text-card, 1.125rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+.prov-bloque { display: grid; gap: .75rem; padding: 1rem 1.1rem; border: 1px solid var(--vit-border); border-radius: 12px; background: var(--vit-bg, var(--color-bg)); }
+.prov-bloque h4 { display: flex; align-items: center; gap: .6rem; margin: 0; font-size: var(--ui-text-body, 1rem); font-weight: 700; color: var(--vit-text, var(--color-fg)); }
+.prov-bloque > p { margin: 0; color: var(--vit-text, var(--color-fg)); line-height: 1.55; max-width: 75ch; }
+.prov-paso { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: #1f1d2b; color: #fff; font-size: .8125rem; font-weight: 700; flex-shrink: 0; }
+.prov-grupos { display: grid; gap: 0; border: 1px solid var(--vit-border); border-radius: 10px; overflow: hidden; }
+.prov-grupo + .prov-grupo { border-top: 1px solid var(--vit-border); }
+.prov-grupo h5 { margin: 0; padding: .55rem .9rem; background: var(--vit-surface, var(--color-surface-2)); border-bottom: 1px solid var(--vit-border); font-size: var(--ui-text-help, .8125rem); font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--vit-muted); }
+.prov-grupo ul { list-style: none; margin: 0; padding: 0; }
+.prov-grupo li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .65rem .9rem; }
+.prov-grupo li + li { border-top: 1px solid var(--vit-border); }
+.prov-ciudad { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; min-width: 0; }
+.prov-ciudad strong { color: var(--vit-text, var(--color-fg)); font-weight: 600; }
+.prov-extras { display: flex; flex-wrap: wrap; gap: .3rem; }
+.prov-extras span { padding: 1px 8px; border-radius: 999px; border: 1px solid var(--vit-border); color: var(--vit-muted); font-size: var(--ui-text-help, .8125rem); }
+.prov-costo { flex-shrink: 0; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--vit-text, var(--color-fg)); }
+.prov-nota { color: var(--vit-muted) !important; font-size: var(--ui-text-help, .875rem); }
+.prov-pendiente { color: var(--vit-muted) !important; }
+.prov-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; color: var(--vit-text, var(--color-fg)); line-height: 1.5; }
+.prov-cita { color: var(--vit-muted); font-style: italic; }
+@media (max-width: 640px) { .prov-resumen { grid-template-columns: 1fr; } }
