@@ -4,6 +4,7 @@ import { rahaService } from '../../services/rahaService';
 import RahaConexion, { ESTADOS_RAHA } from './RahaConexion';
 import SpeedboxConfig from './SpeedboxConfig';
 import MovilExpressConfig from './MovilExpressConfig';
+import ProveedoresTarifario from './ProveedoresTarifario';
 import './conexion-logistica.css';
 
 // Cada proveedor declara sus propias pantallas. `Solicitud` es opcional:
@@ -101,5 +102,6 @@ export default function ConexionLogistica({ tienda, abrirValidacion = false, onE
     {/* `abrirValidacion` viene del enlace viejo ?tab=speedbox, que es de
         Rahá: no tiene que abrir la validación de los demás proveedores. */}
     <div className="logistica-providers">{PROVEEDORES.map(proveedor => <ProveedorLogistico key={`${tienda?.id || ''}-${proveedor.id}`} onEstadoChange={onEstadoChange} proveedor={proveedor} tienda={tienda} abrirValidacion={abrirValidacion && proveedor.id === 'raha'} />)}</div>
+    <ProveedoresTarifario />
   </div>;
 }

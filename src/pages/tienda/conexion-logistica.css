@@ -37,3 +37,26 @@
   .logistica-detail .raha { padding-inline: 1rem; }
   .logistica-validation-detail { padding: 1rem; }
 }
+
+/* Proveedores de Gesicom con su tarifario de delivery. */
+.tarifario { margin-top: 2rem; }
+.tarifario > h3 { margin: 0 0 .5rem; font-size: var(--ui-text-card, 1.125rem); color: var(--vit-text, var(--color-fg)); }
+.tarifario-intro { max-width: 70ch; margin: 0 0 1.25rem; color: var(--vit-muted); line-height: 1.6; }
+.tarifario > ul { margin: 0; padding: 0; list-style: none; }
+.tarifario .logistica-provider-data { display: flex; align-items: center; gap: .4rem; margin-top: .5rem; }
+.tarifario-aviso { display: flex; align-items: flex-start; gap: .4rem; margin-top: .5rem !important; color: var(--color-danger) !important; font-weight: 600; }
+.tarifario-aviso svg { flex-shrink: 0; margin-top: .2rem; }
+.tarifario-error { color: var(--color-danger); }
+.tarifario-detalle { padding: 0 1.5rem 1.25rem; }
+.tarifario-boton { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: 0 1rem; border: 1px solid var(--vit-border); border-radius: 10px; background: var(--vit-surface, var(--color-surface-2)); color: var(--vit-text, var(--color-fg)); font: inherit; font-size: var(--ui-text-label, .875rem); font-weight: 650; cursor: pointer; }
+.tarifario-boton svg { transition: transform .15s; }
+.tarifario-boton .tarifario-girado { transform: rotate(180deg); }
+.tarifario-tabla-envoltura { margin-top: 1rem; overflow-x: auto; }
+.tarifario-tabla { width: 100%; border-collapse: collapse; font-size: var(--ui-text-label, .875rem); }
+.tarifario-tabla caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.tarifario-tabla th { text-align: left; padding: .5rem .6rem; color: var(--vit-muted); font-weight: 650; border-bottom: 1px solid var(--vit-border); white-space: nowrap; }
+.tarifario-tabla td { padding: .6rem; color: var(--vit-text, var(--color-fg)); border-bottom: 1px solid var(--vit-border); }
+.tarifario-tabla th:last-child, .tarifario-costo { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+.tarifario-nota { margin: .75rem 0 0; color: var(--vit-muted); font-size: var(--ui-text-help, .8125rem); }
+@media (max-width: 640px) { .tarifario-detalle { padding: 0 1rem 1rem; } }
+.tarifario-sin-corte { white-space: nowrap; }
