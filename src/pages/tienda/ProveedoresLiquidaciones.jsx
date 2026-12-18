@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, Copy, Download, Paperclip } from 'lucide-react';
 import { proveedoresLiquidacionesService as servicio } from '../../services/proveedoresLiquidacionesService';
 import './raha.css';
@@ -197,10 +197,17 @@ export default function ProveedoresLiquidaciones({ abrir = null, proveedor = nul
   </section>;
 }
 
-function Detalle({ id, volver }) {
+/**
+ * Una liquidación con un proveedor. `formInicial` abre de una el paso que se
+ * eligió en Rendición: 'ajuste' o 'rendir' (cerrarla si está en curso, o
+ * subir el comprobante si ya está por pagar).
+ */
+export function Detalle({ id, volver, formInicial = null, textoVolver = 'Volver a las liquidaciones' }) {
   const [d, setD] = useState(null);
   const [error, setError] = useState('');
   const [form, setForm] = useState(null);
+  const [aviso, setAviso] = useState('');
+  const pedido = useRef(formInicial);
   const [ocupado, setOcupado] = useState(false);
 
   const cargar = useCallback(async () => {
@@ -208,6 +215,21 @@ function Detalle({ id, volver }) {
     try { setD(await servicio.detalle(id)); } catch (e) { setError(mensajeError(e)); }
   }, [id]);
   useEffect(() => { cargar(); }, [cargar]);
+  // El paso pedido se abre una sola vez, cuando se sabe qué permite la liquidación.
+  useEffect(() => {
+    if (!d || !pedido.current) return;
+    const quiere = pedido.current;
+    pedido.current = null;
+    if (quiere === 'ajuste') {
+      if (d.acciones.ajustar) setForm('ajuste');
+      else setAviso('Esta liquidación ya no admite ajustes: se cargan en la que está en curso.');
+    } else if (quiere === 'rendir') {
+      if (d.acciones.subir_comprobante) setForm('pago');
+      else if (d.acciones.cerrar) setForm('cerrar');
+      else if (d.acciones.confirmar) setAviso('El proveedor ya te pagó: revisá el comprobante y confirmá que te llegó.');
+      else setAviso('No hay nada para rendir de tu lado en esta liquidación.');
+    }
+  }, [d]);
 
   async function ejecutar(accion) {
     setOcupado(true); setError('');
@@ -237,8 +259,9 @@ function Detalle({ id, volver }) {
   const propio = monto => -monto;
 
   return <section className="lp" aria-labelledby="lp-detalle">
-    <button type="button" className="raha-button" onClick={volver}><ArrowLeft size={16} />Volver a las liquidaciones</button>
+    <button type="button" className="raha-button" onClick={volver}><ArrowLeft size={16} />{textoVolver}</button>
     {error && <p className="raha-alert raha-error" role="alert">{error}</p>}
+    {aviso && <p className="raha-alert" role="status">{aviso}</p>}
     {!d ? !error && <p className="lp-muted" role="status">Cargando…</p> : <>
       <header className="lp-cabecera">
         <h3 id="lp-detalle">Liquidación #{d.id} con {d.proveedor}</h3>

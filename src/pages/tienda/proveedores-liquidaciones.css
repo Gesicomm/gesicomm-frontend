@@ -27,7 +27,7 @@ p.lp-muted { font-size: 1rem; }
 .lp-cabecera { display: grid; gap: .5rem; justify-items: start; }
 .lp .lp-saldo { font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
 .lp-acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
-.lp-form { display: grid; gap: 1rem; padding: 1.125rem; border: 1px solid var(--vit-border, var(--color-border, #e5e7eb)); border-radius: 12px; background: var(--vit-surface, var(--color-surface-2)); }
+.lp-form { display: grid; gap: 1rem; padding: 1.125rem; border: 1px solid var(--vit-border, var(--color-border, #e5e7eb)); border-radius: 12px; background: var(--vit-surface, var(--color-surface-2)); color: var(--color-fg); }
 .lp-form .raha-field { font-weight: 600; }
 .lp-form .raha-field small { font-weight: 400; }
 .lp-opciones { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 0; padding: .75rem 1rem; border: 1px solid var(--vit-border, var(--color-border, #e5e7eb)); border-radius: 8px; }

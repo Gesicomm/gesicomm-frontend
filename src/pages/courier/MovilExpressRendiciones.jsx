@@ -61,7 +61,7 @@ const aBase64 = archivo => new Promise((resolver, rechazar) => {
  * `valid_actions`, que dice qué le toca al comerciante pero no si se puede
  * ejecutar: dibujar un botón desde ahí es garantizar un error del proveedor.
  */
-export function MovilExpressRendiciones() {
+export function MovilExpressRendiciones({ titulo = 'Rendiciones de Móvil Express' }) {
   const [estado, setEstado] = useState('cargando');
   const [lista, setLista] = useState([]);
   const [abierta, setAbierta] = useState(null);
@@ -179,7 +179,7 @@ export function MovilExpressRendiciones() {
     <section className="mexr" aria-label="Rendiciones de Móvil Express">
       <header className="mexr-encabezado">
         <div>
-          <h3>Rendiciones de Móvil Express</h3>
+          <h3>{titulo}</h3>
           <p>Las arma, las valida y las cierra Móvil Express. Acá las revisás y respondés.</p>
         </div>
         <button type="button" className="mexr-icono" aria-label="Actualizar rendiciones" onClick={cargar}>

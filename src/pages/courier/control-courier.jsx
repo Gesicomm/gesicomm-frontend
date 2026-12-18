@@ -425,7 +425,7 @@ export function ControlCourier({ etapaFija } = {}) {
             {...etapasProps}
           />
         ) : (
-          <RendicionTab couriers={couriers} liquidacion={liquidacionAvisada} />
+          <RendicionTab liquidacion={liquidacionAvisada} />
         )}
       </div>
 
