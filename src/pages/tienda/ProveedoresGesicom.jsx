@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, CircleAlert, Loader, Search, Truck, X } from 'lucide-react';
+import { CheckCircle2, CircleAlert, Loader, Truck, X } from 'lucide-react';
 import { vitrinaService } from '../../services/vitrinaService';
 import './conexion-logistica.css';
 
@@ -55,85 +55,74 @@ const lista = palabras => (palabras.length < 2 ? palabras.join('') : `${palabras
  * que conectarse: buscan al proveedor, ven su tarifario de delivery (lo carga
  * en su portal) y sus condiciones de entrega (su configuración), y aceptan.
  */
-export default function ProveedoresGesicom() {
-  const [busqueda, setBusqueda] = useState('');
+/**
+ * Los proveedores de Gesicom que coinciden con `busqueda`, como tarjetas de
+ * la lista única de Mi negocio → Proveedor (el buscador vive en
+ * ConexionLogistica). Avisa cuántos encontró con `onResultados`.
+ */
+export default function ProveedoresGesicom({ busqueda = '', onResultados }) {
   const [proveedores, setProveedores] = useState(null);
   const [error, setError] = useState('');
   const [abierto, setAbierto] = useState(null);
-  const [hayAlguno, setHayAlguno] = useState(false);
   const pedido = useRef(0);
-
-  const cargar = (texto = busqueda) => {
-    const numero = ++pedido.current;
-    setError('');
-    return vitrinaService.proveedores(texto)
-      .then(lista => {
-        if (numero !== pedido.current) return;
-        setProveedores(lista);
-        if (lista.length) setHayAlguno(true);
-      })
-      .catch(e => { if (numero === pedido.current) setError(mensajeError(e, 'No pudimos traer los proveedores. Volvé a intentar.')); });
-  };
+  const avisar = useRef(onResultados);
+  avisar.current = onResultados;
 
   useEffect(() => {
-    const espera = setTimeout(() => cargar(busqueda), busqueda ? 300 : 0);
+    const espera = setTimeout(() => {
+      const numero = ++pedido.current;
+      setError('');
+      vitrinaService.proveedores(busqueda.trim())
+        .then(lista => {
+          if (numero !== pedido.current) return;
+          setProveedores(lista);
+          avisar.current?.(lista.length);
+        })
+        .catch(e => {
+          if (numero !== pedido.current) return;
+          setProveedores([]);
+          avisar.current?.(0);
+          setError(mensajeError(e, 'No pudimos traer los proveedores. Volvé a intentar.'));
+        });
+    }, busqueda ? 300 : 0);
     return () => clearTimeout(espera);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [busqueda]);
-
-  // Sin proveedores en el catálogo (y sin buscar) la sección no ocupa lugar.
-  if (!error && proveedores && !proveedores.length && !busqueda && !hayAlguno) return null;
 
   const actualizar = detalle => {
     setProveedores(actual => (actual || []).map(p => (p.id === detalle.id ? { ...p, conectado: detalle.conectado, conectado_en: detalle.conectado_en } : p)));
   };
 
+  if (error) return <p className="tarifario-error" role="alert">{error}</p>;
+  if (proveedores === null) return <p className="tarifario-cargando" role="status"><Loader size={16} className="spin-icon" /> Buscando proveedores…</p>;
+  if (!proveedores.length) return null;
+
   return (
-    <section className="tarifario" aria-labelledby="tarifario-titulo">
-      <h3 id="tarifario-titulo">Proveedores de Gesicom</h3>
-      <p className="tarifario-intro">
-        Sus productos ya se ven en tu catálogo. Para publicarlos en tu e-commerce, conectá tu tienda con el proveedor:
-        revisá su tarifario de delivery y sus condiciones de entrega, y aceptá.
-      </p>
-      <label className="tarifario-buscador">
-        <Search size={18} aria-hidden="true" />
-        <span className="tarifario-oculto">Buscar proveedor</span>
-        <input type="search" value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Buscar proveedor por nombre" maxLength={100} />
-      </label>
-      {error && <p className="tarifario-error" role="alert">{error}</p>}
-      {proveedores === null && !error ? (
-        <p className="tarifario-cargando" role="status"><Loader size={16} className="spin-icon" /> Buscando proveedores…</p>
-      ) : proveedores && !proveedores.length ? (
-        <p className="tarifario-cargando">No encontramos proveedores con "{busqueda}".</p>
-      ) : (
-        <ul className="logistica-providers">
-          {(proveedores || []).map(p => (
-            <li key={p.id} className="logistica-provider">
-              <div className="logistica-provider-main">
-                <div className="logistica-logo" data-inicial={p.logo_url ? undefined : p.nombre.trim()[0]}>
-                  {p.logo_url && <img src={p.logo_url} alt="" onError={e => { e.currentTarget.hidden = true; e.currentTarget.parentElement.dataset.inicial = p.nombre.trim()[0]; }} />}
-                </div>
-                <div className="logistica-provider-copy">
-                  <h3>{p.nombre} {p.conectado ? <span className="tarifario-estado tarifario-conectado">Conectado</span> : <span className="tarifario-estado">Sin conectar</span>}</h3>
-                  <p>{p.productos} {p.productos === 1 ? 'producto' : 'productos'} en tu catálogo</p>
-                  {p.a_la_venta ? (
-                    <p className="logistica-provider-data"><Truck size={16} aria-hidden="true" /> Entrega en {p.zonas} {p.zonas === 1 ? 'zona' : 'zonas'} · envío desde {gs.format(p.envio_desde)}</p>
-                  ) : (
-                    <p className="tarifario-aviso"><CircleAlert size={16} aria-hidden="true" /> Todavía no cargó a dónde entrega. Sus productos no se pueden vender hasta que lo haga.</p>
-                  )}
-                </div>
-              </div>
-              <div className="tarifario-detalle">
-                <button type="button" className="tarifario-boton" aria-expanded={abierto === p.id} onClick={() => setAbierto(abierto === p.id ? null : p.id)}>
-                  {abierto === p.id ? 'Ocultar detalles' : p.conectado ? 'Ver detalles' : 'Ver detalles y conectar'}
-                </button>
-                {abierto === p.id && <DetalleProveedor id={p.id} alCambiar={actualizar} />}
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <ul className="logistica-providers tarifario-lista" aria-label="Proveedores de Gesicom">
+      {proveedores.map(p => (
+        <li key={p.id} className="logistica-provider">
+          <div className="logistica-provider-main">
+            <div className="logistica-logo" data-inicial={p.logo_url ? undefined : p.nombre.trim()[0]}>
+              {p.logo_url && <img src={p.logo_url} alt="" onError={e => { e.currentTarget.hidden = true; e.currentTarget.parentElement.dataset.inicial = p.nombre.trim()[0]; }} />}
+            </div>
+            <div className="logistica-provider-copy">
+              <h3>{p.nombre} {p.conectado ? <span className="tarifario-estado tarifario-conectado">Conectado</span> : <span className="tarifario-estado">Sin conectar</span>}</h3>
+              <p>Proveedor de Gesicom · {p.productos} {p.productos === 1 ? 'producto' : 'productos'} en tu catálogo. {p.conectado ? 'Ya podés publicarlos en tu e-commerce.' : 'Conectate para publicarlos en tu e-commerce.'}</p>
+              {p.a_la_venta ? (
+                <p className="logistica-provider-data"><Truck size={16} aria-hidden="true" /> Entrega en {p.zonas} {p.zonas === 1 ? 'zona' : 'zonas'} · envío desde {gs.format(p.envio_desde)}</p>
+              ) : (
+                <p className="tarifario-aviso"><CircleAlert size={16} aria-hidden="true" /> Todavía no cargó a dónde entrega. Sus productos no se pueden vender hasta que lo haga.</p>
+              )}
+            </div>
+          </div>
+          <div className="tarifario-detalle">
+            <button type="button" className="tarifario-boton" aria-expanded={abierto === p.id} onClick={() => setAbierto(abierto === p.id ? null : p.id)}>
+              {abierto === p.id ? 'Ocultar detalles' : p.conectado ? 'Ver detalles' : 'Ver detalles y conectar'}
+            </button>
+            {abierto === p.id && <DetalleProveedor id={p.id} alCambiar={actualizar} />}
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 

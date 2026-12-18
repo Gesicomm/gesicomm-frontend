@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, RefreshCw, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, RefreshCw, Search, ShieldCheck } from 'lucide-react';
 import { rahaService } from '../../services/rahaService';
 import RahaConexion, { ESTADOS_RAHA } from './RahaConexion';
 import SpeedboxConfig from './SpeedboxConfig';
@@ -26,8 +26,13 @@ const PROVEEDORES = [{
   etiquetas: ['Logística', 'Última milla', 'Cobro contra entrega', 'Seguimiento'],
   datoDestacado: 'Asunción y Central · costo de envío exacto antes de confirmar',
   Validacion: MovilExpressConfig,
-// Oculto temporalmente hasta habilitar la conexión real de Móvil Express:
+// Oculto temporalmente hasta habilitar la conexión real de Móvil Express
+// (cuando se saque este filtro, el buscador ya lo incluye):
 }].filter(p => p.id !== 'movil-express');
+
+// "Rahá" se encuentra escribiendo "raha": se compara sin acentos ni mayúsculas.
+const normalizar = texto => (texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const coincide = (proveedor, busqueda) => !busqueda || [proveedor.nombre, proveedor.descripcion, ...proveedor.etiquetas].some(t => normalizar(t).includes(busqueda));
 
 function ProveedorLogistico({ proveedor, tienda, abrirValidacion = false, onEstadoChange }) {
   const [solicitud, setSolicitud] = useState(null);
@@ -98,10 +103,23 @@ function ProveedorLogistico({ proveedor, tienda, abrirValidacion = false, onEsta
 }
 
 export default function ConexionLogistica({ tienda, abrirValidacion = false, onEstadoChange }) {
-  return <div className="logistica"><p className="logistica-intro">Elegí un proveedor para conectar tu tienda. Cada uno revisará tu documentación antes de habilitar la validación de tu cuenta.</p>
+  const [busqueda, setBusqueda] = useState('');
+  const [deGesicom, setDeGesicom] = useState(null);
+  const texto = normalizar(busqueda);
+  const visibles = PROVEEDORES.filter(proveedor => coincide(proveedor, texto));
+  const sinResultados = busqueda.trim() && !visibles.length && deGesicom === 0;
+
+  return <div className="logistica">
+    <p className="logistica-intro">Buscá un proveedor y conectá tu tienda: logística, mercadería o productos para publicar en tu e-commerce.</p>
+    <label className="tarifario-buscador">
+      <Search size={18} aria-hidden="true" />
+      <span className="tarifario-oculto">Buscar proveedor</span>
+      <input type="search" value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Buscar proveedor por nombre o servicio" maxLength={100} />
+    </label>
     {/* `abrirValidacion` viene del enlace viejo ?tab=speedbox, que es de
         Rahá: no tiene que abrir la validación de los demás proveedores. */}
-    <div className="logistica-providers">{PROVEEDORES.map(proveedor => <ProveedorLogistico key={`${tienda?.id || ''}-${proveedor.id}`} onEstadoChange={onEstadoChange} proveedor={proveedor} tienda={tienda} abrirValidacion={abrirValidacion && proveedor.id === 'raha'} />)}</div>
-    <ProveedoresGesicom />
+    {visibles.length > 0 && <div className="logistica-providers">{visibles.map(proveedor => <ProveedorLogistico key={`${tienda?.id || ''}-${proveedor.id}`} onEstadoChange={onEstadoChange} proveedor={proveedor} tienda={tienda} abrirValidacion={abrirValidacion && proveedor.id === 'raha'} />)}</div>}
+    <ProveedoresGesicom busqueda={busqueda} onResultados={setDeGesicom} />
+    {sinResultados && <p className="tarifario-cargando" role="status">No encontramos proveedores con "{busqueda.trim()}".</p>}
   </div>;
 }

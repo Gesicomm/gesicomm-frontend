@@ -21,13 +21,17 @@ const detalle = {
   cobro: { modo: 'LIQUIDACION', dias_de_liquidacion: ['lunes'] },
 };
 
-test('busca proveedores por nombre', async () => {
+test('busca con el texto que recibe y avisa cuántos encontró', async () => {
   vitrinaService.proveedores.mockResolvedValue([mcg]);
-  render(<ProveedoresGesicom />);
+  const onResultados = vi.fn();
+  const { rerender } = render(<ProveedoresGesicom busqueda="" onResultados={onResultados} />);
   expect(await screen.findByText('MCG Vital')).toBeInTheDocument();
   expect(screen.getByText('Sin conectar')).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText('Buscar proveedor'), { target: { value: 'vital' } });
+  expect(onResultados).toHaveBeenLastCalledWith(1);
+  vitrinaService.proveedores.mockResolvedValue([]);
+  rerender(<ProveedoresGesicom busqueda="vital" onResultados={onResultados} />);
   await waitFor(() => expect(vitrinaService.proveedores).toHaveBeenLastCalledWith('vital'));
+  await waitFor(() => expect(onResultados).toHaveBeenLastCalledWith(0));
 });
 
 test('ver detalles muestra tarifario y condiciones; conectar exige aceptar', async () => {

@@ -4,12 +4,14 @@ import { cleanup, render, screen, fireEvent, waitFor, within } from '@testing-li
 import ConexionLogistica from './ConexionLogistica';
 import { rahaService } from '../../services/rahaService';
 import { speedboxService } from '../../services/speedboxService';
+import { vitrinaService } from '../../services/vitrinaService';
 
 vi.mock('../../services/rahaService', () => ({ rahaService: { obtener: vi.fn() } }));
 vi.mock('../../services/speedboxService', () => ({ speedboxService: { obtener: vi.fn() } }));
 // La pantalla ahora lista varios proveedores: Móvil Express tiene su propia
 // tarjeta y su propio servicio.
 vi.mock('../../services/movilExpressService', () => ({ movilExpressService: { obtener: vi.fn() } }));
+vi.mock('../../services/vitrinaService', () => ({ vitrinaService: { proveedores: vi.fn() } }));
 const solicitud = { id: 1, estado: 'borrador', version: 1, datos: {}, documentos: [], historial: [] };
 // Cada aserción se hace dentro de la tarjeta de su proveedor: los botones
 // ('Validar cuenta', 'Actualizar estado…') se repiten una vez por tarjeta.
@@ -18,6 +20,7 @@ const enRaha = () => within(tarjeta('Rahá'));
 beforeEach(() => {
   cleanup(); vi.clearAllMocks();
   rahaService.obtener.mockResolvedValue({ ...solicitud });
+  vitrinaService.proveedores.mockImplementation(async (q = '') => ('mcg vital'.includes(q.toLowerCase()) ? [{ id: 21, nombre: 'MCG Vital', productos: 135, zonas: 1, envio_desde: 20000, a_la_venta: true, conectado: false }] : []));
   speedboxService.obtener.mockResolvedValue({ connections: [], checks: {}, events: [], orders: [], production_request_url: 'https://example.test/produccion' });
 });
 
@@ -91,4 +94,24 @@ it('locks validation again if refreshing an approved application fails', async (
   fireEvent.click(enRaha().getByRole('button', { name: 'Actualizar estado de Rahá' }));
   await enRaha().findByRole('alert');
   expect(enRaha().getByRole('button', { name: 'Validar cuenta' })).toBeDisabled();
+});
+
+it('un solo buscador arriba filtra todos los proveedores, Rahá incluido', async () => {
+  render(<ConexionLogistica tienda={{ id: 1 }} />);
+  const buscador = screen.getByLabelText('Buscar proveedor');
+  expect(await screen.findByRole('heading', { name: /MCG Vital/, level: 3 })).toBeTruthy();
+  expect(tarjeta('Rahá')).toBeTruthy();
+  // El buscador va antes que cualquier proveedor.
+  expect(buscador.compareDocumentPosition(tarjeta('Rahá')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+  fireEvent.change(buscador, { target: { value: 'raha' } });
+  expect(screen.getByRole('heading', { name: 'Rahá', level: 3 })).toBeTruthy();
+  await waitFor(() => expect(screen.queryByRole('heading', { name: /MCG Vital/, level: 3 })).toBeNull());
+
+  fireEvent.change(buscador, { target: { value: 'vital' } });
+  expect(await screen.findByRole('heading', { name: /MCG Vital/, level: 3 })).toBeTruthy();
+  expect(screen.queryByRole('heading', { name: 'Rahá', level: 3 })).toBeNull();
+
+  fireEvent.change(buscador, { target: { value: 'zzz' } });
+  expect(await screen.findByText('No encontramos proveedores con "zzz".')).toBeTruthy();
 });

@@ -115,3 +115,4 @@
 .prov-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; color: var(--vit-text, var(--color-fg)); line-height: 1.5; }
 .prov-cita { color: var(--vit-muted); font-style: italic; }
 @media (max-width: 640px) { .prov-resumen { grid-template-columns: 1fr; } }
+.tarifario-lista { list-style: none; margin: 1.25rem 0 0; padding: 0; }
