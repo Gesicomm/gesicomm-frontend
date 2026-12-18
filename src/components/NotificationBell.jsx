@@ -41,7 +41,10 @@ export default function NotificationBell({
   const [isOpen, setIsOpen] = useState(false);
   const [cartel, setCartel] = useState(null);
   const wrapperRef = useRef(null);
-  const conocidas = useRef(null);
+  const conocidas = useRef(new Set());
+  // Al abrir o recargar la página no se repite el cartel de avisos viejos:
+  // solo los que llegaron hace menos de un minuto o mientras está abierta.
+  const montadaEn = useRef(Date.now());
   const navigate = useNavigate();
 
   // Cuando llega un aviso nuevo (no en la primera carga), cartel arriba a la
@@ -49,12 +52,10 @@ export default function NotificationBell({
   // haya sin leer.
   useEffect(() => {
     const lista = Array.isArray(notifications) ? notifications : [];
-    const ids = new Set(lista.map(n => n.id));
-    if (conocidas.current) {
-      const nueva = lista.find(n => !n.leida && !conocidas.current.has(n.id));
-      if (nueva) setCartel(nueva);
-    }
-    conocidas.current = new Set([...(conocidas.current || []), ...ids]);
+    const reciente = n => new Date(n.created_at).getTime() >= montadaEn.current - 60000;
+    const nueva = lista.find(n => !n.leida && !conocidas.current.has(n.id) && reciente(n));
+    if (nueva) setCartel(nueva);
+    lista.forEach(n => conocidas.current.add(n.id));
   }, [notifications]);
 
   useEffect(() => {

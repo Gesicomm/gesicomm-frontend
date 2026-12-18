@@ -33,7 +33,7 @@
 
 .campana-cartel {
   position: fixed;
-  top: 1rem;
+  top: 4.5rem; /* debajo de la barra: no tapa la campana */
   right: 1rem;
   z-index: 2000;
   display: grid;

@@ -22,14 +22,16 @@ describe('NotificationBell', () => {
     expect(screen.getByRole('button', { name: 'Notificaciones' })).not.toHaveClass('con-avisos');
   });
 
-  it('no muestra cartel por los avisos de la primera carga', () => {
-    render(campana({ notifications: [aviso(1)], unreadCount: 1 }));
+  it('al abrir la página no repite el cartel de avisos viejos', () => {
+    const viejo = aviso(1, { created_at: new Date(Date.now() - 10 * 60000).toISOString() });
+    const { rerender } = render(campana({ notifications: [], unreadCount: 0 }));
+    rerender(campana({ notifications: [viejo], unreadCount: 1 }));
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('cuando llega un aviso nuevo abre el cartel con su texto', () => {
-    const { rerender } = render(campana({ notifications: [aviso(1)], unreadCount: 1 }));
-    rerender(campana({ notifications: [aviso(2), aviso(1)], unreadCount: 2 }));
+    const { rerender } = render(campana({ notifications: [], unreadCount: 0 }));
+    rerender(campana({ notifications: [aviso(2)], unreadCount: 1 }));
     const cartel = screen.getByRole('alert');
     expect(cartel).toHaveTextContent('Pedido actualizado por el proveedor');
     expect(cartel).toHaveTextContent('Pedido TIE-2: el proveedor ya lo preparó.');
