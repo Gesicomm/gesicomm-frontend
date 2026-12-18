@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, Plus, Trash2, Truck, Wallet } from 'lucide-react';
+import { CalendarDays, Clock, Plus, Trash2, Truck, Wallet } from 'lucide-react';
 import { json, portal, usePortal } from './api';
 import { Feedback, Loading } from './ui';
 
 export type DispatchRules = {
   despacho_propio: boolean; horarios: string[]; corte_minutos: number; dias: number[];
-  zonas: string; costo_envio: number | null; notas: string; modo_cobro: ModoCobro;
+  zonas: string; costo_envio: number | null; notas: string; modo_cobro: ModoCobro; liquidacion_dias: number[];
   proxima_salida: string | null; proxima_salida_texto: string | null;
 };
 
@@ -59,7 +59,7 @@ function DispatchForm({ rules }: { rules: DispatchRules }) {
 
   const toggleDay = (day: number) => setSelectedDays(previous => previous.includes(day) ? previous.filter(d => d !== day) : [...previous, day]);
 
-  return <><PaymentMode inicial={rules.modo_cobro} /><form className="panel form dispatch" onSubmit={save} aria-labelledby="dispatch-title">
+  return <><PaymentMode inicial={rules.modo_cobro} /><SettlementDays inicial={rules.liquidacion_dias} /><form className="panel form dispatch" onSubmit={save} aria-labelledby="dispatch-title">
     <header className="dispatch-head">
       <span className="tile-icon"><Truck size={21} /></span>
       <div><h2 id="dispatch-title">Despacho y entregas</h2><p>Tus pedidos los entregás vos, con tu delivery o con el que contrates. Cargá tus horarios de salida: cada pedido te va a decir cuándo sale y registrás la entrega desde Pedidos.</p><p className="help">Si un pedido trae productos de otros vendedores, llevás los tuyos a la tienda y la tienda hace la entrega.</p></div>
@@ -143,5 +143,44 @@ function PaymentMode({ inicial }: { inicial: ModoCobro }) {
     </fieldset>
     {error && <Feedback error={error} />}
     {saved && <p className="success" role="status">Guardamos cómo te pagan las tiendas.</p>}
+  </section>;
+}
+
+const DIAS_LIQUIDACION = [[1, 'Lunes'], [2, 'Martes'], [3, 'Miércoles'], [4, 'Jueves'], [5, 'Viernes'], [6, 'Sábado'], [7, 'Domingo']] as const;
+
+/**
+ * Días en que se cierra la liquidación con cada tienda. Al menos uno: así
+ * todas las semanas hay liquidación. Se guarda al tocar cada día.
+ */
+function SettlementDays({ inicial }: { inicial?: number[] }) {
+  const [dias, setDias] = useState<number[]>(inicial?.length ? inicial : [1]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  async function alternar(dia: number) {
+    const siguiente = dias.includes(dia) ? dias.filter(d => d !== dia) : [...dias, dia].sort((a, b) => a - b);
+    if (!siguiente.length) { setSaved(false); setError(new Error('Elegí al menos un día: todas las semanas tiene que haber liquidación.')); return; }
+    setBusy(true); setError(null); setSaved(false);
+    try {
+      const updated = await portal<DispatchRules>('/despacho/dias-liquidacion', json('PUT', { liquidacion_dias: siguiente }));
+      setDias(updated.liquidacion_dias); setSaved(true);
+    } catch (failure) { setError(failure as Error); }
+    finally { setBusy(false); }
+  }
+
+  return <section className="panel form dispatch" aria-labelledby="settlement-days-title">
+    <header className="dispatch-head">
+      <span className="tile-icon"><CalendarDays size={21} /></span>
+      <div><h2 id="settlement-days-title">Días de liquidación</h2><p>Ese día a las 00:00 se cierra la liquidación con cada tienda y queda el saldo para pagar. Elegí al menos uno: todas las semanas hay liquidación.</p></div>
+    </header>
+    <fieldset disabled={busy}>
+      <legend>Se cierra los</legend>
+      <div className="dispatch-days">
+        {DIAS_LIQUIDACION.map(([dia, nombre]) => <label key={dia} className="checkbox-label"><input type="checkbox" checked={dias.includes(dia)} onChange={() => alternar(dia)} />{nombre}</label>)}
+      </div>
+    </fieldset>
+    {error && <Feedback error={error} />}
+    {saved && <p className="success" role="status">Guardamos tus días de liquidación.</p>}
   </section>;
 }

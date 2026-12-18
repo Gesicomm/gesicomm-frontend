@@ -94,7 +94,7 @@ function OwnDelivery({ order, done }: { order: Detail; done: () => void }) {
           <fieldset><legend>¿Quién recibió la plata?</legend>
             <label className="checkbox-label"><input type="radio" name="cobro_destino" value="PROVEEDOR" defaultChecked />Yo (efectivo o a mi cuenta)</label>
             <label className="checkbox-label"><input type="radio" name="cobro_destino" value="TIENDA" />La tienda (transferencia o POS a su cuenta)</label>
-            <small>Define quién le paga a quién en la liquidación semanal.</small>
+            <small>Define quién le paga a quién en la liquidación.</small>
           </fieldset>
         </>)}
       {mode === 'Entregado' && <NumberField name="costo_envio" label="Costo de este envío" prefix="Gs" defaultValue={delivery.costo_envio_sugerido ?? undefined} />}

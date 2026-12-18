@@ -159,7 +159,7 @@ export default function ProveedoresLiquidaciones({ abrir = null, proveedor = nul
 
   return <section className="lp" aria-labelledby="lp-titulo">
     <h3 id="lp-titulo">{nombre || 'Delivery de proveedores'}</h3>
-    <p className="lp-muted">Lo que cobró su delivery de tus pedidos, menos sus envíos: eso te transfiere. Los productos ya los pagaste por adelantado; si un pedido no llega al cliente, te devuelve lo pagado. Se cierra sola cada lunes.</p>
+    <p className="lp-muted">Lo que le debés por productos y envíos, menos lo que cobró su delivery de tus pedidos: el saldo lo paga el que debe. Si el proveedor cobra por adelantado, los productos ya están pagos. Se cierra sola los días que eligió el proveedor, al menos una vez por semana.</p>
     <MisDatosCobro />
     {datos && <dl className="lp-resumen">
       <div><dt>Te deben</dt><dd>{gs.format(datos.resumen.a_cobrar)}</dd></div>

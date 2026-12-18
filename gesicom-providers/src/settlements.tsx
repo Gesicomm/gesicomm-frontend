@@ -52,7 +52,7 @@ export function Settlements() {
   const data = result.data;
 
   return <>
-    <Section title="Liquidaciones" description="Las tiendas te pagan tus productos por adelantado. Acá también rendís lo que cobró tu delivery: lo cobrado menos tus envíos se lo transferís a cada tienda. Se cierran solas cada lunes." />
+    <Section title="Liquidaciones" description="Lo que te deben las tiendas por tus productos y envíos, menos lo que cobró tu delivery, queda en una liquidación con cada tienda. Se cierran solas los días que elegiste en Configuración, al menos una vez por semana." />
     <StorePayments initial={(location.state as { pago?: number } | null)?.pago ?? null} />
     {data && <dl className="result-strip settle-summary">
       <div><dt>Te deben</dt><dd>{guaranies.format(data.resumen.a_cobrar)}</dd></div>
