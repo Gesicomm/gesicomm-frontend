@@ -6,7 +6,7 @@ import VitrinaGrid from './VitrinaGrid';
 import { vitrinaService } from '../../services/vitrinaService';
 import { productService } from '../../services/productService';
 
-vi.mock('../../services/vitrinaService', () => ({ vitrinaService: { catalogoPaginado: vi.fn(), catalogo: vi.fn() } }));
+vi.mock('../../services/vitrinaService', () => ({ vitrinaService: { catalogoPaginado: vi.fn(), coberturaProveedor: vi.fn(async () => ({ zonas: [] })), catalogo: vi.fn() } }));
 vi.mock('../../services/productService', () => ({ productService: {
   formatoImportacion: vi.fn(), importarMasivo: vi.fn(), descargarPlantillaImportacion: vi.fn(), importarShopify: vi.fn(),
 } }));

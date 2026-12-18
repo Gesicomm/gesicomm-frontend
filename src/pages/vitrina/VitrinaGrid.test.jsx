@@ -16,6 +16,7 @@ vi.mock('../../services/metaFeedService', () => ({ metaFeedService: {
 vi.mock('../../services/vitrinaService', () => ({
   vitrinaService: {
     catalogoPaginado: vi.fn(),
+    coberturaProveedor: vi.fn(async () => ({ zonas: [] })),
     catalogo: vi.fn(),
     guardarPrecioProducto: vi.fn(),
     guardarPrecioCombo: vi.fn(),

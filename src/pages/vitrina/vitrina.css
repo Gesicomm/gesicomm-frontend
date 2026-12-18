@@ -1621,3 +1621,11 @@
   .vit-sin-ganancia { max-width: 100%; border-radius: 12px; }
   .vit-sin-ganancia p { white-space: normal; }
 }
+
+/* Mi catálogo: a dónde entrega el proveedor filtrado */
+.vit-cobertura { border: 1px solid var(--vit-border, var(--color-border)); border-radius: 12px; padding: 1rem 1.25rem; margin: 0 0 1rem; background: var(--vit-surface, var(--color-bg)); }
+.vit-cobertura h3 { display: flex; gap: .5rem; align-items: center; margin: 0 0 .5rem; font-size: var(--ui-text-card); font-weight: 650; line-height: 1.2; }
+.vit-cobertura p { margin: 0 0 .75rem; color: var(--color-fg); font-size: var(--ui-text-body); line-height: 1.5; max-width: 75ch; }
+.vit-cobertura ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .5rem 1.5rem; }
+.vit-cobertura li strong { font-variant-numeric: tabular-nums; }
+.vit-cobertura li { display: flex; justify-content: space-between; gap: 1rem; font-size: var(--ui-text-body); border-bottom: 1px solid var(--vit-border, var(--color-border)); padding: .25rem 0; }

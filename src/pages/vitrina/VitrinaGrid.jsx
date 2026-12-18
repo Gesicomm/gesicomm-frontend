@@ -17,6 +17,7 @@ import ExportarFeedMeta from '../landing-simple/ExportarFeedMeta';
 import CargaMasivaProductosModal from '../productos/CargaMasivaProductosModal';
 import CurrencyInput from '../../components/CurrencyInput';
 import SensibilidadPanel from './SensibilidadPanel';
+import CoberturaProveedor from './CoberturaProveedor';
 import { verificarSesion } from '../../utils/auth';
 import { ImagenProductoHover } from '../landing-simple/templates/sections.jsx';
 import { getMediaUrl } from '../../services/api';
@@ -1318,6 +1319,8 @@ export default function VitrinaGrid() {
           </button>
         )}
       </div>
+
+      <CoberturaProveedor proveedor={filtroProveedor} />
 
       {/* ── Contenido ── */}
       {cargando ? (

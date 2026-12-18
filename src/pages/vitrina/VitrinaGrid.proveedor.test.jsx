@@ -17,7 +17,7 @@ import { verificarSesion } from '../../utils/auth';
 
 vi.mock('../../services/metaFeedService', () => ({ metaFeedService: { estadoActual: vi.fn(), activar: vi.fn(), actualizar: vi.fn(), estado: vi.fn() } }));
 vi.mock('../../services/vitrinaService', () => ({ vitrinaService: {
-  catalogoPaginado: vi.fn(), catalogo: vi.fn(), guardarPrecioProducto: vi.fn(), guardarPrecioCombo: vi.fn(),
+  catalogoPaginado: vi.fn(), coberturaProveedor: vi.fn(async () => ({ zonas: [] })), catalogo: vi.fn(), guardarPrecioProducto: vi.fn(), guardarPrecioCombo: vi.fn(),
   categorizarProductos: vi.fn(), despublicarLanding: vi.fn(), organizarLanding: vi.fn(),
 } }));
 vi.mock('../../services/landingSimpleService', () => ({ landingSimpleService: { listar: vi.fn(), obtener: vi.fn(), crearDesdeOnboarding: vi.fn() } }));

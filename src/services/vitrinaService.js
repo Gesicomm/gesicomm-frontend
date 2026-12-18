@@ -24,6 +24,10 @@ export const vitrinaService = {
   catalogo: catalogoCompletoDesdePaginado,
   catalogoPaginado: (filtros = {}, config = {}) => API.post('/vitrina/catalogo-paginado', filtros, { timeout: 20000, ...config }).then(r => r.data),
 
+  // A dónde llega el delivery de un proveedor del portal (al filtrar por proveedor).
+  coberturaProveedor: (nombre) =>
+    API.get('/vitrina/proveedores/cobertura', { params: { nombre } }).then(r => r.data),
+
   guardarPrecioProducto: (id, precio) =>
     API.put(`/vitrina/productos/${id}/precio`, { precio }).then(r => r.data),
 
