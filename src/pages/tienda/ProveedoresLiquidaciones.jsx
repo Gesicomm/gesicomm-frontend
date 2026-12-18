@@ -263,7 +263,7 @@ function Detalle({ id, volver }) {
       {d.cobro && !form && <CuentaCobro cobro={d.cobro} proveedor={d.proveedor} recargar={cargar} />}
 
       {!form && <div className="lp-acciones">
-        {d.acciones.subir_comprobante && <button type="button" className="raha-button raha-primary" onClick={() => setForm('pago')}><Paperclip size={16} />Subir comprobante de pago</button>}
+        {d.acciones.subir_comprobante && <button type="button" className="raha-button raha-primary" onClick={() => setForm('pago')}><Paperclip size={16} />Enviar comprobante</button>}
         {d.acciones.confirmar && <button type="button" className="raha-button raha-primary" disabled={ocupado} onClick={() => ejecutar(() => servicio.confirmar(id))}>Confirmar que me llegó</button>}
         {d.acciones.observar_pago && <button type="button" className="raha-button" onClick={() => setForm('observar')}>El pago no cierra</button>}
         {d.acciones.cerrar && <button type="button" className="raha-button" onClick={() => setForm('cerrar')}>Cerrar ahora</button>}

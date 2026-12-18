@@ -1,0 +1,48 @@
+/* Liquidaciones con proveedores que esperan algo de la tienda (ver LiquidacionesPendientes.jsx). */
+.lp-aviso-pago {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center;
+  margin: 0 0 1rem; padding: 1.25rem 1.5rem; border-radius: 14px;
+  background: var(--color-warning-bg, #fff7e6); border: 2px solid var(--color-warning, #d97706); color: var(--color-fg);
+}
+.lp-aviso-pago > svg { color: var(--color-warning, #d97706); }
+.lp-aviso-pago.vencida { background: var(--color-danger-bg, #fdecec); border-color: var(--color-danger, #c0262d); }
+.lp-aviso-pago.vencida > svg { color: var(--color-danger, #c0262d); }
+.lp-aviso-texto h2 { margin: 0 0 .25rem; font-size: var(--ui-text-card); font-weight: 700; line-height: 1.2; }
+.lp-aviso-texto p { margin: 0; font-size: var(--ui-text-body); line-height: 1.5; max-width: 75ch; }
+.lp-aviso-acciones { display: flex; flex-direction: column; gap: .5rem; align-items: stretch; }
+.lp-aviso-error { color: var(--color-danger, #c0262d); font-size: var(--ui-text-body); margin: .5rem 0 0; }
+
+.lp-boton-grande, .lp-boton-confirmar {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 48px; padding: .75rem 1.5rem; border: 0; border-radius: 10px; cursor: pointer;
+  font-size: var(--ui-text-body); font-weight: 700; color: #fff; background: var(--color-primary, #1f4fd8);
+}
+.lp-boton-confirmar { min-height: 60px; font-size: var(--ui-text-card); background: var(--color-success, #12805c); width: 100%; }
+.lp-boton-grande:disabled, .lp-boton-confirmar:disabled { opacity: .6; cursor: progress; }
+.lp-boton-secundario {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem 1rem;
+  border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-fg);
+  font-size: var(--ui-text-label, .875rem); font-weight: 600; cursor: pointer;
+}
+.lp-boton-texto { background: none; border: 0; color: var(--color-fg-muted); font-size: var(--ui-text-label, .875rem); font-weight: 600; cursor: pointer; padding: .5rem; text-decoration: underline; }
+
+.lp-confirmar {
+  width: min(560px, calc(100vw - 2rem)); padding: 2rem; border: 0; border-radius: 18px; text-align: center;
+  background: var(--color-bg); color: var(--color-fg); box-shadow: 0 24px 80px rgba(0, 0, 0, .35);
+}
+.lp-confirmar::backdrop { background: rgba(10, 14, 30, .72); }
+.lp-confirmar-icono { color: var(--color-success, #12805c); margin: 0 auto .5rem; display: block; }
+.lp-confirmar h2 { margin: 0 0 .5rem; font-size: var(--ui-text-section); font-weight: 700; line-height: 1.2; }
+.lp-confirmar-monto { font-size: 2.5rem; font-weight: 800; margin: .25rem 0 1rem; font-variant-numeric: tabular-nums; }
+.lp-confirmar p { font-size: var(--ui-text-body); line-height: 1.5; margin: 0 0 1rem; }
+.lp-confirmar-acciones { display: flex; flex-direction: column; gap: .5rem; margin-top: 1.25rem; }
+.lp-confirmar-observar { text-align: left; margin-top: 1rem; }
+.lp-confirmar-observar label { display: grid; gap: .5rem; font-size: var(--ui-text-body); font-weight: 600; }
+.lp-confirmar-observar textarea { font: inherit; padding: .75rem; border-radius: 10px; border: 1px solid var(--color-border); }
+
+@media (max-width: 720px) {
+  .lp-aviso-pago { grid-template-columns: 1fr; }
+  .lp-aviso-pago > svg { display: none; }
+}
+.lp-pendientes-panel { padding: 0 24px; }
+.lp-pendientes-panel:has(.lp-aviso-pago) { padding-top: 16px; }

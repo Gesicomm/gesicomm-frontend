@@ -15,6 +15,7 @@ import { notificationsService } from '../services/notifications.service';
 import { tiendaService } from '../services/tiendaService';
 import API from '../services/api';
 import NotificationBell from './NotificationBell';
+import LiquidacionesPendientes from './LiquidacionesPendientes';
 import Logo from './public/Logo';
 import ThemeToggle from './public/ThemeToggle';
 import PerfilModal from './PerfilModal';
@@ -676,6 +677,7 @@ const UserLayout = ({ children }) => {
               Tenés acceso de solo lectura a esta sección. Las modificaciones requieren permiso del propietario.
             </p>
           )}
+          {usuario?.rol !== 'colaborador' && <div className="lp-pendientes-panel"><LiquidacionesPendientes /></div>}
           <TutorialDock><ContenidoPanel>{children}</ContenidoPanel></TutorialDock>
         </main>
       </div>

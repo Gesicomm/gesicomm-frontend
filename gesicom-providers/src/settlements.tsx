@@ -140,7 +140,7 @@ function SettlementDetail({ id, close, done }: { id: number; close: () => void; 
       {detail.cobro && !form && <PayoutBox collect={detail.cobro} store={detail.tienda} refresh={result.refresh} />}
 
       {!form && <div className="actions settle-actions">
-        {detail.acciones.subir_comprobante && <button className="button primary" onClick={() => setForm('pago')}><Paperclip size={18} />Subir comprobante de pago</button>}
+        {detail.acciones.subir_comprobante && <button className="button primary" onClick={() => setForm('pago')}><Paperclip size={18} />Enviar comprobante</button>}
         {detail.acciones.confirmar && <button className="button primary" disabled={busy} onClick={() => send('/confirmar', { method: 'POST' })}>Confirmar que me llegó</button>}
         {detail.acciones.observar_pago && <button className="button secondary" onClick={() => setForm('observar')}>El pago no cierra</button>}
         {detail.acciones.cerrar && <button className="button secondary" onClick={() => setForm('cerrar')}>Cerrar ahora</button>}

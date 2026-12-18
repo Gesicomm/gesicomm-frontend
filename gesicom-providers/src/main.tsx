@@ -20,6 +20,7 @@ import { WalletPage } from './wallet';
 import { DeliveryCoverage } from './delivery';
 import { PayoutSettings } from './payout';
 import { Settlements } from './settlements';
+import { PendingSettlements } from './pending';
 import { BuyerTracking } from './tracking';
 
 const navigation = [
@@ -67,6 +68,7 @@ function App() {
     </aside>
     <main className="workspace-main" id="content" tabIndex={-1}>
       {exitError && <Feedback error={exitError} />}
+      {profile && <PendingSettlements />}
       {!profile ? <ProfilePage account={account} done={updated => { setChanged(updated); navigate('/'); }} /> : <Routes>
         <Route path="/" element={<Home profile={profile} />} />
         <Route path="/productos" element={<Products />} />
