@@ -545,3 +545,11 @@ dialog.wide > .variant-stock { margin: 0 var(--space-6) var(--space-6); }
 .payment-mode .checkbox-label { align-items: flex-start; }
 .payment-mode small { display: block; color: var(--muted); font-weight: 400; }
 @media (max-width: 43rem) { .coverage-grid { grid-template-columns: 1fr; } }
+
+/* Billetera */
+.wallet-summary { margin-bottom: var(--space-4); }
+.wallet-summary small { color: var(--muted); font-size: var(--text-ui); }
+.wallet-overdue { display: flex; gap: var(--space-1); align-items: center; color: var(--red-text); font-size: var(--text-ui); margin-top: var(--space-1); }
+.wallet-liq { display: block; color: var(--muted); font-size: var(--text-ui); }
+.settle-deadline { display: flex; gap: var(--space-1); align-items: center; font-size: var(--text-ui); margin: var(--space-1) 0 0; }
+.settle-deadline.overdue { color: var(--red-text); font-weight: 600; }

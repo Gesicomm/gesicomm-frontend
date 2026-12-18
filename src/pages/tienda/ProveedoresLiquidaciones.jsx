@@ -137,9 +137,14 @@ export default function ProveedoresLiquidaciones({ abrir = null, proveedor = nul
   const [abierta, setAbierta] = useState(abrir);
   // Los colaboradores no tienen acceso (es plata del dueño): la sección no se muestra.
   const [sinAcceso, setSinAcceso] = useState(false);
+  // Proveedores con una liquidación vencida que debés: no vendés sus productos hasta que confirmen el pago.
+  const [bloqueados, setBloqueados] = useState([]);
 
   const cargar = useCallback(async () => {
     setCargando(true); setError('');
+    servicio.billetera()
+      .then(b => setBloqueados((b?.contrapartes || []).filter(c => c.vencidas > 0 && (!proveedor || Number(c.id) === Number(proveedor)))))
+      .catch(() => setBloqueados([]));
     try { setDatos(await servicio.listar({ pagina, estado: filtro, proveedor })); }
     catch (e) { if (e?.response?.status === 403) setSinAcceso(true); else setError(mensajeError(e)); }
     finally { setCargando(false); }
@@ -151,7 +156,7 @@ export default function ProveedoresLiquidaciones({ abrir = null, proveedor = nul
   if (sinAcceso) return null;
   if (abierta) return <Detalle id={abierta} volver={() => { setAbierta(null); cargar(); }} />;
   // Sin nada que mostrar y sin pendientes, la sección no ocupa lugar.
-  if (!cargando && !error && filtro === 'pendientes' && pagina === 1 && !datos?.items.length && !datos?.resumen.en_curso) {
+  if (!cargando && !error && !bloqueados.length && filtro === 'pendientes' && pagina === 1 && !datos?.items.length && !datos?.resumen.en_curso) {
     return <section className="lp" aria-labelledby="lp-titulo"><h3 id="lp-titulo">{nombre || 'Delivery de proveedores'}</h3>
       <p className="lp-muted">No hay nada pendiente de rendir. Cuando su delivery entregue pedidos y cobre, acá vas a ver cuánto te tiene que transferir. <button type="button" className="lp-link" onClick={() => setFiltro('')}>Ver todas</button></p>
     </section>;
@@ -160,11 +165,15 @@ export default function ProveedoresLiquidaciones({ abrir = null, proveedor = nul
   return <section className="lp" aria-labelledby="lp-titulo">
     <h3 id="lp-titulo">{nombre || 'Delivery de proveedores'}</h3>
     <p className="lp-muted">Lo que le debés por productos y envíos, menos lo que cobró su delivery de tus pedidos: el saldo lo paga el que debe. Si el proveedor cobra por adelantado, los productos ya están pagos. Se cierra sola los días que eligió el proveedor, al menos una vez por semana.</p>
+    {bloqueados.length > 0 && <div className="raha-alert raha-error lp-bloqueo" role="alert">
+      <CircleAlert size={18} aria-hidden="true" />
+      <p>Venció el plazo para pagar {bloqueados.length === 1 ? 'la liquidación' : 'las liquidaciones'} de {bloqueados.map(b => b.nombre).join(', ')}. Hasta que {bloqueados.length === 1 ? 'el proveedor confirme' : 'los proveedores confirmen'} el pago no podés vender sus productos. Subí el comprobante desde la liquidación.</p>
+    </div>}
     <MisDatosCobro />
     {datos && <dl className="lp-resumen">
       <div><dt>Te deben</dt><dd>{gs.format(datos.resumen.a_cobrar)}</dd></div>
       <div><dt>Debés</dt><dd>{gs.format(datos.resumen.a_pagar)}</dd></div>
-      <div><dt>Semana en curso</dt><dd>{conSigno(datos.resumen.en_curso)}</dd><small>{datos.resumen.en_curso >= 0 ? 'A tu favor' : 'A favor de los proveedores'}</small></div>
+      <div><dt>En curso</dt><dd>{conSigno(datos.resumen.en_curso)}</dd><small>{datos.resumen.en_curso >= 0 ? 'A tu favor' : 'A favor de los proveedores'}</small></div>
     </dl>}
     <label className="lp-filtro">Mostrar
       <select value={filtro} onChange={e => { setFiltro(e.target.value); setPagina(1); }}>{FILTROS.map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}</select>
@@ -235,6 +244,9 @@ function Detalle({ id, volver }) {
         <h3 id="lp-detalle">Liquidación #{d.id} con {d.proveedor}</h3>
         <Estado estado={d.estado} />
         <p className="lp-saldo">{saldoTexto(d.saldo, d.proveedor)}</p>
+        {d.pagar_antes && ['Cerrada', 'Observada', 'Pagada'].includes(d.estado) && (d.vencida
+          ? <p className="lp-alerta"><CircleAlert size={14} />Venció el plazo de pago ({fecha.format(new Date(d.pagar_antes))}).{d.tienda_bloqueada ? ' No podés vender productos de este proveedor hasta que confirme el pago.' : ''}</p>
+          : <p className="lp-muted">Plazo para pagar: hasta el {fecha.format(new Date(d.pagar_antes))}.</p>)}
         <p className="lp-muted">{d.estado === 'Abierta' && d.cierre_automatico ? `Se cierra sola el ${fecha.format(new Date(d.cierre_automatico))} y hasta entonces se siguen sumando entregas.` : `Desde el ${fecha.format(new Date(d.periodo_desde))}${d.cerrada_en ? ` hasta el ${fecha.format(new Date(d.cerrada_en))}` : ''}`}</p>
       </header>
 

@@ -18,6 +18,7 @@ type Movement = { id: number; tipo: string; concepto: string; monto: number; ale
 type Detail = {
   id: number; estado: string; periodo_desde: string; cerrada_en: string | null; observacion: string | null;
   tienda: string; saldo: number; paga: Party | null; comision_pct: number; comision_monto: number; cierre_automatico: string | null;
+  pagar_antes: string | null; vencida: boolean; tienda_bloqueada: boolean;
   totales: { cobrado_por_proveedor: number; productos: number; envios: number; viajes_en_falso: number; ajustes: number };
   movimientos: Movement[]; comprobantes: { indice: number; nombre: string; cargado_en: string }[]; cobro: Collect | null;
   eventos: { fecha: string; actor: string; detalle: string }[];
@@ -57,7 +58,7 @@ export function Settlements() {
     {data && <dl className="result-strip settle-summary">
       <div><dt>Te deben</dt><dd>{guaranies.format(data.resumen.a_cobrar)}</dd></div>
       <div><dt>Debés</dt><dd>{guaranies.format(data.resumen.a_pagar)}</dd></div>
-      <div><dt>Semana en curso</dt><dd>{signed(data.resumen.en_curso)}</dd><small>{data.resumen.en_curso >= 0 ? 'A tu favor' : 'A favor de las tiendas'}</small></div>
+      <div><dt>En curso</dt><dd>{signed(data.resumen.en_curso)}</dd><small>{data.resumen.en_curso >= 0 ? 'A tu favor' : 'A favor de las tiendas'}</small></div>
     </dl>}
     <section className="panel">
       <div className="filters settle-filters">
@@ -118,6 +119,10 @@ function SettlementDetail({ id, close, done }: { id: number; close: () => void; 
     {result.loading && !detail ? <Loading /> : result.error ? <Feedback error={result.error} retry={result.refresh} /> : detail && <div className="settle-detail">
       <header className="settle-head">
         <div><SettlementStatus state={detail.estado} /><p className="settle-balance">{balance(detail.saldo, detail.tienda)}</p>
+          {detail.pagar_antes && ['Cerrada', 'Observada', 'Pagada'].includes(detail.estado) && <p className={detail.vencida ? 'settle-deadline overdue' : 'settle-deadline'}>
+            {detail.vencida ? <><CircleAlert size={16} aria-hidden="true" />Venció el plazo de pago ({fecha.format(new Date(detail.pagar_antes))}).{detail.tienda_bloqueada ? ' La tienda no puede vender tus productos hasta que confirmes el pago.' : ''}</>
+              : <>Plazo para pagar: hasta el {fecha.format(new Date(detail.pagar_antes))}.</>}
+          </p>}
           <p className="help">{detail.estado === 'Abierta' && detail.cierre_automatico ? `Se cierra sola el ${fecha.format(new Date(detail.cierre_automatico))} y hasta entonces se siguen sumando entregas.` : `Desde el ${fecha.format(new Date(detail.periodo_desde))}${detail.cerrada_en ? ' hasta el ' + fecha.format(new Date(detail.cerrada_en)) : ''}`}</p></div>
       </header>
 

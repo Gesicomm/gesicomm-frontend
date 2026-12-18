@@ -4,7 +4,7 @@ import './styles.css';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
-import { Bot, Boxes, ChevronDown, ClipboardList, Code2, House, LogOut, Menu, Scale, Settings, Sheet, Truck } from 'lucide-react';
+import { Bot, Boxes, ChevronDown, ClipboardList, Code2, House, LogOut, Menu, Scale, Settings, Sheet, Truck, Wallet } from 'lucide-react';
 import { Access, Brand } from './access';
 import { ApiError, auth, usePortal } from './api';
 import { Products } from './catalog';
@@ -16,6 +16,7 @@ import { Integrations } from './integrations';
 import { Developer } from './developer';
 import { Orders } from './orders';
 import { DispatchSettings } from './dispatch';
+import { WalletPage } from './wallet';
 import { DeliveryCoverage } from './delivery';
 import { PayoutSettings } from './payout';
 import { Settlements } from './settlements';
@@ -27,6 +28,7 @@ const navigation = [
   { path: '/importaciones', title: 'Cargar con Excel', icon: Sheet },
   { path: '/pedidos', title: 'Pedidos', icon: ClipboardList },
   { path: '/mi-delivery', title: 'Mi delivery', icon: Truck },
+  { path: '/billetera', title: 'Billetera', icon: Wallet },
   { path: '/liquidaciones', title: 'Liquidaciones', icon: Scale },
   { path: '/integraciones', title: 'Conectar mi IA', icon: Bot },
   { path: '/api-gesicom', title: 'API de Gesicom', icon: Code2 },
@@ -71,6 +73,7 @@ function App() {
         <Route path="/importaciones" element={<Imports />} />
         <Route path="/pedidos" element={<Orders />} />
         <Route path="/mi-delivery" element={<DeliveryCoverage />} />
+        <Route path="/billetera" element={<WalletPage />} />
         <Route path="/liquidaciones" element={<Settlements />} />
         <Route path="/integraciones" element={<Integrations />} />
         <Route path="/api-gesicom" element={<Developer />} />

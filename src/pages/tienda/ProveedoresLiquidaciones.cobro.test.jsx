@@ -5,6 +5,7 @@ import ProveedoresLiquidaciones from './ProveedoresLiquidaciones';
 
 const servicio = vi.hoisted(() => ({
   listar: vi.fn(), detalle: vi.fn(), datosCobro: vi.fn(async () => null), guardarDatosCobro: vi.fn(),
+  billetera: vi.fn(async () => ({ contrapartes: [] })),
 }));
 vi.mock('../../services/proveedoresLiquidacionesService', () => ({ proveedoresLiquidacionesService: servicio }));
 
@@ -17,7 +18,26 @@ const base = {
   acciones: { cerrar: false, ajustar: false, observar_pedido: true, subir_comprobante: true, confirmar: false, observar_pago: false },
 };
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  servicio.billetera.mockResolvedValue({ contrapartes: [] });
+});
+
+describe('Liquidaciones con proveedores: plazo y bloqueo', () => {
+  it('avisa con qué proveedores la tienda no puede vender por no pagar a tiempo', async () => {
+    servicio.billetera.mockResolvedValue({ contrapartes: [{ id: 3, nombre: 'MCG Vital', me_deben: 0, debo: 13700, en_curso: 0, vencidas: 1 }] });
+    servicio.listar.mockResolvedValue({ resumen: { a_cobrar: 0, a_pagar: 13700, en_curso: 0 }, items: [], pagina: 1, limite: 20, total: 0 });
+    render(<ProveedoresLiquidaciones />);
+    expect(await screen.findByText(/no podés vender sus productos/)).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('MCG Vital');
+  });
+
+  it('en el detalle muestra el plazo para pagar', async () => {
+    servicio.detalle.mockResolvedValue({ ...base, pagar_antes: '2026-12-13T19:00:00Z', vencida: false, tienda_bloqueada: false, cobro: null });
+    render(<ProveedoresLiquidaciones abrir={7} />);
+    expect(await screen.findByText(/Plazo para pagar: hasta el/)).toBeTruthy();
+  });
+});
 
 describe('Liquidaciones con proveedores: datos de cobro', () => {
   it('cuando paga la tienda, muestra a qué cuenta del proveedor transferir', async () => {
