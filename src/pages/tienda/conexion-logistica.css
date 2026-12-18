@@ -43,7 +43,8 @@
 .tarifario > h3 { margin: 0 0 .5rem; font-size: var(--ui-text-card, 1.125rem); color: var(--vit-text, var(--color-fg)); }
 .tarifario-intro { max-width: 70ch; margin: 0 0 1.25rem; color: var(--vit-muted); line-height: 1.6; }
 .tarifario > ul { margin: 0; padding: 0; list-style: none; }
-.tarifario .logistica-provider-data { display: flex; align-items: center; gap: .4rem; margin-top: .5rem; }
+.tarifario-lista .logistica-provider-data { display: flex; align-items: center; gap: .4rem; margin-top: .5rem; }
+.tarifario-lista .logistica-provider-data svg { flex-shrink: 0; }
 .tarifario-aviso { display: flex; align-items: flex-start; gap: .4rem; margin-top: .5rem !important; color: var(--color-danger) !important; font-weight: 600; }
 .tarifario-aviso svg { flex-shrink: 0; margin-top: .2rem; }
 .tarifario-error { color: var(--color-danger); }
