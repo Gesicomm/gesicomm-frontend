@@ -1,6 +1,7 @@
 import React from 'react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import CoberturaProveedor from './CoberturaProveedor';
 import { vitrinaService } from '../../services/vitrinaService';
 
@@ -31,5 +32,19 @@ describe('Mi catálogo: a dónde entrega el proveedor', () => {
     const { container } = render(<CoberturaProveedor proveedor="" />);
     expect(container.textContent).toBe('');
     expect(vitrinaService.coberturaProveedor).not.toHaveBeenCalled();
+  });
+
+  it('si la tienda no está conectada, avisa y lleva a conectarse', async () => {
+    vitrinaService.coberturaProveedor.mockResolvedValue({ proveedor: 'MCG Vital', conectado: false, zonas: [{ zona: 'Asunción', tipo_cobertura: 'CIUDAD', costo: 20000, tipo_pago: 'Ambos' }] });
+    render(<MemoryRouter><CoberturaProveedor proveedor="MCG Vital" /></MemoryRouter>);
+    expect(await screen.findByText(/primero conectá tu tienda con MCG Vital/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Conectar en Mi negocio → Proveedor' }).getAttribute('href')).toBe('/mi-tienda?tab=raha');
+  });
+
+  it('conectada no muestra el aviso', async () => {
+    vitrinaService.coberturaProveedor.mockResolvedValue({ proveedor: 'MCG Vital', conectado: true, zonas: [] });
+    render(<MemoryRouter><CoberturaProveedor proveedor="MCG Vital" /></MemoryRouter>);
+    expect(await screen.findByRole('heading', { name: 'A dónde entrega MCG Vital' })).toBeTruthy();
+    expect(screen.queryByText(/primero conectá/)).toBeNull();
   });
 });

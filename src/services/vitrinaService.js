@@ -28,8 +28,12 @@ export const vitrinaService = {
   coberturaProveedor: (nombre) =>
     API.get('/vitrina/proveedores/cobertura', { params: { nombre } }).then(r => r.data),
 
-  // Mi negocio → Proveedor: los proveedores del catálogo con su tarifario de delivery.
-  proveedoresDelivery: () => API.get('/vitrina/proveedores/delivery').then(r => r.data?.proveedores || []),
+  // Mi negocio → Proveedor: buscar proveedores, ver su tarifario y
+  // condiciones, y conectarse para poder publicar sus productos.
+  proveedores: (q = '') => API.get('/vitrina/proveedores', { params: q ? { q } : {} }).then(r => r.data?.proveedores || []),
+  proveedor: id => API.get(`/vitrina/proveedores/${id}`).then(r => r.data),
+  conectarProveedor: id => API.post(`/vitrina/proveedores/${id}/conexion`).then(r => r.data),
+  desconectarProveedor: id => API.delete(`/vitrina/proveedores/${id}/conexion`).then(r => r.data),
 
   guardarPrecioProducto: (id, precio) =>
     API.put(`/vitrina/productos/${id}/precio`, { precio }).then(r => r.data),

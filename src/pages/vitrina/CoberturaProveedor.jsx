@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Truck } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { CircleAlert, Truck } from 'lucide-react';
 import { vitrinaService } from '../../services/vitrinaService';
 
 const gs = new Intl.NumberFormat('es-PY', { style: 'currency', currency: 'PYG', maximumFractionDigits: 0 });
@@ -28,8 +29,14 @@ export default function CoberturaProveedor({ proveedor }) {
   return (
     <section className="vit-cobertura" aria-labelledby="vit-cobertura-titulo">
       <h3 id="vit-cobertura-titulo"><Truck size={18} aria-hidden="true" />A dónde entrega {datos.proveedor}</h3>
+      {datos.conectado === false && (
+        <p className="vit-cobertura-conexion">
+          <CircleAlert size={16} aria-hidden="true" />
+          <span>Para publicar sus productos en tu e-commerce, primero conectá tu tienda con {datos.proveedor}. <Link to="/mi-tienda?tab=raha">Conectar en Mi negocio → Proveedor</Link></span>
+        </p>
+      )}
       {!datos.zonas.length ? (
-        <p>Todavía no cargó a dónde llega su delivery. Mientras tanto, sus productos se ofrecen en tus ciudades de envío.</p>
+        <p>Todavía no cargó a dónde llega su delivery. Sus productos no se pueden vender hasta que lo haga.</p>
       ) : (
         <>
           <p>Entrega sus productos con su delivery. Tus clientes solo pueden elegir estas zonas para sus productos; el envío te lo cobra en la liquidación.</p>
