@@ -121,7 +121,9 @@ export async function obtenerCatalogoLandingPublica(slug, opciones = {}) {
 // ~200 KB de los ~240 KB del catálogo, y en el servidor cuestan tres consultas
 // encadenadas). Se piden recién cuando alguien va a comprar. Una sola vez por
 // carga de página.
-let deliveryEnMemoria = null;
+// Una por carrito distinto: si todo el carrito es de un proveedor que
+// entrega con su delivery, el backend devuelve sus ciudades y no las de la tienda.
+const deliveryEnMemoria = new Map();
 
 // En el hostname de la tienda el backend la resuelve solo; en /l/:slug (dominio
 // principal, local) hace falta el slug — el mismo que usan las rutas de App.jsx.
@@ -134,19 +136,31 @@ function rutaDelivery() {
   return esHostnameDeTienda() ? '/api/l/delivery' : null;
 }
 
-export function obtenerDeliveryCiudadesPublica() {
+/**
+ * @param {Array<{contentId?: string, content_id?: string, ofertaId?: number, oferta_id?: number}>} [items]
+ *   lo que hay en el carrito; sin items, las ciudades de la tienda.
+ */
+export function obtenerDeliveryCiudadesPublica(items = []) {
   const ruta = rutaDelivery();
   if (!ruta) return Promise.resolve([]);
-  if (!deliveryEnMemoria) {
-    deliveryEnMemoria = fetch(ruta)
+  const unicos = (valores) => [...new Set(valores.filter(Boolean).map(String))].sort();
+  const contenidos = unicos(items.map((it) => it?.contentId || it?.content_id));
+  const ofertas = unicos(items.map((it) => it?.ofertaId || it?.oferta_id));
+  const params = new URLSearchParams();
+  if (contenidos.length) params.set('contenidos', contenidos.join(','));
+  if (ofertas.length) params.set('ofertas', ofertas.join(','));
+  const url = params.toString() ? `${ruta}?${params}` : ruta;
+  if (!deliveryEnMemoria.has(url)) {
+    const pedido = fetch(url)
       .then((res) => {
         if (!res.ok) throw new Error('No se pudieron cargar las ciudades de envío.');
         return res.json();
       })
       .then((body) => (Array.isArray(body?.delivery_ciudades) ? body.delivery_ciudades : []));
-    deliveryEnMemoria.catch(() => { deliveryEnMemoria = null; });
+    pedido.catch(() => { deliveryEnMemoria.delete(url); });
+    deliveryEnMemoria.set(url, pedido);
   }
-  return deliveryEnMemoria;
+  return deliveryEnMemoria.get(url);
 }
 
 export async function obtenerProductoLanding(slug, productoSlug) {

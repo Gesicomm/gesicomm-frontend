@@ -1,13 +1,16 @@
 import { useState, type FormEvent } from 'react';
-import { Clock, Plus, Trash2, Truck } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Clock, Plus, Trash2, Truck, Wallet } from 'lucide-react';
 import { json, portal, usePortal } from './api';
-import { Feedback, Loading, NumberField } from './ui';
+import { Feedback, Loading } from './ui';
 
 export type DispatchRules = {
   despacho_propio: boolean; horarios: string[]; corte_minutos: number; dias: number[];
-  zonas: string; costo_envio: number | null; notas: string;
+  zonas: string; costo_envio: number | null; notas: string; modo_cobro: ModoCobro;
   proxima_salida: string | null; proxima_salida_texto: string | null;
 };
+
+export type ModoCobro = 'LIQUIDACION' | 'PAGO_ANTICIPADO';
 
 const days = [[1, 'Lun'], [2, 'Mar'], [3, 'Mié'], [4, 'Jue'], [5, 'Vie'], [6, 'Sáb'], [0, 'Dom']] as const;
 const cutoffs = [0, 15, 30, 45, 60, 90, 120, 180];
@@ -36,15 +39,15 @@ function DispatchForm({ rules }: { rules: DispatchRules }) {
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const cost = String(form.get('costo_envio') || '');
     setBusy(true); setError(null); setSaved(false);
     try {
       const updated = await portal<DispatchRules>('/despacho', json('PUT', {
         horarios: times.filter(Boolean),
         corte_minutos: Number(form.get('corte_minutos')),
         dias: selectedDays,
-        zonas: String(form.get('zonas') || ''),
-        costo_envio: cost === '' ? null : Number(cost),
+        // Las zonas y costos se cargan en Mi delivery: acá se conservan los de antes.
+        zonas: rules.zonas,
+        costo_envio: rules.costo_envio,
         notas: String(form.get('notas') || ''),
       }));
       setTimes(updated.horarios.length ? updated.horarios : times);
@@ -56,7 +59,7 @@ function DispatchForm({ rules }: { rules: DispatchRules }) {
 
   const toggleDay = (day: number) => setSelectedDays(previous => previous.includes(day) ? previous.filter(d => d !== day) : [...previous, day]);
 
-  return <form className="panel form dispatch" onSubmit={save} aria-labelledby="dispatch-title">
+  return <><PaymentMode inicial={rules.modo_cobro} /><form className="panel form dispatch" onSubmit={save} aria-labelledby="dispatch-title">
     <header className="dispatch-head">
       <span className="tile-icon"><Truck size={21} /></span>
       <div><h2 id="dispatch-title">Despacho y entregas</h2><p>Tus pedidos los entregás vos, con tu delivery o con el que contrates. Cargá tus horarios de salida: cada pedido te va a decir cuándo sale y registrás la entrega desde Pedidos.</p><p className="help">Si un pedido trae productos de otros vendedores, llevás los tuyos a la tienda y la tienda hace la entrega.</p></div>
@@ -84,7 +87,7 @@ function DispatchForm({ rules }: { rules: DispatchRules }) {
           </select>
           <small>Lo que se confirma después del corte sale en el horario siguiente.</small>
         </label>
-        <NumberField name="costo_envio" label="Costo de tu envío" prefix="Gs" defaultValue={rules.costo_envio ?? undefined} help="Se sugiere al registrar cada entrega. Podés cambiarlo en cada pedido." />
+        <p className="help">A qué ciudades llegás y cuánto cobrás por cada una lo cargás en <Link to="/mi-delivery">Mi delivery</Link>. Ese costo se sugiere al registrar cada entrega.</p>
       </div>
 
       <fieldset>
@@ -94,7 +97,6 @@ function DispatchForm({ rules }: { rules: DispatchRules }) {
         </div>
       </fieldset>
 
-      <label>Zonas que cubrís<textarea name="zonas" rows={2} maxLength={500} defaultValue={rules.zonas} placeholder="Ej.: Asunción, Lambaré, Fernando de la Mora y San Lorenzo" /></label>
       <label>Otras reglas para las tiendas<textarea name="notas" rows={2} maxLength={1000} defaultValue={rules.notas} placeholder="Ej.: Los sábados solo sale el delivery de la mañana." /></label>
     </>
 
@@ -102,5 +104,44 @@ function DispatchForm({ rules }: { rules: DispatchRules }) {
     {saved && <p className="success" role="status">Guardamos tus reglas de despacho.</p>}
     {next && <p className="dispatch-next"><Clock size={18} />Un pedido confirmado ahora sale <strong>{next}</strong>.</p>}
     <div className="actions"><button className="button primary" disabled={busy}>{busy ? 'Guardando…' : 'Guardar despacho'}</button></div>
-  </form>;
+  </form></>;
+}
+
+const MODOS: [ModoCobro, string, string][] = [
+  ['LIQUIDACION', 'En la liquidación', 'Cuando la tienda confirma un pedido lo preparás al momento. Lo que te debe se rinde en tu liquidación.'],
+  ['PAGO_ANTICIPADO', 'Por adelantado', 'La tienda te transfiere antes de que prepares. Si no paga en 24 horas, el pedido se cancela.'],
+];
+
+/** Cómo le pagan las tiendas al proveedor. Vale para los pedidos nuevos. */
+function PaymentMode({ inicial }: { inicial: ModoCobro }) {
+  const [modo, setModo] = useState<ModoCobro>(inicial);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  async function cambiar(siguiente: ModoCobro) {
+    if (siguiente === modo) return;
+    setBusy(true); setError(null); setSaved(false);
+    try {
+      const updated = await portal<DispatchRules>('/despacho/modo-cobro', json('PUT', { modo_cobro: siguiente }));
+      setModo(updated.modo_cobro); setSaved(true);
+    } catch (failure) { setError(failure as Error); }
+    finally { setBusy(false); }
+  }
+
+  return <section className="panel form dispatch" aria-labelledby="payment-mode-title">
+    <header className="dispatch-head">
+      <span className="tile-icon"><Wallet size={21} /></span>
+      <div><h2 id="payment-mode-title">Cómo te pagan las tiendas</h2><p>Los pedidos que ya estaban esperando un pago siguen como estaban.</p></div>
+    </header>
+    <fieldset className="payment-mode" disabled={busy}>
+      <legend>Cobro</legend>
+      {MODOS.map(([valor, titulo, detalle]) => <label key={valor} className="checkbox-label">
+        <input type="radio" name="modo_cobro" value={valor} checked={modo === valor} onChange={() => cambiar(valor)} />
+        <span><strong>{titulo}</strong><small>{detalle}</small></span>
+      </label>)}
+    </fieldset>
+    {error && <Feedback error={error} />}
+    {saved && <p className="success" role="status">Guardamos cómo te pagan las tiendas.</p>}
+  </section>;
 }

@@ -276,7 +276,7 @@ export default function CartDrawer({
 
   // Se piden apenas hay algo en el carrito, no al abrirlo: el checkout del
   // lienzo confirma con el drawer cerrado y valida la ciudad contra esta lista.
-  const deliveryCiudades = useDeliveryCiudades(deliveryCiudadesRecibidas, abierto || items.length > 0);
+  const deliveryCiudades = useDeliveryCiudades(deliveryCiudadesRecibidas, abierto || items.length > 0, items);
   const opcionesDelivery = useMemo(() => prepararOpcionesDelivery(deliveryCiudades), [deliveryCiudades]);
   const pedidoConEnvioIncluido = items.length > 0 && items.every(it => it.envioIncluido === true || it.envio_incluido === true);
   const opcionDeliverySeleccionada = opcionesDelivery.find(op =>

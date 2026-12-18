@@ -58,7 +58,7 @@ export default function FunnelCheckout({ abierto, onCerrar, onConfirmar, resumen
   // que ya vienen resueltas en el DTO público.
   const [seleccionVariantePorOferta, setSeleccionVariantePorOferta] = useState({});
 
-  const deliveryCiudades = useDeliveryCiudades(deliveryCiudadesRecibidas, abierto);
+  const deliveryCiudades = useDeliveryCiudades(deliveryCiudadesRecibidas, abierto, itemOriginal ? [itemOriginal] : undefined);
   const opcionesDelivery = useMemo(() => prepararOpcionesDelivery(deliveryCiudades), [deliveryCiudades]);
   const productoConEnvioIncluido = itemOriginal?.envio_incluido === true || itemOriginal?.envioIncluido === true;
   const opcionDeliverySeleccionada = opcionesDelivery.find(op =>

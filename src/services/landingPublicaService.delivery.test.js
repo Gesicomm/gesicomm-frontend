@@ -49,4 +49,15 @@ describe('obtenerDeliveryCiudadesPublica', () => {
     await expect(obtenerDeliveryCiudadesPublica()).rejects.toThrow();
     await expect(obtenerDeliveryCiudadesPublica()).resolves.toEqual([luque]);
   });
+
+  it('con el carrito manda sus productos y ofertas, y cachea por carrito', async () => {
+    const { obtenerDeliveryCiudadesPublica } = await cargar({ tienda: true });
+    const carrito = [{ contentId: 'producto-12', ofertaId: 3 }, { contentId: 'mi-slug' }];
+    await obtenerDeliveryCiudadesPublica(carrito);
+    await obtenerDeliveryCiudadesPublica([...carrito].reverse());
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(global.fetch).toHaveBeenCalledWith('/api/l/delivery?contenidos=mi-slug%2Cproducto-12&ofertas=3');
+    await obtenerDeliveryCiudadesPublica();
+    expect(global.fetch).toHaveBeenLastCalledWith('/api/l/delivery');
+  });
 });
