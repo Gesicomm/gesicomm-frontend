@@ -80,8 +80,15 @@
 .tarifario-conexion > p svg, .tarifario-ok svg { flex-shrink: 0; margin-top: .2rem; }
 .tarifario-acepto { display: flex; align-items: flex-start; gap: .6rem; min-height: 44px; color: var(--vit-text, var(--color-fg)); line-height: 1.5; cursor: pointer; }
 .tarifario-acepto input { width: 20px; height: 20px; margin-top: .15rem; flex-shrink: 0; }
-.tarifario-conectar { justify-self: start; min-height: 44px; }
-.tarifario-conectar:disabled { opacity: .55; cursor: not-allowed; }
+/* Acción principal: conectarse con el proveedor, con el color de la marca. */
+.tarifario-boton.tarifario-primario { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-fg); box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 35%, transparent); transition: background .15s, box-shadow .15s, transform .15s; }
+.tarifario-boton.tarifario-primario:hover:not(:disabled) { background: color-mix(in srgb, var(--color-primary) 88%, #000); box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 45%, transparent); transform: translateY(-1px); }
+.tarifario-boton.tarifario-primario:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-primary) 55%, transparent); outline-offset: 2px; }
+.tarifario-conectar { justify-self: start; min-height: 48px; padding: 0 1.4rem; font-size: var(--ui-text-body, 1rem); }
+.tarifario-conectar:disabled { opacity: .45; box-shadow: none; cursor: not-allowed; }
+.tarifario-conexion-pendiente { border-color: color-mix(in srgb, var(--color-primary) 45%, var(--vit-border)); background: color-mix(in srgb, var(--color-primary) 7%, var(--vit-bg, var(--color-bg))); }
+.tarifario-conexion .tarifario-conexion-titulo { display: block; margin: 0; color: var(--vit-text, var(--color-fg)); font-weight: 700; font-size: var(--ui-text-body, 1rem); }
+.tarifario-conexion .tarifario-conectar-ayuda { display: block; margin: 0; color: var(--vit-muted); font-size: var(--ui-text-help, .875rem); }
 .tarifario-ok { display: flex; gap: .4rem; margin: 0; color: var(--color-success); font-weight: 600; }
 .tarifario-confirmar p { margin: 0 0 .75rem; color: var(--vit-text, var(--color-fg)); }
 .tarifario-acciones { display: flex; flex-wrap: wrap; gap: .5rem; }

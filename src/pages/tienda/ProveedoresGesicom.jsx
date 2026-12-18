@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, CircleAlert, Loader, Truck, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, CircleAlert, Loader, Plug, Truck, X } from 'lucide-react';
 import { vitrinaService } from '../../services/vitrinaService';
 import './conexion-logistica.css';
 
@@ -79,8 +79,11 @@ export function TarjetaProveedorGesicom({ proveedor: p, onCambio }) {
         </div>
       </div>
       <div className="tarifario-detalle">
-        <button type="button" className="tarifario-boton" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
+        {/* Sin conexión, la acción principal de la tarjeta es conectarse: va con el color de la marca. */}
+        <button type="button" className={`tarifario-boton${!p.conectado && !abierto ? ' tarifario-primario' : ''}`} aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
+          {!p.conectado && !abierto && <Plug size={18} aria-hidden="true" />}
           {abierto ? 'Ocultar detalles' : p.conectado ? 'Ver detalles' : 'Ver detalles y conectar'}
+          {!p.conectado && !abierto && <ArrowRight size={18} aria-hidden="true" />}
         </button>
         {abierto && <DetalleProveedor id={p.id} alCambiar={onCambio} />}
       </div>
@@ -207,15 +210,19 @@ function DetalleProveedor({ id, alCambiar }) {
           )}
         </div>
       ) : (
-        <div className="tarifario-conexion">
+        <div className="tarifario-conexion tarifario-conexion-pendiente">
+          <p className="tarifario-conexion-titulo">Conectá tu tienda con {d.nombre} para vender sus productos</p>
           <label className="tarifario-acepto">
             <input type="checkbox" checked={acepta} onChange={e => setAcepta(e.target.checked)} />
             <span>Revisé el tarifario y las condiciones de entrega de {d.nombre} y las acepto.</span>
           </label>
-          <button type="button" className="btn-primary tarifario-conectar" disabled={!acepta || ocupado}
+          <button type="button" className="tarifario-boton tarifario-primario tarifario-conectar" disabled={!acepta || ocupado}
+            aria-describedby={!acepta ? `conectar-ayuda-${d.id}` : undefined}
             onClick={() => ejecutar(() => vitrinaService.conectarProveedor(d.id), () => '')}>
+            {ocupado ? <Loader size={18} className="spin-icon" aria-hidden="true" /> : <Plug size={18} aria-hidden="true" />}
             {ocupado ? 'Conectando…' : `Conectar con ${d.nombre}`}
           </button>
+          {!acepta && <p className="tarifario-conectar-ayuda" id={`conectar-ayuda-${d.id}`}>Marcá la casilla de arriba para habilitar la conexión.</p>}
         </div>
       )}
     </div>
