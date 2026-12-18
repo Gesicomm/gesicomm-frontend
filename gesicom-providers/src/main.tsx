@@ -17,7 +17,7 @@ import { Developer } from './developer';
 import { Orders } from './orders';
 import { DispatchSettings } from './dispatch';
 import { WalletPage } from './wallet';
-import { DeliveryCoverage } from './delivery';
+import { DeliveryCoverage, MissingCoverage } from './delivery';
 import { PayoutSettings } from './payout';
 import { Settlements } from './settlements';
 import { PendingSettlements } from './pending';
@@ -68,6 +68,7 @@ function App() {
     </aside>
     <main className="workspace-main" id="content" tabIndex={-1}>
       {exitError && <Feedback error={exitError} />}
+      {profile && <MissingCoverage />}
       {profile && <PendingSettlements />}
       {!profile ? <ProfilePage account={account} done={updated => { setChanged(updated); navigate('/'); }} /> : <Routes>
         <Route path="/" element={<Home profile={profile} />} />

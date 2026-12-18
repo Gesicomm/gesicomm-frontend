@@ -1,5 +1,6 @@
-import { useMemo, useState, type FormEvent } from 'react';
-import { MapPin, Pencil, Plus, Trash2, Truck } from 'lucide-react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { CircleAlert, MapPin, Pencil, Plus, Trash2, Truck } from 'lucide-react';
 import { guaranies, json, portal, usePortal } from './api';
 import { Empty, Feedback, Loading, NumberField, Section } from './ui';
 
@@ -36,6 +37,35 @@ const numeroONulo = (valor: FormDataEntryValue | null) => (valor === null || Str
  * resto del país. Si todo un pedido es tuyo, la tienda solo ofrece estas
  * ciudades y cobra este envío; el costo también va a tu liquidación.
  */
+const CAMBIO = 'gesicom:cobertura';
+
+/**
+ * Sin ninguna zona cargada, sus productos no aparecen para que las tiendas
+ * los vendan (el checkout no tendría a qué ciudad mandarlos). Aviso fijo en
+ * todo el portal hasta que cargue la primera.
+ */
+export function MissingCoverage() {
+  const cobertura = usePortal<{ reglas: Zona[] }>('/cobertura');
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { refresh } = cobertura;
+  useEffect(() => {
+    window.addEventListener(CAMBIO, refresh);
+    return () => window.removeEventListener(CAMBIO, refresh);
+  }, [refresh]);
+  if (cobertura.loading || cobertura.error || (cobertura.data?.reglas.length ?? 0) > 0) return null;
+  return <section className="pending-pay overdue" role="alert" aria-labelledby="missing-coverage-title">
+    <CircleAlert size={30} aria-hidden="true" />
+    <div>
+      <h2 id="missing-coverage-title">Tus productos todavía no están a la venta</h2>
+      <p>Mientras no cargues a qué ciudades llega tu delivery, las tiendas no ven tus productos en Gesicom y no los pueden vender. Cargá al menos una zona y aparecen al instante.</p>
+    </div>
+    {pathname !== '/mi-delivery' && <div className="pending-actions">
+      <button className="button primary" onClick={() => navigate('/mi-delivery')}><Truck size={18} />Cargar mi delivery</button>
+    </div>}
+  </section>;
+}
+
 export function DeliveryCoverage() {
   const cobertura = usePortal<{ reglas: Zona[] }>('/cobertura');
   const geografia = usePortal<{ departamentos: Departamento[] }>('/cobertura/geografia');
@@ -46,7 +76,7 @@ export function DeliveryCoverage() {
 }
 
 function Header() {
-  return <Section title="Mi delivery" description="Cargá a qué ciudades llega tu delivery y cuánto cobrás. Cuando un pedido es solo de tus productos, la tienda ofrece únicamente estas ciudades, cobra este envío al cliente y el costo entra en tu liquidación." />;
+  return <Section title="Mi delivery" description="Cargá a qué ciudades llega tu delivery y cuánto cobrás: sin al menos una zona, las tiendas no ven tus productos. Cuando un pedido es solo de tus productos, la tienda ofrece únicamente estas ciudades, cobra este envío al cliente y el costo entra en tu liquidación." />;
 }
 
 function CoverageEditor({ inicial, departamentos }: { inicial: Zona[]; departamentos: Departamento[] }) {
@@ -67,6 +97,7 @@ function CoverageEditor({ inicial, departamentos }: { inicial: Zona[]; departame
     try {
       const { reglas } = await portal<{ reglas: Zona[] }>('/cobertura', json('PUT', { reglas: lista.map(({ id: _id, ...regla }) => regla) }));
       setZonas(reglas); setFormulario(false); setEditando(null); setAviso(mensaje);
+      window.dispatchEvent(new Event(CAMBIO));
       return true;
     } catch (failure) { setError(failure as Error); return false; }
     finally { setBusy(false); }
