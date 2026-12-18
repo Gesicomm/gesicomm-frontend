@@ -541,9 +541,6 @@ dialog.wide > .variant-stock { margin: 0 var(--space-6) var(--space-6); }
 .coverage-form label :is(input, select, small) { font-weight: 400; }
 .coverage-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .coverage-more { justify-self: start; }
-.payment-mode { display: grid; gap: var(--space-2); }
-.payment-mode .checkbox-label { align-items: flex-start; }
-.payment-mode small { display: block; color: var(--muted); font-weight: 400; }
 @media (max-width: 43rem) { .coverage-grid { grid-template-columns: 1fr; } }
 
 /* Billetera */

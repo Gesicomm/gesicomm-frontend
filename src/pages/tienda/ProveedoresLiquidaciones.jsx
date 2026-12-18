@@ -164,7 +164,7 @@ export default function ProveedoresLiquidaciones({ abrir = null, proveedor = nul
 
   return <section className="lp" aria-labelledby="lp-titulo">
     <h3 id="lp-titulo">{nombre || 'Delivery de proveedores'}</h3>
-    <p className="lp-muted">Lo que le debés por productos y envíos, menos lo que cobró su delivery de tus pedidos: el saldo lo paga el que debe. Si el proveedor cobra por adelantado, los productos ya están pagos. Se cierra sola los días que eligió el proveedor, al menos una vez por semana.</p>
+    <p className="lp-muted">Lo que le debés por productos y envíos, menos lo que cobró su delivery de tus pedidos: el saldo lo paga el que debe. Al confirmar un pedido no pagás nada: todo se rinde acá. Se cierra sola los días que eligió el proveedor, al menos una vez por semana, y tenés una semana para pagarla.</p>
     {bloqueados.length > 0 && <div className="raha-alert raha-error lp-bloqueo" role="alert">
       <CircleAlert size={18} aria-hidden="true" />
       <p>Venció el plazo para pagar {bloqueados.length === 1 ? 'la liquidación' : 'las liquidaciones'} de {bloqueados.map(b => b.nombre).join(', ')}. Hasta que {bloqueados.length === 1 ? 'el proveedor confirme' : 'los proveedores confirmen'} el pago no podés vender sus productos. Subí el comprobante desde la liquidación.</p>
