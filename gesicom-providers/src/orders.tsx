@@ -7,8 +7,8 @@ import { CarrierTracking, type Tracking } from './tracking';
 import { salida } from './dispatch';
 
 export const orderStates: Record<string, string> = {
-  'Esperando pago': 'Esperando pago', Confirmado: 'Para preparar', Preparado: 'Pendiente de despacho', Despachado: 'Enviado',
-  Entregado: 'Entregado', Perdido: 'Perdido', Devuelto: 'Devuelto', Cancelado: 'Cancelado', Reprogramado: 'Reprogramado',
+  'Esperando pago': 'Esperando pago', Confirmado: 'Pendiente de preparación', Preparado: 'Preparado', Despachado: 'Despachado',
+  'En camino': 'En camino', Entregado: 'Entregado', Perdido: 'Perdido', Devuelto: 'Devuelto', Cancelado: 'Cancelado', Reprogramado: 'Reprogramado',
 };
 export type Order = { id: number; numero: number; referencia: string; comprador: string; created_at: string; updated_at: string; importe: number; estado: string; unidades: number; despacho_propio?: boolean; sale_en?: string | null };
 type Delivery = {
@@ -43,8 +43,11 @@ function PaymentBox({ order }: { order: Detail }) {
 
 // Lo que el proveedor registra después de despachar, con su delivery.
 const deliveryActions: Record<string, string> = {
-  Entregado: 'Registrar entrega', Reprogramado: 'Reprogramar', Devuelto: 'No lo recibió', Despachado: 'Volvió a salir',
+  'En camino': 'Marcar en camino', Entregado: 'Registrar entrega', Reprogramado: 'Reprogramar', Devuelto: 'No lo recibió',
+  Perdido: 'Se perdió', Despachado: 'Volvió a salir',
 };
+// El paso que sigue va destacado: primero «En camino», después «Entregado».
+const principal = (opciones: string[]) => opciones.includes('En camino') ? 'En camino' : 'Entregado';
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Asuncion' }).format(new Date());
 const departs = (order: Order) => order.despacho_propio && order.sale_en && ['Confirmado', 'Preparado'].includes(order.estado);
 
@@ -77,13 +80,13 @@ function OwnDelivery({ order, done }: { order: Detail; done: () => void }) {
   return <section className="delivery-box" aria-labelledby="delivery-title">
     <h3 id="delivery-title">Entrega con tu delivery</h3>
     {departs(order) && <p>Sale <strong>{salida.format(new Date(order.sale_en!))}</strong></p>}
-    {['Confirmado', 'Preparado', 'Despachado', 'Reprogramado'].includes(order.estado) && <p>{delivery.pago_anticipado ? 'Ya está pagado: no hay nada para cobrarle al cliente.' : <>Cobrale al cliente <strong>{guaranies.format(delivery.monto_a_cobrar)}</strong>{delivery.parcial ? ' por tus productos' : ''}</>}</p>}
+    {['Confirmado', 'Preparado', 'Despachado', 'En camino', 'Reprogramado'].includes(order.estado) && <p>{delivery.pago_anticipado ? 'Ya está pagado: no hay nada para cobrarle al cliente.' : <>Cobrale al cliente <strong>{guaranies.format(delivery.monto_a_cobrar)}</strong>{delivery.parcial ? ' por tus productos' : ''}</>}</p>}
     {delivery.parcial && <p className="help">El pedido trae productos de otros vendedores: entregás y cobrás solo lo tuyo. Los demás llevan lo suyo.</p>}
     {retrying && order.fecha_reprogramada && <p>Reprogramado para el <strong>{order.fecha_reprogramada.split('-').reverse().join('/')}</strong>{order.motivo_reprogramacion ? ' — ' + order.motivo_reprogramacion : ''}.</p>}
     {delivery.motivo_bloqueo && <p className="help">{delivery.motivo_bloqueo}</p>}
     {!departs(order) && !delivery.puede_registrar && !delivery.motivo_bloqueo && ['Confirmado', 'Preparado'].includes(order.estado) && <p className="help">Cuando lo despaches, vas a poder registrar acá la entrega.</p>}
     {delivery.puede_registrar && !mode && <div className="delivery-choices">
-      {delivery.opciones.map(option => <button key={option} type="button" className={'button ' + (option === 'Entregado' ? 'primary' : 'secondary')} onClick={() => { setMode(option); setError(null); }}>{deliveryActions[option]}</button>)}
+      {delivery.opciones.map(option => <button key={option} type="button" className={'button ' + (option === principal(delivery.opciones) ? 'primary' : option === 'Perdido' ? 'danger' : 'secondary')} onClick={() => { setMode(option); setError(null); }}>{deliveryActions[option]}</button>)}
     </div>}
     {mode && <form className="form" onSubmit={send}>
       <strong>{deliveryActions[mode]}</strong>
@@ -106,8 +109,9 @@ function OwnDelivery({ order, done }: { order: Detail; done: () => void }) {
       {mode === 'Devuelto'
         ? <NumberField name="costo_intento" label="Costo del viaje en falso" prefix="Gs" defaultValue={delivery.costo_envio_sugerido ?? 0} help="Lo paga la tienda en la liquidación." />
         : retrying && <NumberField name="costo_intento" label="Costo del viaje anterior" prefix="Gs" defaultValue={0} help="Lo que costó la salida en la que no se pudo entregar. Lo paga la tienda en la liquidación." />}
-      <label>{mode === 'Devuelto' ? '¿Qué pasó?' : 'Observaciones opcionales'}<textarea name="observaciones" rows={2} maxLength={350} required={mode === 'Devuelto'} /></label>
+      <label>{['Devuelto', 'Perdido'].includes(mode) ? '¿Qué pasó?' : 'Observaciones opcionales'}<textarea name="observaciones" rows={2} maxLength={350} required={['Devuelto', 'Perdido'].includes(mode)} /></label>
       {mode === 'Devuelto' && <p className="help">La tienda recibe el aviso para registrar la devolución.</p>}
+      {mode === 'Perdido' && <p className="help">El pedido queda como perdido en Gesicom y la tienda recibe el aviso. Esos productos no entran en tu liquidación.</p>}
       {error && <Feedback error={error} />}
       <div className="actions"><button type="button" className="button secondary" onClick={() => setMode(null)} disabled={busy}>Volver</button><button className="button primary" disabled={busy}>{busy ? 'Guardando…' : 'Confirmar'}</button></div>
     </form>}
@@ -116,7 +120,7 @@ function OwnDelivery({ order, done }: { order: Detail; done: () => void }) {
 type List = { items: Order[]; pagina: number; limite: number; total: number };
 
 export function OrderStatus({ state }: { state: string }) {
-  const color = ['Entregado', 'Despachado'].includes(state) ? 'green' : ['Esperando pago', 'Confirmado', 'Preparado', 'Reprogramado'].includes(state) ? 'amber' : 'red';
+  const color = ['Entregado', 'Despachado', 'En camino'].includes(state) ? 'green' : ['Esperando pago', 'Confirmado', 'Preparado', 'Reprogramado'].includes(state) ? 'amber' : 'red';
   return <span className={'badge ' + color}>{orderStates[state] || state}</span>;
 }
 
@@ -156,7 +160,7 @@ function OrderDetails({ id, close, done }: { id: number; close: () => void; done
       <section><h3>Historial</h3><ol className="timeline">{order.historial.map((item, idx) => <li key={idx}><strong>{item.detalle}</strong><small>{fecha.format(new Date(item.created_at))}</small>{item.observaciones && <p>{item.observaciones}</p>}</li>)}</ol></section>
       {error && <Feedback error={error} />}
       {next && (confirm ? <form className="form" onSubmit={change}><label>Observaciones opcionales<textarea rows={2} name="observaciones" maxLength={350} /></label><div className="actions"><button type="button" className="button secondary" onClick={() => setConfirm(false)} disabled={busy}>Volver</button><button className="button primary" disabled={busy}>{busy ? 'Actualizando…' : 'Confirmar cambio'}</button></div></form> :
-        <button className="button primary" onClick={() => setConfirm(true)}>{next === 'Preparado' ? 'Marcar como preparado' : order.despacho_propio ? 'Registrar despacho' : 'Ya los llevé a la tienda'}</button>)}
+        <button className="button primary" onClick={() => setConfirm(true)}>{next === 'Preparado' ? 'Marcar como preparado' : order.despacho_propio ? 'Marcar como despachado' : 'Ya los llevé a la tienda'}</button>)}
     </>}
   </Dialog>;
 }

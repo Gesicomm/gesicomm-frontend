@@ -154,7 +154,8 @@ const UserLayout = ({ children }) => {
   useEffect(() => {
     if (!usuario) return;
     refreshNotifications();
-    const interval = setInterval(refreshNotifications, 60000);
+    // Cada 30 s: el aviso de un pedido que cambió de estado tiene que verse rápido.
+    const interval = setInterval(refreshNotifications, 30000);
     
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {

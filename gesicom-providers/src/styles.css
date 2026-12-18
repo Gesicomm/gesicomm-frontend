@@ -79,6 +79,7 @@ textarea { resize: vertical; }
 .button.secondary, .icon-button { background: var(--surface); border-color: var(--control-border); color: var(--fg); }
 .button.secondary:hover, .icon-button:hover, .button.subtle:hover { background: var(--surface-subtle); }
 .button.subtle { background: transparent; color: var(--primary-text); }
+.button.danger { background: var(--red-fill); color: var(--red-text, var(--gc-red-dark)); border-color: var(--gc-red); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); min-width: 0; }
 .brand { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); line-height: 1.15; }

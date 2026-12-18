@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Bell, CheckCircle } from 'lucide-react';
+import { Bell, BellRing, CheckCircle, X } from 'lucide-react';
+import './notificationBell.css';
 import { useNavigate } from 'react-router-dom';
 import { notificationsService } from '../services/notifications.service';
 
@@ -38,8 +39,29 @@ export default function NotificationBell({
   align = 'right'
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [cartel, setCartel] = useState(null);
   const wrapperRef = useRef(null);
+  const conocidas = useRef(null);
   const navigate = useNavigate();
+
+  // Cuando llega un aviso nuevo (no en la primera carga), cartel arriba a la
+  // derecha que titila unos segundos; la campana sigue moviéndose mientras
+  // haya sin leer.
+  useEffect(() => {
+    const lista = Array.isArray(notifications) ? notifications : [];
+    const ids = new Set(lista.map(n => n.id));
+    if (conocidas.current) {
+      const nueva = lista.find(n => !n.leida && !conocidas.current.has(n.id));
+      if (nueva) setCartel(nueva);
+    }
+    conocidas.current = new Set([...(conocidas.current || []), ...ids]);
+  }, [notifications]);
+
+  useEffect(() => {
+    if (!cartel) return undefined;
+    const id = setTimeout(() => setCartel(null), 12000);
+    return () => clearTimeout(id);
+  }, [cartel]);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -112,7 +134,7 @@ export default function NotificationBell({
     <div ref={wrapperRef} style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
       <button
         onClick={handleToggle}
-        className="icon-button"
+        className={'icon-button campana-boton' + (unreadCount > 0 ? ' con-avisos' : '')}
         style={{
           background: 'transparent',
           border: 'none',
@@ -125,10 +147,11 @@ export default function NotificationBell({
           color: 'var(--color-fg)'
         }}
         title="Notificaciones"
+        aria-label={unreadCount > 0 ? `Notificaciones: ${unreadCount} sin leer` : 'Notificaciones'}
       >
-        <Bell size={20} />
+        {unreadCount > 0 ? <BellRing size={20} /> : <Bell size={20} />}
         {unreadCount > 0 && (
-          <span style={{
+          <span className="campana-contador" style={{
             position: 'absolute',
             top: '2px',
             right: '2px',
@@ -144,6 +167,18 @@ export default function NotificationBell({
           </span>
         )}
       </button>
+
+      {cartel && (
+        <div className="campana-cartel" role="alert" onClick={() => { const aviso = cartel; setCartel(null); handleNotificationClick(aviso); }}>
+          <BellRing size={24} aria-hidden="true" />
+          <div>
+            <strong>{cartel.titulo || 'Nuevo aviso'}</strong>
+            {cartel.mensaje && <p>{cartel.mensaje}</p>}
+            <small>Tocá para verlo</small>
+          </div>
+          <button type="button" className="campana-cartel-cerrar" aria-label="Cerrar aviso" onClick={event => { event.stopPropagation(); setCartel(null); }}><X size={18} /></button>
+        </div>
+      )}
 
       {isOpen && (
         <div style={{
