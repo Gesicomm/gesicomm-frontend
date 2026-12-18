@@ -13,7 +13,7 @@ export const orderStates: Record<string, string> = {
 export type Order = { id: number; numero: number; referencia: string; comprador: string; created_at: string; updated_at: string; importe: number; estado: string; unidades: number; despacho_propio?: boolean; sale_en?: string | null };
 type Delivery = {
   puede_registrar: boolean; motivo_bloqueo: string | null; opciones: string[];
-  monto_a_cobrar: number; pago_anticipado: boolean; metodo_anticipado: string | null;
+  monto_a_cobrar: number; parcial?: boolean; pago_anticipado: boolean; metodo_anticipado: string | null;
   metodos_pago: { id: number; nombre: string }[]; costo_envio_sugerido: number | null;
 };
 type Detail = Order & {
@@ -77,7 +77,8 @@ function OwnDelivery({ order, done }: { order: Detail; done: () => void }) {
   return <section className="delivery-box" aria-labelledby="delivery-title">
     <h3 id="delivery-title">Entrega con tu delivery</h3>
     {departs(order) && <p>Sale <strong>{salida.format(new Date(order.sale_en!))}</strong></p>}
-    {['Confirmado', 'Preparado', 'Despachado', 'Reprogramado'].includes(order.estado) && <p>{delivery.pago_anticipado ? 'Ya está pagado: no hay nada para cobrarle al cliente.' : <>Cobrale al cliente <strong>{guaranies.format(delivery.monto_a_cobrar)}</strong></>}</p>}
+    {['Confirmado', 'Preparado', 'Despachado', 'Reprogramado'].includes(order.estado) && <p>{delivery.pago_anticipado ? 'Ya está pagado: no hay nada para cobrarle al cliente.' : <>Cobrale al cliente <strong>{guaranies.format(delivery.monto_a_cobrar)}</strong>{delivery.parcial ? ' por tus productos' : ''}</>}</p>}
+    {delivery.parcial && <p className="help">El pedido trae productos de otros vendedores: entregás y cobrás solo lo tuyo. Los demás llevan lo suyo.</p>}
     {retrying && order.fecha_reprogramada && <p>Reprogramado para el <strong>{order.fecha_reprogramada.split('-').reverse().join('/')}</strong>{order.motivo_reprogramacion ? ' — ' + order.motivo_reprogramacion : ''}.</p>}
     {delivery.motivo_bloqueo && <p className="help">{delivery.motivo_bloqueo}</p>}
     {!departs(order) && !delivery.puede_registrar && !delivery.motivo_bloqueo && ['Confirmado', 'Preparado'].includes(order.estado) && <p className="help">Cuando lo despaches, vas a poder registrar acá la entrega.</p>}
@@ -90,7 +91,7 @@ function OwnDelivery({ order, done }: { order: Detail; done: () => void }) {
         ? <p>Ya estaba pagado{delivery.metodo_anticipado ? ' con ' + delivery.metodo_anticipado : ''}: no hay nada para cobrar.</p>
         : <>
           <label>¿Cómo cobró?<select name="metodo_pago_id" required defaultValue=""><option value="" disabled>Elegí el método</option>{delivery.metodos_pago.map(m => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select></label>
-          <NumberField name="monto_cobrado" label="Monto cobrado" prefix="Gs" defaultValue={delivery.monto_a_cobrar} required help={'El cliente paga ' + guaranies.format(delivery.monto_a_cobrar) + ' en total.'} />
+          <NumberField name="monto_cobrado" label="Monto cobrado" prefix="Gs" defaultValue={delivery.monto_a_cobrar} required help={'El cliente paga ' + guaranies.format(delivery.monto_a_cobrar) + (delivery.parcial ? ' por tus productos.' : ' en total.')} />
           <fieldset><legend>¿Quién recibió la plata?</legend>
             <label className="checkbox-label"><input type="radio" name="cobro_destino" value="PROVEEDOR" defaultChecked />Yo (efectivo o a mi cuenta)</label>
             <label className="checkbox-label"><input type="radio" name="cobro_destino" value="TIENDA" />La tienda (transferencia o POS a su cuenta)</label>
@@ -147,7 +148,7 @@ function OrderDetails({ id, close, done }: { id: number; close: () => void; done
       {order.estado === 'Esperando pago' && <PaymentBox order={order} />}
       <section className="order-info"><h3>Datos de entrega</h3><p>{order.comprador}</p><p>{[order.direccion, order.ciudad, order.departamento].filter(Boolean).join(', ') || 'Dirección pendiente'}</p>{order.telefono && <p>{order.telefono}</p>}</section>
       {order.despacho_propio && order.entrega && order.estado !== 'Esperando pago' && <OwnDelivery order={order} done={() => { result.refresh(); done(); }} />}
-      {!order.despacho_propio && <section className="delivery-box"><h3>Entrega</h3><p>Este pedido trae productos de otros vendedores: llevá los tuyos a la tienda y la tienda se lo entrega al cliente. Tus productos te los paga la tienda por adelantado.</p></section>}
+      {!order.despacho_propio && <section className="delivery-box"><h3>Entrega</h3><p>Pedido anterior con productos de otros vendedores: llevá los tuyos a la tienda y la tienda se lo entrega al cliente.</p></section>}
       <section><h3>Productos</h3><div className="table-scroll" tabIndex={0} aria-label="Productos del pedido"><table><thead><tr><th>Producto</th><th className="num">Cantidad</th><th className="num">Precio unitario</th></tr></thead>
         <tbody>{order.items.map((item, index) => <tr key={item.linea + ':' + index}><td><strong>{item.nombre}</strong><br /><small>{item.sku}{item.variante_id ? ' · Variante ' + item.variante_id : ''}</small></td><td className="num">{item.cantidad}</td><td className="num">{guaranies.format(item.costo_unitario)}</td></tr>)}</tbody>
       </table></div></section>

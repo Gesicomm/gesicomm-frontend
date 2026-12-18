@@ -62,7 +62,7 @@ function DispatchForm({ rules }: { rules: DispatchRules }) {
   return <><PaymentMode inicial={rules.modo_cobro} /><SettlementDays inicial={rules.liquidacion_dias} /><form className="panel form dispatch" onSubmit={save} aria-labelledby="dispatch-title">
     <header className="dispatch-head">
       <span className="tile-icon"><Truck size={21} /></span>
-      <div><h2 id="dispatch-title">Despacho y entregas</h2><p>Tus pedidos los entregás vos, con tu delivery o con el que contrates. Cargá tus horarios de salida: cada pedido te va a decir cuándo sale y registrás la entrega desde Pedidos.</p><p className="help">Si un pedido trae productos de otros vendedores, llevás los tuyos a la tienda y la tienda hace la entrega.</p></div>
+      <div><h2 id="dispatch-title">Despacho y entregas</h2><p>Tus pedidos los entregás vos, con tu delivery o con el que contrates. Cargá tus horarios de salida: cada pedido te va a decir cuándo sale y registrás la entrega desde Pedidos.</p><p className="help">Si un pedido trae productos de otros vendedores, cada uno entrega y cobra lo suyo: vos llevás y cobrás solo tus productos.</p></div>
     </header>
 
     <>
