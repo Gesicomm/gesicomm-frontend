@@ -453,7 +453,12 @@ dialog.wide > .variant-stock { margin: 0 var(--space-6) var(--space-6); }
 .dispatch-time input { inline-size: 8.5rem; }
 .dispatch-days { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
 .form .dispatch-days .checkbox-label { gap: var(--space-2); min-height: 2.65rem; }
+.dispatch-next svg { flex: none; }
 .dispatch-next { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-3); border-radius: var(--radius-sm); background: var(--canvas); }
+.dispatch-cutoff label { display: grid; gap: var(--space-2); max-width: 24rem; font-weight: 600; }
+.dispatch-cutoff select { font-weight: 400; }
+.dispatch-example { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-3); border-radius: var(--radius-sm); background: var(--accent-soft); }
+.dispatch-example svg { flex: none; margin-top: .2rem; color: var(--accent-text); }
 .dispatch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
 @media (max-width: 43rem) { .dispatch-grid { grid-template-columns: 1fr; } .dispatch { padding: var(--space-4); } }
 

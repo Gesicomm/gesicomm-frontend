@@ -47,6 +47,16 @@ function agrupar(tarifas) {
     .map(g => ({ ...g, filas: g.filas.sort((a, b) => a.orden - b.orden || a.etiqueta.localeCompare(b.etiqueta, 'es') || a.rango_min - b.rango_min) }))
     .sort((a, b) => (a.pais - b.pais) || (b.titulo === 'Asunción') - (a.titulo === 'Asunción') || a.titulo.localeCompare(b.titulo, 'es'));
 }
+const aMinutos = hora => { const [h, m] = hora.split(':').map(Number); return h * 60 + m; };
+const aHora = minutos => `${String(Math.floor(minutos / 60)).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`;
+
+/** "Para la salida de las 14:00, confirmá hasta las 13:30": el corte dicho con horas concretas. */
+function cierres(horarios, corte) {
+  if (!corte) return null;
+  const filas = horarios.map(h => ({ salida: h, limite: aMinutos(h) - corte })).filter(f => f.limite >= 0);
+  return filas.length ? filas.map(f => `${aHora(f.limite)} para la salida de las ${f.salida}`) : null;
+}
+
 const lista = palabras => (palabras.length < 2 ? palabras.join('') : `${palabras.slice(0, -1).join(', ')} y ${palabras[palabras.length - 1]}`);
 
 /**
@@ -175,7 +185,11 @@ function DetalleProveedor({ id, alCambiar }) {
           <ul className="prov-lista">
             <li><strong>Días:</strong> {lista(entrega.dias_de_salida)}</li>
             <li><strong>Horarios:</strong> {lista(entrega.horarios_de_salida)}</li>
-            {entrega.corte_minutos ? <li>Lo que confirmás hasta <strong>{entrega.corte_minutos} minutos antes</strong> de un horario sale en esa salida.</li> : null}
+            {cierres(entrega.horarios_de_salida, entrega.corte_minutos) ? (
+              <li><strong>Hasta cuándo confirmar:</strong> {lista(cierres(entrega.horarios_de_salida, entrega.corte_minutos))}. Lo que confirmes después sale en la salida siguiente.</li>
+            ) : (
+              <li>Un pedido sale en el próximo horario después de que lo confirmás.</li>
+            )}
             {entrega.notas && <li className="prov-cita">“{entrega.notas}”</li>}
           </ul>
         )}

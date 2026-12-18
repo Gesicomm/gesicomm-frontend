@@ -50,6 +50,7 @@ test('ver detalles muestra tarifario y condiciones; conectar exige aceptar', asy
   expect(screen.getByText('Gs. 20.000', { selector: 'dd' })).toBeInTheDocument();
   expect(screen.getByText('lunes, martes y sábado', { exact: false })).toBeInTheDocument();
   expect(screen.getByText('Sábados solo a la mañana', { exact: false })).toBeInTheDocument();
+  expect(screen.getByText(/13:30 para la salida de las 14:00 y 17:30 para la salida de las 18:00/)).toBeInTheDocument();
   expect(screen.getByText(/liquidación que se cierra los lunes/)).toBeInTheDocument();
 
   const conectar = screen.getByRole('button', { name: 'Conectar con MCG Vital' });

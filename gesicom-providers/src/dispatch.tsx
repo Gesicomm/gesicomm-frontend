@@ -13,6 +13,22 @@ export type DispatchRules = {
 
 const days = [[1, 'Lun'], [2, 'Mar'], [3, 'Mié'], [4, 'Jue'], [5, 'Vie'], [6, 'Sáb'], [0, 'Dom']] as const;
 const cutoffs = [0, 15, 30, 45, 60, 90, 120, 180];
+const cutoffLabel = (minutes: number) => minutes === 0 ? 'A la misma hora de salida' : minutes < 60 ? minutes + ' minutos antes' : (minutes / 60) + (minutes === 60 ? ' hora antes' : ' horas antes');
+const toMinutes = (time: string) => { const [h, m] = time.split(':').map(Number); return h * 60 + m; };
+const toTime = (minutes: number) => String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+
+/** Ejemplo con los horarios cargados: hasta qué hora entra un pedido en la primera salida. */
+export function cutoffExample(times: string[], cutoff: number) {
+  const sorted = [...new Set(times.filter(t => /^\d{2}:\d{2}$/.test(t)))].sort();
+  if (!sorted.length) return null;
+  const first = sorted[0];
+  const limit = toMinutes(first) - cutoff;
+  if (limit < 0) return null;
+  const after = sorted[1] ? 'sale a las ' + sorted[1] : 'sale en la primera salida del día siguiente';
+  return cutoff === 0
+    ? `Un pedido confirmado hasta las ${first} sale a las ${first}. Si se confirma después, ${after}.`
+    : `Para la salida de las ${first}, entran los pedidos confirmados hasta las ${toTime(limit)}. Si se confirma después, ${after}.`;
+}
 
 /** Hora de salida en Paraguay, sin importar la zona del navegador. */
 export const salida = new Intl.DateTimeFormat('es-PY', { timeZone: 'America/Asuncion', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -30,6 +46,7 @@ export function DispatchSettings() {
 function DispatchForm({ rules }: { rules: DispatchRules }) {
   const [times, setTimes] = useState(rules.horarios.length ? rules.horarios : ['08:00', '14:00']);
   const [selectedDays, setSelectedDays] = useState(rules.dias);
+  const [cutoff, setCutoff] = useState(rules.corte_minutos);
   const [next, setNext] = useState(rules.proxima_salida_texto);
   const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
@@ -42,7 +59,7 @@ function DispatchForm({ rules }: { rules: DispatchRules }) {
     try {
       const updated = await portal<DispatchRules>('/despacho', json('PUT', {
         horarios: times.filter(Boolean),
-        corte_minutos: Number(form.get('corte_minutos')),
+        corte_minutos: cutoff,
         dias: selectedDays,
         // Las zonas y costos se cargan en Mi delivery: acá se conservan los de antes.
         zonas: rules.zonas,
@@ -61,7 +78,7 @@ function DispatchForm({ rules }: { rules: DispatchRules }) {
   return <><SettlementDays inicial={rules.liquidacion_dias} /><form className="panel form dispatch" onSubmit={save} aria-labelledby="dispatch-title">
     <header className="dispatch-head">
       <span className="tile-icon"><Truck size={21} /></span>
-      <div><h2 id="dispatch-title">Despacho y entregas</h2><p>Tus pedidos los entregás vos, con tu delivery o con el que contrates. Cargá tus horarios de salida: cada pedido te va a decir cuándo sale y registrás la entrega desde Pedidos.</p><p className="help">Si un pedido trae productos de otros vendedores, cada uno entrega y cobra lo suyo: vos llevás y cobrás solo tus productos.</p></div>
+      <div><h2 id="dispatch-title">Despacho y entregas</h2><p>Tus pedidos los entregás vos, con tu delivery o con el que contrates. Cargá tus horarios de salida: cada pedido te va a decir cuándo sale y registrás la entrega desde Pedidos. Las tiendas ven estos datos antes de conectarse con vos.</p><p className="help">Si un pedido trae productos de otros vendedores, cada uno entrega y cobra lo suyo: vos llevás y cobrás solo tus productos.</p></div>
     </header>
 
     <>
@@ -79,15 +96,16 @@ function DispatchForm({ rules }: { rules: DispatchRules }) {
         </div>
       </fieldset>
 
-      <div className="dispatch-grid">
-        <label>Hora de corte
-          <select name="corte_minutos" defaultValue={String(rules.corte_minutos)}>
-            {cutoffs.map(minutes => <option key={minutes} value={minutes}>{minutes === 0 ? 'Hasta la hora de salida' : minutes < 60 ? minutes + ' minutos antes' : (minutes / 60) + (minutes === 60 ? ' hora antes' : ' horas antes')}</option>)}
+      <fieldset className="dispatch-cutoff">
+        <legend>Cierre de pedidos</legend>
+        <p className="help">Tiempo que necesitás para preparar un pedido antes de que salga el delivery. Lo que se confirma después del cierre pasa a la salida siguiente.</p>
+        <label>Cerrar pedidos
+          <select name="corte_minutos" value={String(cutoff)} onChange={event => setCutoff(Number(event.target.value))}>
+            {cutoffs.map(minutes => <option key={minutes} value={minutes}>{cutoffLabel(minutes)}</option>)}
           </select>
-          <small>Lo que se confirma después del corte sale en el horario siguiente.</small>
         </label>
-        <p className="help">A qué ciudades llegás y cuánto cobrás por cada una lo cargás en <Link to="/mi-delivery">Mi delivery</Link>. Ese costo se sugiere al registrar cada entrega.</p>
-      </div>
+        {cutoffExample(times, cutoff) && <p className="dispatch-example"><Clock size={18} aria-hidden="true" /><span><strong>Ejemplo:</strong> {cutoffExample(times, cutoff)}</span></p>}
+      </fieldset>
 
       <fieldset>
         <legend>Días que despachás</legend>
@@ -96,12 +114,14 @@ function DispatchForm({ rules }: { rules: DispatchRules }) {
         </div>
       </fieldset>
 
+      <p className="help">A qué ciudades llegás y cuánto cobrás por cada una lo cargás en <Link to="/mi-delivery">Mi delivery</Link>. Ese costo se sugiere al registrar cada entrega.</p>
+
       <label>Otras reglas para las tiendas<textarea name="notas" rows={2} maxLength={1000} defaultValue={rules.notas} placeholder="Ej.: Los sábados solo sale el delivery de la mañana." /></label>
     </>
 
     {error && <Feedback error={error} />}
     {saved && <p className="success" role="status">Guardamos tus reglas de despacho.</p>}
-    {next && <p className="dispatch-next"><Clock size={18} />Un pedido confirmado ahora sale <strong>{next}</strong>.</p>}
+    {next && <p className="dispatch-next"><Clock size={18} aria-hidden="true" /><span>Un pedido confirmado ahora sale <strong>{next}</strong>.</span></p>}
     <div className="actions"><button className="button primary" disabled={busy}>{busy ? 'Guardando…' : 'Guardar despacho'}</button></div>
   </form></>;
 }
